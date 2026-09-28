@@ -324,14 +324,14 @@ picture; `BT.Poke`, and committing the batch before the palette, fixed that.
 | `$65` Poly NL NR (X Y)×, `$66` PolyPat | a filled polygon by `show.py`'s rule: a left and a right chain from the top vertex to the bottom one, 16 vertices in all, edges stepped in 16.8 from (x0 << 8) + 128, line y covering [xl, xr) — `gui.asm`'s `polyfill`'s format, not plan §5.2's single list |
 | `$67` Image GRP BUF X Y | PutBlk, for an 8bpp buffer |
 | `$68` Icon GRP BUF X Y SEL | a buffer holding `show.py`'s `Icon` blob, each layer's 1 bits in its colour or its selected colour |
-| `$69` AnsiSw F | the device's bytes as an ANSI terminal's (`show.py`'s `Model.t_bytes`): CR, LF, BS, and CSI `m J H f K C D A B`; a line full wraps before the next glyph. `ESC $69 0` turns it off |
+| `$69` AnsiSw F | the device's bytes as an ANSI terminal's (`show.py`'s `Model.t_bytes`): CR, LF, BS, and CSI `m J H f K C D A B`; a line full wraps before the next glyph. `ESC $69 0` turns it off. ⚠ In ANSI mode an `ESC` followed by anything but `[` is dropped, except `$69`, `$21` Select, `$24` DWEnd and the palette's `$60`/`$61`, which still reach CoWin's escapes (`ca_ext.asm`'s `AnsiByte`) |
 
 ## The status calls
 
 | | |
 |---|---|
 | GetStat | `SS.Ready`, `SS.EOF`, `SS.Mouse` (ArmIO); `SS.ScSiz`, `SS.ScTyp`, `SS.FBRgs`, `SS.Cursr` (CoArm) |
-| SetStat | `SS.Scroll`, `SS.SSig`, `SS.Relea`, `SS.FrmWait`, `SS.FrmSig`, `SS.Batch`, `SS.TileLd`, `SS.MapWr`, `SS.TBank`, `SS.CFont` (ArmIO); `SS.Raster`, `SS.RastOff`, `SS.Excl` (CoArm). The codes are `defs/arm6309.d`'s. ⚠ `SS.Scroll` is tested **first** in ArmIO's dispatch: it is the one a game makes every frame, and every `cmpa` in front of it is charged to the frame budget |
+| SetStat | `SS.Scroll`, `SS.SSig`, `SS.Relea`, `SS.FrmWait`, `SS.FrmSig`, `SS.Batch`, `SS.TileLd`, `SS.MapWr`, `SS.TBank`, `SS.CFont`, `SS.KyUp` (ArmIO); `SS.Raster`, `SS.RastOff`, `SS.Excl` (CoArm). The codes are `defs/arm6309.d`'s. ⚠ `SS.Scroll` is tested **first** in ArmIO's dispatch: it is the one a game makes every frame, and every `cmpa` in front of it is charged to the frame budget |
 
 ## ⭐ The console's font, changed under the text (`SS.CFont`)
 
@@ -365,6 +365,42 @@ the card by the same path, and `changefont cp437` puts the original back.
 - ⚠ **It costs no CoArm**, which is why it is a SetStat in ArmIO rather than
   an escape: CoArm is **16,383 of the 16,384 bytes** ArmIO maps it in.
 
+## ⭐ The console's colours (`theme`)
+
+```
+/DD: theme
+Console themes:
+  1  Gruvbox Dark
+  ...
+  9  Monokai
+Theme (1-9): 4
+```
+
+`theme` (`level2/arm6309/cmds/theme.asm`, in the system command set) lists nine
+terminal palettes from [Gogh](https://github.com/Gogh-Co/Gogh) — Gruvbox Dark,
+Catppuccin (Mocha), Tokyo Night (folke's, Gogh's `TokyoNight`), Nord, Solarized
+Dark, Dracula, One Dark, Rose Pine and Monokai — reads a number off the standard
+input, and sends **one `PalRange 0, 16`** to the standard output. A bare Return
+changes nothing; anything else is `E$IllArg`.
+
+**Like the font, nothing is redrawn.** A character cell's ATTR picks a (fg, bg)
+pair of `SC.Pal` entries, and CoArm reloads the pairs once when the PalRange
+ends, so every cell already on the screen changes colour at once.
+
+- ⚠ **Entry 0 is the theme's `background` and entry 7 its `foreground`**, not
+  its `color_01` and `color_08`: the console's default pair is `TxAttr0` = `$07`,
+  7 on 0, so that is what every unstyled cell is drawn in. SGR 30 and 37
+  therefore draw in the background and foreground colours; the other fourteen
+  entries are the theme's ANSI colours as Gogh gives them, rounded to RGB565.
+- ⚠ **The palette is the SCREEN's**, as the font bank is: every window on it
+  changes together.
+- ⛔ **A standard output that is not a window is refused** (`SS.ScTyp` fails),
+  rather than sent 36 bytes of binary — `theme` from the serial console needs
+  `theme >/w1`.
+- ⚠ It works in **ANSI mode** too, because `AnsiByte` passes `ESC $60`/`$61`
+  through (see `$69` above). Until 2026-09-28 it dropped them, and the palette
+  silently did not change.
+
 ## The keyboard
 
 `KbdArm` initialises the keyboard port by `ps2.md` §11.2: phase, `FF` → `FA AA`, `F4` →
@@ -382,6 +418,23 @@ Scan codes (set 2, Wildbits' tables) become CoCo 3 key values. The arrows are `$
 $09`, Esc is BREAK `$05`, and F1/F2 are `$B1`/`$B2`. Shift, Ctrl, Alt and Caps Lock are
 tracked, and Pause's eight bytes are swallowed. The window's interrupt, quit and pause
 characters signal rather than buffer. Keys go to the window whose screen is displayed.
+
+⭐ **A key is delivered once, on the press, unless its reader asks for key-ups.**
+`SS.KyUp` (`$E4`, SetStat, X = 1 on / 0 off) turns them on for the **calling process on
+that path's window**. Then a release is delivered too, as the character with bit 7 set, and
+the two Shift keys are keys of their own: Left `$01`/`$81`, Right `$02`/`$82`. `pcs` asks
+for them in `UIOpen`, and its flippers are held by them.
+- ⛔ **Until 2026-09-28 they went to every window** (nitros9 `a581b38d`), so the shell read
+  each key twice, the second time as a CP437 glyph with bit 7 set, and no command typed at
+  the console ran.
+- ⚠ **It ends by itself.** KbdArm delivers key-ups only while the caller's window is
+  displayed **and** the caller is that window's last user (`V.LPRC`), and it forgets the
+  caller once its process has exited (`D.PrcDBT`). So the shell that gets the window back
+  after a game has plain keys again, whether or not the game turned them off. It does not
+  forget on `V.LPRC` alone, because `vconsole` writes Select to a window it switches to.
+- ⚠ **A release is ambiguous with a high key's press**: F1 and F2 press as `$B1`/`$B2`,
+  which is also `1` and `2` released. A reader that wants both has to tell them apart some
+  other way.
 
 ## What it does not do yet
 

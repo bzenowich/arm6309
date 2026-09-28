@@ -129,7 +129,9 @@ reads both triggers as `BUTN0`/`BUTN1`:
 Right Shift (or 'm') drives the right flipper. The PS/2 driver (`kbdarm.asm`) delivers
 key make ($01, $02) and break ($81, $82) events, allowing flippers to be held up for
 sustained holds, released immediately, or tapped quickly for partial-scale strokes.
-Both flippers are controlled independently.
+Both flippers are controlled independently. ⚠ The driver sends those events only to a reader
+that asks for them with `SS.KyUp` (`pcsin.inc`'s `UIOpen`); every other window gets a key
+once, on the press (`software/nitros9/docs/video-console.md` §The keyboard).
 
 ⛔ **The tables are not in this repository.** They are shipped game data, not the MIT
 sources, and `software/pcs/reference/pcs-source/README.md`'s rule is that the right to redistribute is the
