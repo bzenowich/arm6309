@@ -49,7 +49,7 @@ They are on the `arm6309` branch of `../nitros9` (`software/nitros9/README.md`).
 | `CoArm` | **software task 1**, loaded from `CMDS` | CoWin's protocol and the screens, drawing through VidCore (`vidcore.asm`) |
 | `libvid` | loaded from `CMDS` by its user | a subroutine module for the exclusive owner: waits, puts, gets, fills, pokes, span-solid rectangles, with the card's rules built in |
 | `rastbar`, `wave`, `overworld` | `CMDS` | the scripted clients of `SS.Raster`, and of `SS.Excl`, tile screens, `libvid` and `SS.Batch` |
-| `W1`–`W4` | bootfile | descriptors (`armwin.asm`): `/W1` 80 × 25 text and `/W2` 80 × 30 text, each opening its window at Init; `/W3` and `/W4`, which a client opens with `DWSet` |
+| `W1`–`W5` | bootfile | descriptors (`armwin.asm`): `/W1`, `/W2`, `/W4` and `/W5` are **80 × 30** text consoles (`STY.Txt30`, `VMODE` 01: 8 × 8 glyphs line-doubled to 8 × 16 cells on a 640 × 480 screen), each opening its window at Init; `/W3` is the desktop's 640 × 480 bitmap, which `desk` opens with `DWSet`. A program that wants 80 × 60 asks for `STY.Txt60` by `DWSet` |
 
 `defs/armvid.d` holds every layout: the card's registers, `VG`, the statics, CoArm's
 globals, windows and screen records.
@@ -337,7 +337,7 @@ picture; `BT.Poke`, and committing the batch before the palette, fixed that.
 
 **A character cell is a code and an ATTR byte, and the card fetches the glyph
 out of a VRAM bank every frame.** So replacing the bank's 2,048 bytes changes
-every character *already on the screen* — all 4,800 cells of an 80 × 60
+every character *already on the screen* — all 2,400 cells of an 80 × 30
 console — with **nothing repainted, no cost per cell, and the map never
 touched**. It is sixteen writes of 128 bytes.
 
