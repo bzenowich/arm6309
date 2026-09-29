@@ -309,7 +309,14 @@ needs an `IFNE arm6309` stub that:
 1. Pushes the registers it uses.
 2. Selects the system map and DP.
 3. Calls the audio service through a vector `AudDrv` installs.
-4. Restores the task map it interrupted and returns.
+4. Restores the task map it interrupted and returns **as an IRQ would**: a fast frame
+   (PC and CC, E clear) is rebuilt on the interrupted stack as a whole one with CC's E
+   set, and a frame that is already whole (a FIRQ taken in `CWAI`, the kernel's idle
+   loop) is returned as it is. ⚠ A plain `RTI` of the fast frame hands the interrupted
+   code a CC without E, and the kernel builds return frames with `pshs cc` expecting E
+   set: `fsleep.asm`'s `SetupReturn` then has `F$NProc` return through 3 bytes of a
+   14-byte frame, and the process resumes at two of its stacked registers. `modplay`
+   ran wild 19 s into Physical-Presence.mod that way (2026-09-28).
 
 It must be re-entrant against `/IRQ`, which a 6809 masks on FIRQ entry anyway. **Keep IRQ
 masked for the whole commit**: it is short, and that avoids nesting the kernel's IRQ path
@@ -429,6 +436,17 @@ This avoids Wildbits' `$C0`–`$C4` and the third-party `$C7`–`$CB` in `defs/o
 ## 6. Audio: modules and coverage
 
 ### 6.1 `AudDrv`
+
+⭐ **Built, in part, 2026-09-28** (`level2/arm6309/modules/auddrv.asm`, `auddesc.asm`;
+`/AU0`, a loadable module in `/DD/MODULES`). What exists is §3.6's ring and its FIRQ
+commit, for `modplay`: a 2 KB ring of records (`N`, a two-byte tag, `N` register/value
+pairs), `SS.AQueue` (all or nothing, `E$NotRdy` when full), `SS.AStart`, `SS.AStop` (`X`
+nonzero also empties the ring), and `SS.AInfo` (free bytes, the last committed tag,
+commits, underruns); codes in `defs/arm6309.d`. **Not built**: record validation and
+channel masks, the low-water signal (`modplay` polls `SS.AInfo` once a system tick
+instead), the sample-RAM free list and bell, overrun counting, and the shadows — the
+caller owns `ACTRL` and `TIMER` and uploads its own samples. The list below is the full
+design.
 
 - **Static storage**: shadows for `ACTRL`/`AINTENA`/`TIMER`, the tick ring, a sample-RAM free
   list (512 KB, first `$00002` bytes reserved for the null block, then the bell sample),

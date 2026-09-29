@@ -128,13 +128,19 @@ esac
 # $readmemh warns and stops early on a short file and errors on a long one,
 # and either way the card in the socket would not be the card on disk.
 # ⛔ 1792, NOT 128, SINCE 2026-09-22: `nitros9` and `reboot` boot NitrOS-9 OFF
-# THE CARD now, and mksyscard.sh's image is ~898 KB.  machine_tb.sv's SDB is
-# the same number and sd_model.v's array is NBLOCKS*512 bytes; a smaller one
-# would wrap a read of the bootfile back onto block 0 (`arg % NBLOCKS`).
-SDB=1792                                  # sd_model.v's NBLOCKS for this machine
+# THE CARD now.  machine_tb.sv's SDB is the same number and sd_model.v's array
+# is NBLOCKS*512 bytes; a smaller one would wrap a read of the bootfile back
+# onto block 0 (`arg % NBLOCKS`).
+# ⛔ 4096 SINCE 2026-09-28: mksyscard.sh's image reached 2,830 blocks, the old
+# 1792 truncated it without a word, and /MODULES (allocated last) read back
+# as zeros - `load /dd/modules/firqtst` answered Error #214.  So an image
+# longer than the model now FAILS rather than being cut.
+SDB=4096                                  # sd_model.v's NBLOCKS for this machine
 
 # ⭐ hexcard <image> <out-base> - pad or truncate to SDB blocks and $readmemh it
 hexcard() {
+  [ "$(wc -c < "$1")" -le $((SDB * 512)) ] || {
+    echo "FAIL  $1 is $(wc -c < "$1") bytes, more than the model's $SDB blocks - raise SDB here and in machine_tb.sv"; exit 1; }
   head -c $((SDB * 512)) "$1" > "$2.bin"
   pad=$((SDB * 512 - $(wc -c < "$2.bin")))
   [ "$pad" -gt 0 ] && dd if=/dev/zero bs=1 count=$pad >> "$2.bin" 2>/dev/null

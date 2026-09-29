@@ -15,8 +15,8 @@ It serves as the specification checklist for designing **Tracker** on the **arm6
 | **Sound Hardware** | Paula discrete 4-channel 8-bit signed PCM | Discrete 4-channel Paula replica with 512 KB sample SRAM |
 | **Period Reference Clock** | 3.546895 MHz (PAL color clock) | 3.546895 MHz (PAL color clock) — **100% bit-exact tuning** |
 | **Tempo Timer** | CIA-B Timer A (clocked at 709.379 kHz) | On-card 16-bit timer @ 709.379 kHz — **exact CIA tempo** |
-| **Replayer Interrupt** | Level 6 / Level 4 Audio Interrupt | CPU `/FIRQ` interrupt (~2.7% CPU overhead @ 2.098 MHz) |
-| **Scheduling Priority** | AmigaOS Task Priority (+20 or custom) | NitrOS-9 Priority 135 (`F$SPrior`) with `F$Sleep 2` yielding — prioritized without CPU starvation |
+| **Replayer Interrupt** | Level 6 / Level 4 Audio Interrupt | CPU `/FIRQ` from the card's tempo timer: `AudDrv` commits one precomputed tick record from its ring |
+| **Scheduling Priority** | AmigaOS Task Priority (+20 or custom) | NitrOS-9 priority 135 (`F$SPrior`); the replayer computes ticks up to 32 ahead and sleeps a system tick between top-ups, so the scheduler sets how far ahead it is, not when a tick sounds |
 | **Analogue Filter** | Switchable RC + 2nd-order Sallen-Key ("LED filter") | On-card hardware Sallen-Key low-pass filter (`ACTRL_LED`) |
 | **Screen Resolution** | 320 × 256 @ 50 Hz (PAL) or 320 × 200 (NTSC), 4/8 bpp | **640 × 480 @ 60 Hz 16-bit RGB565** (Video3 Card) |
 | **Storage / Filesystem** | OFS/FFS on 3.5" 880 KB floppies (`df0:`) or HDD | SDHC SPI controller on `/sd0` (RBF hierarchical filesystem) |
@@ -246,23 +246,41 @@ Protracker 3.62 implements the full standard MOD effect set:
 
 We divide development into four progressive tiers:
 
-### Tier 1: Replayer & Standalone Player ("MOD Player")
-* Full `.MOD` file loader (streaming parser: header, 31 sample headers, pattern matrix, sample PCM with bit 7 inversion).
-* Upload sample data into dedicated 512 KB sound card SRAM with chunked `TFM` and interrupt discipline.
-* FIRQ-driven 50 Hz/BPM timer replayer implementing all Protracker effects (`0`–`F`, `E0`–`EF`).
-* Null-loop target (`$80 $80`) initialization at card RAM `$00000`.
-* Standalone CLI player command: `modplay <file.mod>`.
-* **Balanced Scheduling & Sleep Yielding**: Set NitrOS-9 priority to 135 (`F$SPrior`) and yield CPU on the sleep queue (`F$Sleep 2`) between audio ticks so playback is glitch-free while desktop clicking, window drags, and virtual consoles remain fully responsive.
-* Optimized terminal output: Refresh status display only on row boundary (`tick == 0`) or user action to eliminate serial/SCF latency.
+### Tier 1: Replayer & Standalone Player ("MOD Player") — ✅ complete 2026-09-28
+Verified by `sh software/tracker/bench/run-tracker.sh` (12 claims): `00_notes.mod` from the shell, and **Guitar-Slinger.mod compared tick for tick with `refplayer`** (`cmptrace.py`, every register write of every tick, ≥ 1,000 ticks) and **timed against its tempo** (`ticktime.py`, every tick interval within 1 ms of 20.0 ms). Physical-Presence.mod (140 BPM, 17.857 ms) gives 2,608 ticks with none differing, every interval inside 17.18–18.48 ms. Both checkers are required to fail on one corrupted byte and on one late tick, and they do. `hardware-review.md` §5's checklist is met item by item:
+* ✅ Full `.MOD` file loader: header, 31 sample headers, the order table scanned over all 128 entries (`1 + max`, entries above 127 rejected), patterns streamed from the file as the song reaches them, and loops clamped to the sample (`RLEN` ≤ 1 or a repeat past the end means no loop; a loop running off the end is cut to fit).
+* ✅ Samples uploaded into the card's 512 KB SRAM with bit 7 inverted (`EORD #$8080` over each buffer) and written in 32-byte `TFM` bursts with `/IRQ` and `/FIRQ` masked per burst (`hardware-review.md` §3.9).
+* ✅ Null-loop target `$80 $80` at card RAM `$00000`; one-shot samples loop there with `LEN` = 1 (§3.2, §3.3).
+* ✅ Replayer implementing every ProTracker effect `0`–`F` and `E0`–`EE`, matching `hardware/audio/refplayer/mod_replay.c`: finetune, E5x before the period lookup, glissando, the ramp and square vibrato and tremolo waveforms, E6x pattern loops, E9x retrigger, EDx note delay and EEx pattern delay. `8xx` is ignored (§3.7). **`EFx` (invert loop) is not implemented, by decision**, as in `refplayer` (`hardware/audio/docs/modplayer.md` §10.8).
+* ✅ Every period written is clamped to ≥ 113 (`SetPer`, §3.1), every volume goes through the 65-entry 0..64 → 0..255 table (`SetVol`, §3.6), and multi-byte registers are written high byte first (§3.5). The loop point is written in the trigger tick, straight after the enable, as `refplayer` does: the card latches within 4 colour clocks and `AudDrv` polls `ASTAT` between writes (§3.4).
+* ✅ Standalone CLI player command: `modplay <file.mod>`, with `space` (pause), `f` (filter) and `q` (quit).
+* ✅ **Ticks are committed by the card's timer, not by the scheduler.** `modplay` computes each tick's register writes ahead of time and queues them in **`AudDrv`**'s ring (`/AU0`, `level2/arm6309/modules/auddrv.asm`; `software/nitros9/docs/nitros9-av-plan.md` §3.6, §6.1). The card's tempo timer raises `/FIRQ` and the driver writes the next record, so a tick the process is late for is a tick already in the ring. `modplay` keeps at most 32 ticks queued (0.64 s at 125 BPM) and sleeps a system tick between top-ups. It loads `/DD/MODULES/auddrv` itself if `/AU0` is not in the module directory. Interrupt hygiene (§3.5): during playback the only card writes outside the `/FIRQ` commit are single-byte ones (`ADMACON` on pause, after the timer's `/FIRQ` is stopped; `ACTRL` for the filter, with interrupts masked).
+  * A record is `N`, a two-byte tag (song position, row), then `N` register/value pairs. `SS.AQueue` takes records all or nothing, `SS.AStart`/`SS.AStop` enable and disable the timer's `/FIRQ`, and `SS.AInfo` returns the free bytes, the last committed tag, and the commit and underrun counts. An empty ring at a tick is counted and writes nothing, so the song holds rather than skips.
+  * ⚠ The status line's position and row are the **committed** record's tag, so they are exact; its BPM and speed are the generator's, which run up to 32 ticks ahead.
+  * Pause stops the timer's `/FIRQ` and silences DMA; the queued ticks survive and resume where they stopped. Quit empties the ring.
+* ✅ Terminal output: the status display is refreshed only when the committed tag changes, or on user action.
 
-### Tier 2: Core Haiku Tracker Interface & Pattern Editor
-* 640 × 480 Video3 GUI with Haiku window chrome, top menu bar, and yellow tabs.
-* 4-channel pattern matrix display showing 16–32 rows with current playhead highlighting.
+### Tier 2: Core Haiku Tracker Interface & Pattern Editor — 🚧 in progress
+**Milestone 1, the view, is drawn (2026-09-28)** and awaiting review by contact sheet (`make -C software/tracker sheet`): `tracker [/wN] [secs] file.mod` (`level2/arm6309/cmds/tracker.asm`) opens its own 640 × 480 CoArm window, loads the module's samples to the card with Tier 1's loader, and draws the song panel (position, pattern, length, BPM, speed), the transport bevels, the `ACTRL_LED` indicator, the sample panel (name, length, repeat, replen, volume, finetune, out of the header's raw sample records) and a 21-row, 4-channel grid centred on the playhead row. `+`/`-` step the position, ↓/↑ the playhead a row, `[`/`]` the sample, `F` toggles the filter and `Q` quits. Milestones 2 (playback following the committed tag) and 3 (editing) come after the view is approved.
+* ⭐ **The grid is copied, not typed.** At start-up `MkBands` gives each row paper (white, beat, playhead, no-row) one 13-row **line of cells** in the off-screen margin (rows 80–131). The toolbox composes that paper's glyph strip in the scratch rows 48–64, and one copy per glyph lays it out as the line. Each glyph is centred in its own 10-pixel cell *with its paper*, so a grid row needs no paper under its glyphs. The line is `_0_1_2_3_456789ABCDEFG#-`: the blanks beside 0–3 make "gap + digit" one copy, and the line ends with the **empty channel**, `--- 00 000` on paper (144 px). Pieces of that channel are tokens in their own right: no note (52), sample 0 (30), no effect (62), a gap, and paper. So an empty channel is 1 copy, a note with a sample and no effect is 7, and the worst case is 12; the old strip needed 39 copies for every row. `mkmod.py` writes the strip's table (`trkglyph.inc`) from the ROM toolbox's own font through `mktbox.py`, so the offsets come from the font and are not hand counted.
+* ⭐ **A row is one `SS.CopyR` run** (`defs/arm6309.d`, ArmIO `vidcpy3.asm` DoCopyR, added for this). A run is one head (source row, destination row, height, count) followed by 6-byte entries (SX, DX, W). The tracker writes the entries straight into its buffer and sends one call per row (no-row rows go two to a call). The driver turns the run's rows into address bits once, so each rectangle costs its column ORed in plus five engine stores. Measured on the grid redraw, per rectangle: `SS.CopyN` took 557 µs, of which 250 was the driver and 51 was `F$Move`. The fast path takes about 64 µs in the driver. A run whose rows overlap goes through `CpRun` one entry at a time, staged when needed, so it is still correct.
+* ⭐ **The playhead moves by the card** (↓/↑, `KeyDn`/`KeyUp`). Rows 1–20 are moved in one copy (615 × 260 bytes), then three rows are drawn: the new last row, and the playhead's old and new slots. Measured on the trace (2026-09-29):
+
+  | | before (SS.CopyN, 39 copies a row) | now |
+  |---|---|---|
+  | full 21-row redraw (`=`, 10 no-row) | 267 ms | **137 ms**, of which `LoadDisp` is ~20 |
+  | one row on | (a full redraw) | **66 ms**: the copy 49, three rows 17 |
+
+  ⚠ **The copy engine is now the limit, not the CPU.** It runs at 0.258 µs a byte (a 144 × 13 channel takes 483 µs, a 10 × 13 cell 39 µs), and a grid row is ~8,000 bytes, so each row costs ~2 ms of engine time however few copies it takes; `CpWait` is 29 % of the redraw. The scroll is 41 ms of engine by itself. A row lasts 120 ms at speed 6 and 125 BPM, and 60 ms at speed 3. So the centred scroll keeps up at speed ≥ 4. At faster speeds milestone 2 has to follow the committed tag and **skip rows**. ProTracker's layout could instead become a fixed page with a moving playhead, which costs ~15 ms a row plus one redraw per 21 rows.
+* ⚠ **A window device can arrive already defined.** A descriptor with `IT.VAL` gets its window built by CoInit, and `ca_scr.asm`'s DoDWSet answers `E$WADef` to a second DWSet — so every draw after it went nowhere, silently. The tracker sends DWEnd first and ignores its answer.
+* ⚠ **`F$Sleep 1` is not a tick.** It gives up the slice and returns in ~1.7 ms when nothing else runs, so the run bound is counted in seconds of `F$Time`, not in passes.
+* ✅ 640 × 480 Video3 GUI with Haiku window chrome, top menu bar, and yellow tabs.
+* ✅ 4-channel pattern matrix display (21 rows) with the playhead row highlighted — static until milestone 2.
 * QWERTY piano keyboard note entry, octave switching, edit step auto-advance.
 * Transport controls (Play Song, Play Pattern, Stop, Record).
 * Song position list editor (Pos, SongLen, Patt index).
-* Hardware LED filter indicator (showing state of `ACTRL_LED`). No scope/VU meter overhead.
-* **Balanced Application Priority**: Tracker process initializes with priority 135 and yields via `F$Sleep 2` between ticks so interactive audio playback remains stutter-free even while multi-tasking.
+* ✅ Hardware LED filter indicator (showing state of `ACTRL_LED`, toggled with `F`). No scope/VU meter overhead.
+* **Playback through `AudDrv`'s ring, as in Tier 1**: the editor queues ticks ahead and the card's timer commits them, so drawing, dragging and typing delay the queue's top-up, never a tick.
 
 ### Tier 3: Editing Tools & File Operations
 * Track and Pattern editing: Transpose, Copy, Paste, Clear, Quantize.

@@ -108,12 +108,15 @@ module machine_tb;
   logic sd_cd = 0;
 
   /* ⚠ THE WHOLE SYSTEM CARD FITS IN THE MODEL, and that is what sets this.
-   * mksyscard.sh writes ~898 KB - the bootfile, the command set, /MODULES,
+   * mksyscard.sh writes ~1.4 MB - the bootfile, the command set, /MODULES,
    * /SYS and the demo data - so sd_model.v's array has to span it or
    * `arg % NBLOCKS` would wrap a read of the bootfile back onto block 0.
    * `disk`'s much smaller image is padded to the same length by
-   * run-machine.sh, for the reason its comment gives. */
-  localparam int SDB = 1792;
+   * run-machine.sh, for the reason its comment gives.  4096 (2 MB) since
+   * 2026-09-28: at 1792 the card had outgrown it, run-machine.sh truncated
+   * the image silently, and /MODULES read back as zeros (`load` answered
+   * Error #214). */
+  localparam int SDB = 4096;
 
   wire [15:0] RGB;
   wire BLANK, HSYNC, VSYNC;
