@@ -50,3 +50,18 @@ paragraph said:
 and the scroll's ⚠ ended "At faster speeds milestone 2 has to follow the
 committed tag and **skip rows**." The grid row was "static until milestone
 2", and playback through `AudDrv` was planned rather than built.
+
+## §4 Tier 2 — the scroll's one copy (2026-09-29)
+
+Replaced the same day, because the blue playhead jumped: the one copy moved
+the blue up a row with everything else, and it came back only when the three
+rows were drawn. The committed video of that build has the blue at slot 9 for
+114 of its 1,207 frames (30 fps), and at slot 11 for one (the ↑ key). The
+bullet said:
+
+> ⭐ **The playhead moves by the card** (↓/↑, `KeyDn`/`KeyUp`). Rows 1–20 are
+> moved in one copy (615 × 260 bytes), then three rows are drawn: the new last
+> row, and the playhead's old and new slots.
+
+The two-copy scroll draws the same three rows and copies one row less, so the
+66 ms measured for the one copy is an upper bound for it.
