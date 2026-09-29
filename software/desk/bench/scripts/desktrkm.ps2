@@ -1,0 +1,45 @@
+# desktrkm.ps2 - Tracker from the Applications menu, over an open file
+# manager: the menu dismissed once, then Tracker picked off it.
+#
+# ⭐ Applications' eighth item is Tracker (2026-09-29), which forks `tracker`
+# exactly as its desktop icon does (desktrk.ps2).
+# ⛔ AND THE MANAGER IS OPEN UNDER IT ON PURPOSE.  Eight items end at row 186
+# and the manager's tab starts at 141 over x 96..220, so the pull-down covers
+# the window; CloseMenu used to paint desktop and icons there and leave a hole
+# in it.  C2 opens the menu and C3 dismisses it, and the bench compares the
+# rectangle at two rests: 590,60 before C2 and 610,60 after C3.
+# ⚠ Not at the clicks.  The pointer on the title (100,8) is a 16 x 16 sprite
+# reaching row 24, inside the rectangle; and the window's redraw ends ~2.3 s
+# after C3 (measured 2026-09-29), long after checkdesk's C.post at +0.7.
+#
+# ⚠ home is IcTab 16,130 and the press is +32,+16 into it; select, then open,
+# ten seconds apart.  The item's row is GEO.DROPY + MPAD + 7 x ITEMH + 10.
+# ⛔ The times after C3 are MEASURED from the gate, not slack: the dismissal
+# redraws the whole manager, and a click inside that repaint is lost.
+origin 320 240
+gap 120
+
+at 2.000    move to 48 146
++0.700      click left      # C0: selects home
++0.500      move to 600 60
+at 12.000   move to 48 146
++0.700      click left      # C1: the file manager, on /DD
++0.500      move to 600 60
+
+at 38.000   move to 590 60  # H: the window, before the menu
+at 40.000   move to 100 8
++0.700      click left      # C2: Applications comes down over the window
++0.900      move to 600 60
++0.700      click left      # C3: ⭐ dismissed - and the window must come back
+
+at 48.000   move to 610 60  # H: the window, after it
+at 70.000   move to 100 8
++0.700      click left      # C4: open again
++0.900      move to 168 173 # Tracker, item 7
++0.700      click left      # C5: ⭐ forks tracker
++0.500      move to 632 470
+
+at 125.000  type " "        # play
+at 135.000  type " "        # stop
+at 139.000  type "q"        # the tracker: quit
+at 200.000  type "q"        # the desktop, back: quit it too

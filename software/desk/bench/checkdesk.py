@@ -34,7 +34,7 @@ Output, one fact a line, for the shell to make claims from:
     frames=<n> barok=<n> barink=<n> open=<n> paint=<n> hiany=<n>
     clicks=<n> rests=<n>
     C<i> t=<s> x=<> y=<> pre=<open|shut> post=<open|shut> chg=<0..100> hi=<set>
-    H<i> t=<s> x=<> y=<> hi=<set>
+    H<i> t=<s> x=<> y=<> hi=<set> crc=<>   the pull-down's rectangle there
     restore=<ok|bad|na> basecrc=<> postcrc=<>
     paintafter=<i> paintruns=<n> paint0=<s> paint1=<s> deskback=<s>
                             which click Paint followed, how many separate
@@ -320,7 +320,7 @@ def main():
               % (i, t, x, y, state(a), state(b), chg, hiset(b)))
     for i, (t, x, y) in enumerate(rests):
         r = got.get("H%d" % i)
-        print("H%d t=%.3f x=%d y=%d hi=%s" % (i, t, x, y, hiset(r)))
+        print("H%d t=%.3f x=%d y=%d hi=%s crc=%s" % (i, t, x, y, hiset(r), crc(r)))
 
     base, post = got.get("base"), got.get("C1.post")
     r = "na"

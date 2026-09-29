@@ -84,6 +84,8 @@ KEYTICKS=${KEYTICKS:-60000}
 PIN_SECONDS=${PIN_SECONDS:-200}
 # ⭐ THE TRACKER ICON (2026-09-29): select, open, play 10 s, stop, `q`, `q`.
 TRK_SECONDS=${TRK_SECONDS:-170}
+# ⭐ AND FROM THE APPLICATIONS MENU (2026-09-29), over an open file manager.
+TRKM_SECONDS=${TRKM_SECONDS:-245}
 NITROS9DIR=${NITROS9DIR:-$(cd "$ROOT/../nitros9" 2>/dev/null && pwd)}
 [ -n "$DESKASM" ] || DESKASM="$NITROS9DIR/level2/arm6309/cmds/desk.asm"
 TOOLS=${TOOLS:-$ROOT/.tools/bin}
@@ -146,6 +148,7 @@ if [ -z "$NORUN" ]; then
   want key   && run key   deskkey.ps2  "$KEYTICKS"  "$KEY_SECONDS"
   want pin   && run pin   deskpcs.ps2  "$KEYTICKS"  "$PIN_SECONDS"
   want trk   && run trk   desktrk.ps2  "$KEYTICKS"  "$TRK_SECONDS"
+  want trkm  && run trkm  desktrkm.ps2 "$KEYTICKS"  "$TRKM_SECONDS"
 fi
 # ⚠ NORUN=1 re-reads the claims from the last run's files.  For working on
 # the claims, never for reporting a pass.
@@ -174,6 +177,12 @@ hiat() { awk -v xx="x=$2" -v yy="y=$3" '$1 ~ /^H[0-9]+$/ && $3 == xx && $4 == yy
            h = $5; sub(/^hi=/, "", h); print h; found = 1 }
          END { if (!found) print "none" }' "$OUT/$1/desk.txt" \
          | sort -u | tr '\n' '/' | sed 's|/$||'; }
+
+# the pull-down rectangle's CRC at the rest whose pointer stopped at X,Y
+hcrc() { awk -v xx="x=$2" -v yy="y=$3" '$1 ~ /^H[0-9]+$/ && $3 == xx && $4 == yy {
+           c = $6; sub(/^crc=/, "", c); print c; exit }' "$OUT/$1/desk.txt"; }
+sameh() { a=$(hcrc "$1" 590 60); b=$(hcrc "$1" 610 60)
+  [ -n "$a" ] && [ "$a" != na ] && [ "$a" = "$b" ]; }
 
 echo
 sed -n '1,/^clicks=/p' "$OUT/click/desk.txt" | sed 's/^/      /'
@@ -330,6 +339,20 @@ claim "⛔ and the desktop it handed back is the one it left: $(get trk backsame
   python3 -c "import sys; sys.exit(not float('$(get trk backsame)') >= 99.0)"
 claim "   ...to the next command"                             has trk 'DONE-arm6309'
 claim "   no crash anywhere in it"                            nohas trk '![0-9A-F][0-9A-F]'
+
+# --- 8c. ⭐ Tracker off the Applications menu, over the file manager -------
+claim "⭐ home OPENED THE FILE MANAGER first: DESK-DIR, before any launch" \
+  after trkm 'DESK-DIR' 'DESK-RUN Tracker'
+claim "⛔ AND THE PULL-DOWN THAT COVERED IT GAVE IT BACK: the rectangle at rest after C3 is the one before C2, pixel for pixel ($(hcrc trkm 590 60) / $(hcrc trkm 610 60))" \
+  sameh trkm
+claim "⭐ APPLICATIONS' TRACKER ITEM FORKED tracker: the console names it" has trkm 'DESK-RUN Tracker'
+claim "   and the tracker came up: TRACKER-READY, after the launch" \
+  after trkm 'DESK-RUN Tracker' 'TRACKER-READY'
+claim "   ...played with the ring never dry (u=0000)"          has trkm 'TRACKER-PLAY s=[0-9A-F]* r=[0-9A-F]* f=[0-9A-F]* u=0000'
+claim "   ...and q ended it: TRACKER-BYE, then the desktop's own q" \
+  after trkm 'TRACKER-BYE' 'DESK-BYE'
+claim "   ...to the next command"                             has trkm 'DONE-arm6309'
+claim "   no crash anywhere in it"                            nohas trkm '![0-9A-F][0-9A-F]'
 
 # --- 9. ⛔ THE NEGATIVE CONTROL -------------------------------------------
 # The same ROM, the same card, the same program - and a mouse that walks the

@@ -52,7 +52,7 @@ really on the card, and since 2026-09-22 **its windows move**.
 | loads the OS from the disk | `boot.asm` §10b reads block 0 before there is an OS; `boot_sd` reads `OS9Boot` off the card, and ⛔ **since 2026-09-22 there is no fallback** | ⭐ **built 2026-09-21** — §2, `sdcard.md` §9.5 |
 | a desktop | `desk` — a menu bar, an event loop on the PS/2 mouse, icons on the Haiku desktop | ⭐ **built 2026-09-20** — §3 milestone 1. ⭐ The icons became clickable 2026-09-21 |
 | a file manager | `desk`'s Tracker window, listing a real directory through `v3dir.inc` — the reader `v3trk` has always used | ⭐ **built 2026-09-21** — §3 milestone 3 |
-| an application menu | `desk`'s **Applications** menu forks `v3paint`, `monster`, `stardew`, `v3bbs`, `v3art`, `tilescroll` and `pcs` off `/SD0/CMDS` | ⭐ **built 2026-09-20** — §3 milestone 2. ⭐ **All of them are desktop ICONS too since 2026-09-22** — §3.4.1 |
+| an application menu | `desk`'s **Applications** menu forks `v3paint`, `monster`, `stardew`, `v3bbs`, `v3art`, `tilescroll`, `pcs` and `tracker` off `/SD0/CMDS` | ⭐ **built 2026-09-20** — §3 milestone 2. ⭐ **All of them are desktop ICONS too since 2026-09-22** — §3.4.1 |
 | a window you drag by its title bar | `desk`'s tab grab, and **the copy engine moves the pixels** — the CPU never touches one | ⭐ **built 2026-09-22** — §3.7 |
 
 ---
@@ -254,7 +254,7 @@ put-character.
 ### 3.2 The menu bar, and what the bench reads
 
 Two titles — **Desk** (About, Quit) and **Applications** (Paint, Monsterland, Stardew,
-BBS, ANSI Art, Explore and Pinball) — in an 18-pixel bar of `C.ITab` with one row of `C.Frame` under it.
+BBS, ANSI Art, Explore, Pinball and Tracker) — in an 18-pixel bar of `C.ITab` with one row of `C.Frame` under it.
 A pull-down is a `tbox` bevel; an item is highlighted by repainting its rectangle in
 `C.Sel` and its label in the `sel` ramp, and unhighlighted by repainting it in `C.Panel`.
 
@@ -270,6 +270,14 @@ display list and never reads the card back. The two Applications items sit **ove
 the icons on purpose**, so "dismissing restores what was underneath" is a claim about
 something rather than about flat blue: `run-v3desk.sh` compares the rectangle's CRC with
 the one it had before the menu existed.
+
+⛔ **The Applications pull-down reaches the file manager's window.** Its eight items end
+at row 186 and the window's tab starts at `FM.Y` − 19 = 141, over x 96…220 at the home
+position; so when the dropped rectangle met the window (tab included, `fdx`/`fdy`
+applied), `CloseMenu` calls `DrawFiles` after the icons. Before 2026-09-29 it did not,
+and dismissing the menu left desktop colour in the window's top-left corner.
+`run-v3desk.sh`'s `trkm` leg opens the menu over the manager, dismisses it, and compares
+the rectangle before and after (`D3`), then launches Tracker off the same menu.
 
 ### 3.3 The launcher, and the exclusive screen
 
