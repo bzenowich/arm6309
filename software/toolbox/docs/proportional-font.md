@@ -744,6 +744,15 @@ not derived from a model of what the hardware ought to cost.
 ⚠ **And the pixels are the same** — `run-v3text.sh`'s four comparison bands are
 unchanged at 0 bytes different, above and below the strike's own rows.
 
+⛔ **/IRQ is open between a run's rectangles** (2026-09-29). The run used to
+mask /IRQ from its first rectangle to its last, so an opaque 50-character line
+held it for 10.16 ms. That is long enough for the PS/2 card to lose a byte:
+the tracker lost Enter's release, `software/tracker/docs/features.md` §4
+Tier 2. Each rectangle now masks only its own register loads and trigger,
+which is vidcore.asm's rule and RowFill's. What an interrupt may move is
+reloaded per rectangle or is a shadow the service keeps, and `VcWait`
+handles a list armed in the gap.
+
 ⛔ **`CpTest` is shared, not copied.** The disjoint-rectangle rule is one
 routine that both `RowCopy` and `RowCopyN` call. A second copy of it would
 still be refusing every glyph drawn below row 320, which is the defect §6.1

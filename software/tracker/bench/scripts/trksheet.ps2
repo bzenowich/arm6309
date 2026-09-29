@@ -4,11 +4,17 @@
 # go to the SELECTED window's device, which is the tracker's - text typed at
 # the serial shell would go to the shell instead.
 #
-#   ]                 the next sample: the sample panel
-#   space             play, from the playhead: the grid follows the tag of
-#                     the tick record AudDrv's FIRQ last wrote; and stop
-#   down / up         stopped, the playhead a row: the card moves the grid,
-#                     three rows are drawn
+#   ]                 the next sample: the sample panel, and what notes take
+#   enter             edit mode: the status line shows the octave and step
+#   left x 6          the cursor round from channel 1's note to channel 4's
+#   q w e r t y u i   the upper octave's C-D-E-F-G-A-B-C, one row each
+#   shift+f2          the edit step to 2: z c b are C E G on every other row
+#   shift+f1 x 2      the step to 0, then right x 3 to the effect: C, right,
+#                     2, right, 0.  At step 0 the cursor stays put, as in
+#                     ProTracker, so each digit is its own field
+#   f2                the octave up (the status line)
+#   enter, up x 14    edit mode off and the playhead back to row 0
+#   space             play what was typed, and stop
 #
 # ⛔ THE POINTER IS PARKED FIRST.  video3 draws it as a 16 x 16 sprite and
 # PutGC left it at 320 240, in the middle of the pattern grid.
@@ -18,8 +24,41 @@ gap 120
 
 at 0.200    move to 632 8
 at 2.000    type "]"
-at 3.000    type " "
-at 17.000   type " "
-at 18.000   key tap down
-at 18.500   key tap down
-at 19.500   key tap up
+at 3.000    key tap enter
+at 3.400    key tap left
+at 3.600    key tap left
+at 3.800    key tap left
+at 4.000    key tap left
+at 4.200    key tap left
+at 4.400    key tap left
+at 5.000    type "qwertyui"
+at 7.000    key tap shift+f2
+at 7.500    type "zcb"
+at 9.000    key tap shift+f1
+at 9.300    key tap shift+f1
+at 9.600    key tap right
+at 9.800    key tap right
+at 10.000   key tap right
+at 10.400   type "c"
+at 10.600   key tap right
+at 10.800   type "2"
+at 11.000   key tap right
+at 11.100   type "0"
+at 11.300   key tap f2
+at 11.600   key tap enter
+at 12.000   key tap up
+at 12.100   key tap up
+at 12.200   key tap up
+at 12.300   key tap up
+at 12.400   key tap up
+at 12.500   key tap up
+at 12.600   key tap up
+at 12.700   key tap up
+at 12.800   key tap up
+at 12.900   key tap up
+at 13.000   key tap up
+at 13.100   key tap up
+at 13.200   key tap up
+at 13.300   key tap up
+at 14.000   type " "
+at 22.000   type " "

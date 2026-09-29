@@ -65,3 +65,14 @@ bullet said:
 
 The two-copy scroll draws the same three rows and copies one row less, so the
 66 ms measured for the one copy is an upper bound for it.
+
+## §4 Tier 2 — milestone 3 begins (2026-09-29)
+
+The heading paragraph ended "Milestone 3 (editing) is next". The QWERTY-entry
+bullet was an open item: "QWERTY piano keyboard note entry, octave switching,
+edit step auto-advance." Milestone 2's last note said the sheet showed no sound.
+The old text:
+
+> ⚠ **No bench gates this yet.** `TRACKER-PLAY` is printed for one to read, and the emulator records no audio, so the sheet shows the grid and not the sound.
+
+Replaced when f2990c1 put the audio card's output in the recording.
