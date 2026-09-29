@@ -2,7 +2,7 @@
 # ⭐ THE DESKTOP, DRIVEN BY A MOUSE - arm6309 software/desk/docs/boot-and-desktop.md §3,
 # milestones 1 and 2.
 #
-#   sh software/desk/bench/run-v3desk.sh        ~3 min.  OUT=dir, NOBUILD=1, NORUN=1
+#   sh software/desk/bench/run-v3desk.sh        ~3 min.  OUT=dir, NOBUILD=1, NORUN=1, RUNS=trk
 #
 # ⛔ WHAT LOOKED LIKE A DESKTOP UNTIL NOW WAS A RECORDING.  `v3desk`,
 # `v3menu` and `v3paint` are scripted streams of CoArm escapes that
@@ -82,6 +82,8 @@ KEYTICKS=${KEYTICKS:-60000}
 # ⚠ The script is timed from DESK-READY, which is ~28 s into the run, so
 # its last key at 130 is ~158 s of machine.
 PIN_SECONDS=${PIN_SECONDS:-200}
+# ⭐ THE TRACKER ICON (2026-09-29): select, open, play 10 s, stop, `q`, `q`.
+TRK_SECONDS=${TRK_SECONDS:-170}
 NITROS9DIR=${NITROS9DIR:-$(cd "$ROOT/../nitros9" 2>/dev/null && pwd)}
 [ -n "$DESKASM" ] || DESKASM="$NITROS9DIR/level2/arm6309/cmds/desk.asm"
 TOOLS=${TOOLS:-$ROOT/.tools/bin}
@@ -136,11 +138,14 @@ run() {   # run <dir> <ps2 script> <desk ticks> <seconds of machine>
   [ -n "$KEEPFRAMES" ] || rm -f "$D/frames.bin"
 }
 
+# RUNS='trk pin' re-does those legs and reads the others' last files
+want() { [ -z "$RUNS" ] || case " $RUNS " in *" $1 "*) ;; *) return 1 ;; esac; }
 if [ -z "$NORUN" ]; then
-  run click desk.ps2     "$TICKS"     "$SECONDS_OF_MACHINE"
-  run idle  deskidle.ps2 "$IDLETICKS" "$IDLE_SECONDS"
-  run key   deskkey.ps2  "$KEYTICKS"  "$KEY_SECONDS"
-  run pin   deskpcs.ps2  "$KEYTICKS"  "$PIN_SECONDS"
+  want click && run click desk.ps2     "$TICKS"     "$SECONDS_OF_MACHINE"
+  want idle  && run idle  deskidle.ps2 "$IDLETICKS" "$IDLE_SECONDS"
+  want key   && run key   deskkey.ps2  "$KEYTICKS"  "$KEY_SECONDS"
+  want pin   && run pin   deskpcs.ps2  "$KEYTICKS"  "$PIN_SECONDS"
+  want trk   && run trk   desktrk.ps2  "$KEYTICKS"  "$TRK_SECONDS"
 fi
 # ⚠ NORUN=1 re-reads the claims from the last run's files.  For working on
 # the claims, never for reporting a pass.
@@ -176,6 +181,7 @@ grep -E '^(C|H|restore|paintafter|mg)' "$OUT/click/desk.txt" | sed 's/^/      /'
 echo "      idle: $(grep '^frames=' "$OUT/idle/desk.txt")"
 echo "      key:  $(grep '^frames=' "$OUT/key/desk.txt")"
 echo "      pin:  $(grep '^away=' "$OUT/pin/desk.txt")"
+echo "      trk:  $(grep '^away=' "$OUT/trk/desk.txt")  $(tr '\n' ' ' < "$OUT/trk/console.txt" | grep -o 'TRACKER-PLAY[^T]*' | head -1)"
 echo
 
 # --- 0. the machine, the card, and the program ----------------------------
@@ -299,6 +305,31 @@ claim "⛔ and the desktop it handed back is the one it left: $(get pin backsame
   python3 -c "import sys; sys.exit(not float('$(get pin backsame)') >= 99.0)"
 claim "   ...to the next command"                             has pin 'DONE-arm6309'
 claim "   no crash anywhere in it"                            nohas pin '![0-9A-F][0-9A-F]'
+
+# --- 8b. ⭐ the Tracker icon (2026-09-29) ---------------------------------
+# It opened the file manager until then - Haiku's Tracker - and now forks
+# the ProTracker editor, which a bare CR sends to the card's own module.
+claim "⭐ the first click on Tracker only SELECTED it: the desktop kept the screen until the second ($(field trk C1 t) s)" \
+  gt "$(get trk away0)" "$(field trk C1 t)"
+claim "⭐ THE TRACKER ICON FORKED tracker: the console names it" has trk 'DESK-RUN Tracker'
+claim "⛔ ...and NOT the file manager it used to open"          nohas trk 'DESK-DIR'
+claim "⭐ AND THE TRACKER CAME UP on its default module: TRACKER-READY, after the launch" \
+  after trk 'DESK-RUN Tracker' 'TRACKER-READY'
+claim "   and never gave its usage line or said it could not open" \
+  nohas trk 'Usage: tracker\|tracker: cannot'
+claim "⭐ SPACE PLAYED IT: TRACKER-PLAY with grid steps, after the window" \
+  after trk 'TRACKER-READY' 'TRACKER-PLAY s='
+claim "   ...and the card's ring never ran dry (u=0000)"       has trk 'TRACKER-PLAY s=[0-9A-F]* r=[0-9A-F]* f=[0-9A-F]* u=0000'
+claim "⭐ and q ENDED IT CLEANLY: TRACKER-BYE"                   after trk 'TRACKER-PLAY' 'TRACKER-BYE'
+claim "⭐ the screen was the tracker's, not the desktop's, for $(get trk away) frames ($(get trk away0) s to $(get trk away1) s)" \
+  test "$(get trk away)" -ge 100
+claim "⭐ AND q HANDED IT BACK: the menu bar is drawn again at $(get trk awayback) s" \
+  gt "$(get trk awayback)" "$(get trk away1)"
+claim "   and the desktop was LIVE again - the second q ended it" after trk 'TRACKER-BYE' 'DESK-BYE'
+claim "⛔ and the desktop it handed back is the one it left: $(get trk backsame) % of the screen pixel for pixel" \
+  python3 -c "import sys; sys.exit(not float('$(get trk backsame)') >= 99.0)"
+claim "   ...to the next command"                             has trk 'DONE-arm6309'
+claim "   no crash anywhere in it"                            nohas trk '![0-9A-F][0-9A-F]'
 
 # --- 9. ⛔ THE NEGATIVE CONTROL -------------------------------------------
 # The same ROM, the same card, the same program - and a mouse that walks the

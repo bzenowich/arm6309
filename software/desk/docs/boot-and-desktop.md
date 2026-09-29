@@ -675,9 +675,14 @@ Everything in §3 is an application and belongs on the card.
 6. ⭐ **The desktop icons (answered 2026-09-21; §3.6).** `IcTab` carries an action and an
    argument per icon and `IconAt` hit-tests the
    64 × 48 cell: a click selects (the icon's dark variant, its label in the selection
-   ramp), a click on the selection acts. The disk and Tracker icons open the file manager
-   on `/SD0`; `Paint` forks what the menu item forks; `Zelda`, `home` and `Trash` select
-   and do nothing, because there is nothing for them to do yet.
+   ramp), a click on the selection acts. The disk icon opens the file manager on `/SD0`
+   and `home` opens it on `/DD`. `Paint` and the right-hand column fork their programs,
+   as the menu items do. ⭐ **`Tracker` forks `tracker`**, the ProTracker editor
+   (`software/tracker/docs/features.md` §4 Tier 2). The label is Haiku's name for its
+   file manager, but on this desktop it names the editor, and its art is the editor's
+   window in miniature (`mktbox.py` icon 21). A bare CR sends the editor to
+   `/DD/DATA/Guitar-Slinger.mod` on `/W3`. `run-v3desk.sh`'s `trk` leg clicks the icon,
+   plays, stops and quits back to the desktop. `Trash` selects and does nothing.
 7. ⚠ **A click that arrives while the shell is drawing is lost** (§3.6), and since
    2026-09-21 the window it is lost in is a measured **2.09 s** rather than "seconds".
    The event loop polls the button's level once a pass; nothing latches the edge.

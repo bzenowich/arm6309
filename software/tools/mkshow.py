@@ -281,6 +281,36 @@ def icon_pcs():
     return im
 
 
+def icon_tracker():
+    """⭐ `tracker`'s (2026-09-29): the program's own window in miniature.
+
+    It replaced the file manager's art under the desktop's "Tracker" label,
+    which in Haiku names the file manager and here names the ProTracker
+    editor (software/tracker/docs/features.md 4, Tier 2).  So it is what that
+    window is: the yellow tab, the song panel's boxes, and four channels of
+    pattern rows with the playhead's blue band across them and the edit
+    cursor's yellow in channel 4."""
+    im, d = canvas()
+    d.rectangle([1, 1, 13, 4], fill=(255, 203, 0))                # the tab
+    d.rectangle([1, 5, 30, 30], fill=(222, 220, 226))             # the window
+    for y in (7, 10):                                             # the song panel
+        d.rectangle([3, y, 7, y + 1], fill=(255, 255, 255))
+    d.rectangle([10, 7, 28, 11], fill=(255, 255, 255))            # ... the sample box
+    d.rectangle([3, 13, 29, 29], fill=(255, 255, 255))            # the grid
+    for y in range(14, 29, 2):                                    # its rows
+        if y in (14, 22):
+            d.rectangle([3, y - 1, 29, y], fill=(232, 226, 232))  # beat rows
+        for x0 in (7, 13, 19, 25):
+            d.line([(x0, y), (x0 + 3, y)], fill=(60, 60, 70))
+    d.rectangle([3, 18, 29, 20], fill=(40, 90, 180))              # the playhead
+    for x0 in (7, 13, 19):
+        d.line([(x0, 19), (x0 + 3, 19)], fill=(255, 255, 255))
+    d.rectangle([25, 17, 28, 21], fill=(255, 203, 0))             # the cursor
+    for x in (6, 12, 18, 24):                                     # the channels
+        d.line([(x, 13), (x, 29)], fill=(150, 150, 160))
+    return im
+
+
 def icon_leaf():
     im, d = canvas(16)
     d.polygon([(2, 14), (5, 6), (12, 2), (14, 3), (11, 10), (4, 14)], fill=(40, 90, 200))

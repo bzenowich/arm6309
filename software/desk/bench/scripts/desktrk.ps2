@@ -1,0 +1,30 @@
+# desktrk.ps2 - the Tracker icon: select, open, play, stop, `q`, and the
+# desktop back.
+#
+# ⭐ desk.asm's IcTab forks `tracker` with a bare CR (2026-09-29), which the
+# tracker takes as /DD/DATA/Guitar-Slinger.mod on /W3 with no time bound.
+# Until then the icon under this label opened the FILE MANAGER - Haiku's
+# "Tracker" - and nothing on the desktop started the ProTracker editor.
+#
+# ⚠ The icon's art is at desk.asm's IcTab 16,210; the press is +32,+16 into
+# it, as deskpcs.ps2 does.  A click selects and a click on the selection
+# opens, ten seconds apart.
+# ⭐ SPACE PLAYS AND SPACE STOPS, so the leg is not only "a window came up":
+# TRACKER-PLAY, printed at the end, counts the steps the grid took and the
+# ticks the card's ring ran dry.
+# ⛔ The keys are absolute and MEASURED from the gate (see run-v3desk.sh's
+# TRK_SECONDS): a key sent before the tracker owns the window is read by desk.
+origin 320 240
+gap 120
+
+at 2.000    move to 48 226
++0.700      click left      # C0: selects Tracker
++0.500      move to 632 470
+at 12.000   move to 48 226
++0.700      click left      # C1: ⭐ forks tracker
++0.500      move to 632 470
+
+at 60.000   type " "        # play
+at 70.000   type " "        # stop
+at 74.000   type "q"        # the tracker: quit
+at 110.000  type "q"        # the desktop, back: quit it too
