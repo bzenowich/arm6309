@@ -6,9 +6,9 @@
 #   make -C software/tracker video    the H.264 file OF THAT SAME RUN -> video/tracker.mp4
 #
 # `tracker /w5 22 /dd/data/Guitar-Slinger.mod` - the window, its panels and
-# the pattern grid (software/tracker/docs/features.md 4, Tier 2), held for
-# 1,200 ticks; bench/scripts/trksheet.ps2 steps the position and the sample
-# so the sheet shows the grid and the sample panel redrawn.
+# the pattern grid (software/tracker/docs/features.md 4, Tier 2), for 22 s;
+# bench/scripts/trksheet.ps2 steps the sample, plays 14 s (the grid following
+# the song) and stops, so the sheet shows the grid scrolling by the card.
 #
 # ⭐ SHEET FIRST, ALWAYS (software/paint/video/run-video.sh): `sheet` keeps
 # the recording and `video` encodes that same run.  FRESH=1 records again.

@@ -4,10 +4,11 @@
 # go to the SELECTED window's device, which is the tracker's - text typed at
 # the serial shell would go to the shell instead.
 #
-#   = (unshifted +)   the next position: the song panel and the whole grid
 #   ]                 the next sample: the sample panel
-#   down / up         the playhead a row: the card moves the grid, three rows
-#                     are drawn
+#   space             play, from the playhead: the grid follows the tag of
+#                     the tick record AudDrv's FIRQ last wrote; and stop
+#   down / up         stopped, the playhead a row: the card moves the grid,
+#                     three rows are drawn
 #
 # ⛔ THE POINTER IS PARKED FIRST.  video3 draws it as a 16 x 16 sprite and
 # PutGC left it at 320 240, in the middle of the pattern grid.
@@ -16,14 +17,9 @@ origin 320 240
 gap 120
 
 at 0.200    move to 632 8
-at 3.000    type "="
-at 6.000    type "]"
-at 9.000    type "="
-at 12.000   type "]"
-at 15.000   type "="
-at 16.500   key tap down
-at 17.000   key tap down
-at 17.500   key tap down
+at 2.000    type "]"
+at 3.000    type " "
+at 17.000   type " "
 at 18.000   key tap down
 at 18.500   key tap down
 at 19.500   key tap up

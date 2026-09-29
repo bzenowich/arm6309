@@ -37,3 +37,16 @@ a row and every rectangle taking `SS.CopyN`'s general path, a full redraw took
 267 ms, 557 µs per rectangle. The old text:
 
 > * ⭐ **The grid is copied, not typed.** Every cell is a copy out of a glyph strip composed once into the off-screen margin (`MkBands`: 4 bands, one per row paper, white, beat, playhead and no-row, at margin rows 64–131), batched 32 rectangles to one `SS.CopyN`. `mkmod.py` writes the strip's table (`trkglyph.inc`) from the ROM toolbox's own font through `mktbox.py`, so the offsets are the font's and not hand counted.
+
+## §4 Tier 2 — milestone 2 begins (2026-09-29)
+
+Replaced when playback following the committed tag was built. The Tier 2
+paragraph said:
+
+> `+`/`-` step the position, ↓/↑ the playhead a row, `[`/`]` the sample, `F`
+> toggles the filter and `Q` quits. Milestones 2 (playback following the
+> committed tag) and 3 (editing) come after the view is approved.
+
+and the scroll's ⚠ ended "At faster speeds milestone 2 has to follow the
+committed tag and **skip rows**." The grid row was "static until milestone
+2", and playback through `AudDrv` was planned rather than built.
