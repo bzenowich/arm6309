@@ -9,6 +9,7 @@
 # the pattern grid (software/tracker/docs/features.md 4, Tier 2), for 22 s;
 # bench/scripts/trksheet.ps2 steps the sample, plays 14 s (the grid following
 # the song) and stops, so the sheet shows the grid scrolling by the card.
+# AUDIO=1: the card's output is recorded too, and the video carries it.
 #
 # ⭐ SHEET FIRST, ALWAYS (software/paint/video/run-video.sh): `sheet` keeps
 # the recording and `video` encodes that same run.  FRESH=1 records again.
@@ -24,7 +25,7 @@ OUT=${OUT:-$H/build/video/tracker}
 MP4=${MP4:-$_here/tracker.mp4}
 CLIP="--scene \"tracker\""
 if [ -n "$SHEET" ] || [ -n "$FRESH" ] || [ ! -f "$OUT/frames.bin" ] || [ ! -f "$OUT/sheet.png" ]; then
-  ROMDIR=${ROMDIR:-$H/build/rom} CARD_DATA="$H/reference/Guitar-Slinger.mod" CARD_DEMOS=tracker \
+  AUDIO=1 ROMDIR=${ROMDIR:-$H/build/rom} CARD_DATA="$H/reference/Guitar-Slinger.mod" CARD_DEMOS=tracker \
   PS2FILE="$H/bench/scripts/trksheet.ps2" PS2_GATE=TRACKER-READY \
   LINES="iniz w5\\rtracker /w5 22 /dd/data/Guitar-Slinger.mod\\recho DONE-arm6309\\r" SECS=${SECS:-70} \
     sh "$V/record.sh" "$OUT"

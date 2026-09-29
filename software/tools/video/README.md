@@ -33,12 +33,24 @@ recorded-session videos from before, whose scripts are archived with them.
 | pcs | `software/pcs/video/pcs-play.mp4` | mode 20, played by `bench/scripts/pcsplay.ps2`. (`make tables` is the every-table sheet) |
 | stardew | `software/stardew/video/stardew-demo.mp4` | `stardew 0 1050 7`, on a card with the farm's picture; `--hold 1.5` cuts the still wait before the camera moves |
 | tilescroll | `software/tilescroll/video/tilescroll-actors.mp4` | `tilescroll 0 1200 5`; `ACTORS=0` → `tilescroll-demo.mp4` |
+| tracker | `software/tracker/video/tracker.mp4` | `tracker /w5 22` on Guitar-Slinger, played by `bench/scripts/trksheet.ps2`, **with the sound** |
 | monster, mvania | `software/<program>/video/*-demo.mp4` | the settings their benches measure |
 
 `clip.py`'s options: `--scene CMD` (the window, off the serial log), `--all`,
 `--from/--to`, `--until TEXT --tail S`, `--hold S` (no still stretch longer than S),
 `--max S`, `--sheet PNG --tiles N`. `record.sh`'s: `LINES`, `SECS`, `PS2FILE`,
 `CARD_DATA`/`CARD_DEMOS` (a card of its own), `EMUENV`, `NOBUILD`.
+
+⭐ **Sound, for a program that plays** (`AUDIO=1`, 2026-09-29; `tracker` uses
+it). `record.sh` builds the emulator with `-DEMU_WAV` and
+`hardware/audio/refplayer/render.c`, and `AUDIO_WAV` writes the audio card's
+output from reset as a 48 kHz stereo `audio.wav`. It goes through the same
+analogue model (the 4.4 kHz RC, and the LED filter as `ACTRL` sets it) that
+the SDL build plays and `refplayer` writes. `clip.py` cuts it by the machine
+times of the frames it keeps (the window, and every still stretch `--hold`
+takes out) and muxes it in as AAC. Every other build of `machine.c` leaves it
+out, because a `render_push` per colour clock is not free. On the tracker's
+70 s run the whole recording took 67 s of wall clock.
 
 ⚠ Videos are never committed (`*.mp4` is ignored): they are regenerated. Every
 one needs `../nitros9` on its `arm6309` branch, and ffmpeg, which

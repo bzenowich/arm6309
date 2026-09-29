@@ -119,6 +119,16 @@ static void (*timing_hook_wr)(uint16_t a, uint8_t v) = NULL;
 #endif
 #include "../../hardware/cpu/sim/cpu6809.h"   /* the core lives with the CPU since 2026-09-24 */
 #include "card.h"                   /* hardware/audio/refplayer: the audio card, register level */
+#ifdef EMU_WAV
+/* AUDIO_WAV=file: the card's output as a 48 kHz WAV through render.c, the same
+ * analogue model (the RC, the LED filter) the SDL build plays and refplayer
+ * writes.  Sample 0 is reset, so a frame at t seconds is sample 48000 t.
+ * Compiled in only with -DEMU_WAV and render.c (software/tools/video/record.sh):
+ * a render_push per colour clock is not free, and no bench needs it. */
+#include "render.h"
+static render_t wav_render;
+static int wav_on, wav_ctrl = -1;
+#endif
 
 #define DOTS_PER_E   12          /* E = 25.175 MHz / 12 */
 #define DOTS_LINE    800
@@ -782,6 +792,17 @@ static void audio_catchup(void)
 #ifdef SDL_APP
         extern void sdl_audio_step(void);
         sdl_audio_step();
+#endif
+#ifdef EMU_WAV
+        if (wav_on) {
+            int l, r;
+            if ((m->card.ctrl & (ACTRL_LED | ACTRL_BYPASS)) != wav_ctrl) {
+                wav_ctrl = m->card.ctrl & (ACTRL_LED | ACTRL_BYPASS);
+                render_set_filter(&wav_render, (wav_ctrl & ACTRL_LED) != 0, (wav_ctrl & ACTRL_BYPASS) != 0);
+            }
+            card_dac(&m->card, &l, &r);
+            render_push(&wav_render, l, r);
+        }
 #endif
     }
 }
@@ -2027,6 +2048,14 @@ int main(int argc, char **argv)
     m->v3 = getenv("VIDEO3") && atoi(getenv("VIDEO3"));
     if (m->v3) fprintf(stderr, "emu: ⭐ VIDEO3 - hardware/video3/docs/plan.md's card, not video/'s\n");
     card_reset(&m->card, m->sram, CARD_SRAM_BYTES);
+#ifdef EMU_WAV
+    if (getenv("AUDIO_WAV") && *getenv("AUDIO_WAV")) {
+        if (render_open(&wav_render, getenv("AUDIO_WAV"), 48000, CARD_CC_PAL) != 0) {
+            fprintf(stderr, "FAIL  cannot write AUDIO_WAV %s\n", getenv("AUDIO_WAV")); return 1;
+        }
+        wav_on = 1;
+    }
+#endif
     m->cur = calloc(640 * 512, 2);
     m->prv = calloc(640 * 512, 2);
     double secs = atof(argv[3]);
@@ -2288,6 +2317,13 @@ int main(int argc, char **argv)
             }
         }
     }
+#ifdef EMU_WAV
+    if (wav_on) {
+        fprintf(stderr, "emu: AUDIO_WAV %u frames, peak %.3f, %u clipped\n",
+                wav_render.frames, wav_render.peak, wav_render.clipped);
+        render_close(&wav_render);
+    }
+#endif
     fprintf(stderr, "emu: %d frames, progress $%02X, %.1f s of machine, %ld register writes under a list, %ld under a span\n",
             m->frame_n, m->progress, (double)m->dots * DOT_PS / 1e12, m->list_violations, m->span_violations);
     return m->list_violations || m->span_violations ? 1 : 0;

@@ -24,6 +24,10 @@
 #             `vconsole` and `desk`, which never print the "02}" GATE waits for,
 #             so nothing typed arrives.  STARTUP (a file) overrides it
 #   EMUENV    anything else for the emulator, e.g. "MARKS=1104"
+#   AUDIO     1: the audio card's output as well, OUT/audio.wav (48 kHz, from
+#             reset, through hardware/audio/refplayer/render.c's analogue model),
+#             which clip.py cuts to the frames it keeps.  The emulator is built
+#             with -DEMU_WAV for it; a program that never plays needs none of it
 #
 # ⚠ It needs ../nitros9 on its arm6309 branch (NITROS9DIR=...) to build the
 # ROM, like every software bench.  A recording is ~70 KB a frame: a 150 s run
@@ -65,9 +69,15 @@ fi
 SDIMG=${SDIMG:-$ROMDIR/system.img}
 
 # ---- the emulator ----------------------------------------------------------
+rm -f "$OUT/audio.wav"
+WAVSRC=""; WAVENV=""
+if [ -n "$AUDIO" ] && [ "$AUDIO" != 0 ]; then
+  WAVSRC="-DEMU_WAV $ROOT/hardware/audio/refplayer/render.c"
+  WAVENV="AUDIO_WAV=audio.wav"
+fi
 cc -O2 -Wall -I"$ROOT/hardware/audio/refplayer" -o "$OUT/emu" \
    "$ROOT/software/emu/machine.c" "$ROOT/hardware/cpu/sim/cpu6809.c" \
-   "$ROOT/hardware/cpu/sim/hd6309.c" "$ROOT/hardware/audio/refplayer/card.c"
+   "$ROOT/hardware/cpu/sim/hd6309.c" "$ROOT/hardware/audio/refplayer/card.c" $WAVSRC -lm
 
 # ---- the run ---------------------------------------------------------------
 # ⚠ CR, not LF, between lines: the shell's line editor ends a line on CR
@@ -83,7 +93,7 @@ fi
 echo "      recording $SECS s of machine time into $OUT"
 ( cd "$OUT" && env SERIAL_IN=typed.txt SERIAL_GATE="${GATE:-02\}}" SERIAL_TYPE=60 \
     SERIAL_THINK=700 SERIAL_STOP="$STOPTXT" WILD=1 VIDEO3=1 SDIMG="$SDIMG" \
-    SERIAL_TIMES=serial.times KEEPFRAMES=1 $PS2ARGS $EMUENV \
+    SERIAL_TIMES=serial.times KEEPFRAMES=1 $PS2ARGS $WAVENV $EMUENV \
     ./emu "$ROMDIR/arm6309_rom.bin" . "$SECS" > /dev/null 2> emu.log ) || true
 tr -d '\000' < "$OUT/serial.out" | tr -d '\r' > "$OUT/console.txt"
 sed 's/\x1b\[[0-9;]*m//g' "$OUT/emu.log" > "$OUT/emu.txt"
@@ -93,3 +103,7 @@ if grep -q '^WILD' "$OUT/emu.txt"; then
   grep -m3 '^WILD' "$OUT/emu.txt"; echo "FAIL  the CPU ran through empty RAM"; exit 1
 fi
 echo "ok    recorded $(grep -o 'emu: [0-9]* frames' "$OUT/emu.txt" | tail -1 | cut -d' ' -f2) frames"
+if [ -n "$WAVENV" ]; then
+  [ -s "$OUT/audio.wav" ] || { echo "FAIL  AUDIO=1 and no audio.wav"; exit 1; }
+  echo "ok    $(grep -o 'AUDIO_WAV .*' "$OUT/emu.txt" | tail -1)"
+fi

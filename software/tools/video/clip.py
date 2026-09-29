@@ -29,6 +29,10 @@ REC/frames.bin, the emulator's recording.
   --fps F             frames a second of video                   (default 30)
   --keep              leave REC/frames.bin; it is deleted otherwise
 
+⭐ AND THE SOUND, if REC/audio.wav is there (record.sh AUDIO=1): the WAV runs
+from reset, so it is cut by the same machine times as the frames - the window,
+and every still stretch --hold took out - and muxed in as AAC.
+
 These are the settings the scroll, zelda and pinball clips were made with on
 2026-09-23 - 2x nearest-neighbour, 30 fps, x264 -preset slow -crf 20, faststart
 - which were typed as one-off commands then and are a program now.
@@ -41,6 +45,7 @@ import os
 import shutil
 import subprocess
 import sys
+import wave
 
 import numpy as np
 
@@ -177,6 +182,31 @@ def frames_in(path, t0, t1, hold):
         yield t - t0 - cut, m, px
 
 
+def cut_audio(src, dst, segs, length):
+    """the WAV record.sh wrote (sample 0 = reset) cut to the video: SEGS is
+    (effective seconds, machine seconds there) at the start of each piece,
+    and each piece runs to the next one's start, the last to LENGTH"""
+    with wave.open(src, "rb") as w:
+        ch, sw, rate = w.getnchannels(), w.getsampwidth(), w.getframerate()
+        pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, ch)
+    out = []
+    for i, (te, t) in enumerate(segs):
+        te1 = segs[i + 1][0] if i + 1 < len(segs) else length
+        a0 = int(round(t * rate))
+        a1 = a0 + int(round((te1 - te) * rate))
+        piece = pcm[a0:a1]
+        if len(piece) < a1 - a0:         # the recording stopped first: silence
+            piece = np.vstack([piece, np.zeros((a1 - a0 - len(piece), ch), np.int16)])
+        out.append(piece)
+    pcm = np.vstack(out)
+    with wave.open(dst, "wb") as w:
+        w.setnchannels(ch)
+        w.setsampwidth(sw)
+        w.setframerate(rate)
+        w.writeframes(pcm.tobytes())
+    return len(pcm) / rate
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("rec")
@@ -237,14 +267,20 @@ def main():
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     W, H = w * a.scale, h * a.scale
+    wav = os.path.join(a.rec, "audio.wav")
+    wav = wav if os.path.exists(wav) else None
+    video = a.out + ".video.mp4" if wav else a.out
     enc = subprocess.Popen([ffmpeg(), "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", "%dx%d" % (W, H), "-r", "%g" % a.fps, "-i", "-", "-an",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "20",
-                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out],
+                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", video],
                            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     nxt, n = 0.0, 0
     end = t1 - t0
+    segs = []                   # (effective s, machine s there): a new one after every cut
     for te, m, px in frames_in(path, t0, t1, a.hold):
+        if not segs or abs((m["t"] - te) - (segs[-1][1] - segs[-1][0])) > 1e-6:
+            segs.append((te, m["t"]))
         if px.shape != (h, w):          # a mode change inside the window: letterbox it
             canvas = np.zeros((h, w), px.dtype)
             canvas[:min(h, px.shape[0]), :min(w, px.shape[1])] = px[:h, :w]
@@ -255,7 +291,18 @@ def main():
             nxt += 1.0 / a.fps
     enc.stdin.close()
     if enc.wait() != 0:
-        sys.exit("FAIL  ffmpeg failed on %s" % a.out)
+        sys.exit("FAIL  ffmpeg failed on %s" % video)
+    if wav:
+        cut = os.path.join(a.rec, "clip.wav")
+        secs = cut_audio(wav, cut, segs, n / a.fps)
+        mux = subprocess.run([ffmpeg(), "-y", "-i", video, "-i", cut, "-map", "0:v", "-map", "1:a",
+                              "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                              "-movflags", "+faststart", a.out],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if mux.returncode != 0:
+            sys.exit("FAIL  ffmpeg could not mux the sound: %s" % mux.stderr.decode()[-400:])
+        os.remove(video)
+        print("ok    the sound: %.1f s of %s, in %d piece(s)" % (secs, wav, len(segs)))
     print("ok    %s: %d frames = %.1f s at %d x %d" % (a.out, n, n / a.fps, W, H))
     if not a.keep:
         os.remove(path)
