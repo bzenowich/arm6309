@@ -1,0 +1,40 @@
+# pcsdots.ps2 - the vertex dots (pcsui.inc PtSync, pcs.md §8): every polygon's
+# vertices shown while the pointer, the scissors or the hammer is the tool, as
+# EDIT.s's POINTSON does, and gone again for the hand.  `pcs 23`, the demo table.
+#
+# ⚠ Card pixels, Y down; `origin 0 0` and four seconds a gesture, for the
+# reasons pcsedit.ps2's header gives.  The edits are pcsedit.ps2's own.
+origin 0 0
+gap 300
+
+# 1  the POINTER: the dots come up
+at 1.000    move to 560 40
++0.300      click left
+
+# 2  the divider's top-right corner (134, 30) dragged to (138, 40): the dots go
+#    for the edit and come back where the vertex now is
+at 6.000    move to 268 62
++0.300      down left
++0.300      move to 276 80
++0.400      up left
+
+# 3  the HAMMER: the left lane guide's right edge - a new vertex at its
+#    midpoint, pasted and dragged to (40, 150), and a dot on it
+at 11.000   move to 560 90
++0.300      click left
+at 15.000   move to 66 304
++0.300      down left
++0.300      move to 80 300
++0.400      up left
+
+# 4  the SCISSORS: that vertex cut away again, aimed at its dot
+at 21.000   move to 560 60
++0.300      click left
+at 25.000   move to 80 300
++0.300      click left
+
+# 5  the HAND: the dots go
+at 30.000   move to 560 14
++0.300      click left
+
+at 35.000   type "q"
