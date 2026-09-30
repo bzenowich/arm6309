@@ -4,6 +4,14 @@ Superseded text from `boot-and-desktop.md`, keyed by section, with the date and
 what replaced it (`CLAUDE.md`, "Documentation structure").
 
 
+## §3.6 — the scroll bar's time (2026-09-30)
+
+The same day, `FillRect` stopped setting up the card once per row, so the bar is ~180 ms
+after an arrow press. The old measurement:
+
+> Measured: the list is finished **115 ms** after the press going down and **152 ms**
+> going up (staged), and the scroll bar at ~460 ms; the full `DrawList` it replaced is 2.09 s.
+
 ## §3.5 item 4 — closing (2026-09-30)
 
 Closing was built as one copy out of the backing store (§3.8's close box). The old text:

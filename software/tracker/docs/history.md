@@ -3,6 +3,14 @@
 Superseded text from `features.md`, keyed by section, with the date and what
 replaced it (`CLAUDE.md`, "Documentation structure").
 
+## §4 Tier 2 — the Load dialog's scroll bar time (2026-09-30)
+
+The same day as the one-copy scroll, CoArm's `FillRect` stopped setting up the card once
+per row. The old measurement:
+
+> Measured: the list is finished 114 ms after an arrow click and the scroll bar at 464 ms,
+> where the list alone used to be 14 rows composed.
+
 ## §4 Tier 1 — scheduling (2026-09-28)
 
 Replaced by AudDrv's tick-record ring. `modplay` computed each tick in the

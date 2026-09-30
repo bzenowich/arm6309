@@ -438,8 +438,11 @@ bar. The selection moves with its row, because `fsel` is an entry, not a row, an
 does not change, so the status strip is not redrawn. ⚠ Scrolling up moves the rows *down*
 the screen onto themselves, so `vidcpy3.asm` stages that copy through rows 480–510; it is
 still one call. Measured: the list is finished **115 ms** after the press going down and
-**152 ms** going up (staged), and the scroll bar at ~460 ms; the full `DrawList` it
-replaced is 2.09 s. The rows after three scrolls down and one up are, pixel for pixel, the
+**152 ms** going up (staged), and the scroll bar at **~180 ms**; the full `DrawList` it
+replaced is 2.09 s. ⭐ The bar is quick because CoArm's `FillRect` (`ca_scr.asm`, the
+toolbox's `TV.Rect`) sets the span writer up once for each strip up to 256 wide and then
+costs one `VDATA` store a row, with `WADV` 01 taking it to the next row. The bar is tall
+and narrow, so it was almost all set-up when the setup was paid per row. The rows after three scrolls down and one up are, pixel for pixel, the
 first listing's rows shifted by two.
 
 ⚠ **A click that lands while the manager is redrawing is lost.** The loop samples the
