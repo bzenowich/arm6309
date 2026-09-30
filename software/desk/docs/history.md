@@ -3,6 +3,94 @@
 Superseded text from `boot-and-desktop.md`, keyed by section, with the date and
 what replaced it (`CLAUDE.md`, "Documentation structure").
 
+
+## §3.8 — one strike, and the icon cache by icon (2026-09-30)
+
+The same day: the owner asked for the menus and the list to light the way `tracker`'s do,
+white on blue out of a second strike (`R.Sel`), and for the applications to share Haiku's
+generic icon if the cache would not otherwise fit beside two strikes. It would not — 22
+art slots are 64 rows and slot 2 leaves 51 — so every application wears art 22 and the
+cache is keyed by art. The labels stopped being kept. The old text:
+
+> ### 3.8 One strike, black on white, and the tab — built 2026-09-30
+>
+> ⭐ **Every string on the desktop is `R.White`, opaque, out of ONE glyph strike**: the menu
+> bar, the pull-downs, the icon labels, the tab's title, the list, the column header and the
+> status strip. `Warm` builds that one strike before the first paint. ⚠ **A highlight is
+> drawn AROUND the text's white box, never under it**, because the copy engine's key is fixed
+> at index 0 — black — so a keyed copy cannot put black ink on a coloured swatch:
+>
+> | | unselected | selected |
+> |---|---|---|
+> | a menu title or item | its box on `C.White` / `C.Panel` | a `C.Sel` swatch round the box |
+> | a list row | on `C.White` | a `C.Sel` row round the box |
+> | an icon label | a ring of `C.Desk` (i.e. none) | a one-pixel `C.Black` ring, `StrW` wide + 2 |
+>
+> **The tab** (`tbox.asm` `TWin`; x from the tab's left edge, `TW` the title's width in the
+> regular face):
+>
+> | columns | |
+> |---|---|
+> | 7–18 | the close box, as before |
+> | 19–38 | solid `C.Tab` (`TabS` = 20) |
+> | 39–54 | a fade to white: eight 2-column steps of `C.TabG` (`lerp(tab, white, (i+1)/9)`) |
+> | 55 … TW + 62 | white, the title at 59 (`TabFA + TabF + TabP`), four columns of paper either side |
+> | TW + 63 … TW + 78 | the same fade reversed |
+> | TW + 79 … TW + 98 | solid `C.Tab` |
+> | TW + 99 | the outline |
+>
+> So the tab is `TW + TabXW` wide, `TabXW` = 100, and `desk.asm`'s `TabWide` is the same sum
+> (§3.7). An inactive tab uses the grey ramp (`C.GreyG`) for the fades. ⭐ **There is no zoom
+> box**, and ⭐ **the close box closes**: `PressBody` asks `CloseHit` before `TabHit`, and a
+> press inside `FM.X + 7`, `FM.Y − 15`, 12 × 12 (the drag offset applied) is `ActShut`, which
+> prints `DESK-SHUT`.
+>
+> ⭐ **Selecting an icon is four copies, not a redraw** — the icon cache. Every icon's art is
+> kept in the margin **twice**, unselected and selected, and every label once:
+>
+> | what | where (VRAM) | filled |
+> |---|---|---|
+> | art, slot k = 2 × icon + selected | columns 640 + 32·(k mod 12), rows 371 + 32·(k div 12); 32 × 32 | unselected: captured off the screen by the first paint (`IcPaint`). ⭐ Selected: drawn **straight into its slot** by `IcFill`, one icon per pass of the event loop while nothing is held, pulled down or dragged |
+> | label, on its white box | columns 640 + 64·(i mod 6), rows 435 + 17·(i div 6); `StrW` × 17 | captured by the first paint, when it is 64 or narrower, with its width in `icw` |
+>
+> ⭐ `IcFill` copies the unselected art's slot over the selected one and then asks the
+> toolbox for the dark variant **keyed, at raw VRAM coordinates** (`Icon`'s `SEL` bit 1,
+> `tbox.asm` `TIcon`): the two variants have the same transparent pixels, so what is left is
+> exactly the dark art on the desktop's blue — what a capture off the screen would have held,
+> without drawing it there first. A click then repaints only the old and the new selection
+> (`PBIcon`): the art out of its slot, a `Rect` for the ring, the label out of its slot.
+> Closing a pull-down (`IcDrop`) repaints only the icons its rectangle met. ⚠ **An icon the
+> file manager's window overlaps is drawn the old way and not kept** (`IcOver`), because
+> what is under the art's transparent pixels there is window.
+>
+> ⚠ **The cache lives in rows 371–472, which are strike slots 1 and 2** (`proportional-font.md`
+> §4.2): `desk` asks the toolbox for **one** slot (`SkLim 1`, toolbox call 15) and gives all
+> three back before it forks a program and when it quits, and `DrawIcons` forgets the cache
+> whenever the desktop is repainted after one.
+>
+> Measured on the same scripted session (a click on the `arm6309` icon, then on `Paint`, the
+> click's `ps2.txt` time to its `DESK-ICON` on the serial line): **1.807 s → 53 ms** and
+> **~1.8 s → 67 ms**, and every sampled frame is pixel for pixel the one the uncached desktop
+> drew.
+>
+> ---
+
+## §3.2, §3.4.1, §5 item 8 — the highlight, and Pinball's art (2026-09-30)
+
+Replaced by `R.Sel` lighting and the generic application icon (§3.8, §3.4.1). The old text:
+
+> A pull-down is a `tbox` bevel; an item is highlighted by repainting its rectangle in
+> `C.Sel` and unhighlighted by repainting it in `C.Panel`, and its label is `R.White`
+> either way — black on its own white box, with the swatch showing round it (§3.8).
+>
+> ⭐ **Pinball is `pcs`** (`software/pcs/docs/pcs.md`), Bill Budge's Pinball
+> Construction Set, and its art (`mkshow.py`'s `icon_pcs`, number 20) is a small table
+> with the editor's hammer across it. `A.Run` forks it
+>
+>    ⛔ **It is set wherever the desktop draws text**, and since 2026-09-30 that is every
+>    string, all of it `R.White` (§3.8): the list's rows, the menus, the icon labels, the
+>    tab's title and the two bars. A highlight goes *round* the text's white box.
+
 ## §3.2 — the menu highlight (2026-09-30)
 
 Since 2026-09-30 every string on the desktop is `R.White` (§3.8); the label no longer changes ramp. The old text:

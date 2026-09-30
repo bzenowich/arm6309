@@ -87,3 +87,17 @@ Both described the flat-band tab as the answer; replaced by §4.4's present desi
 >    starts working on the most-drawn text in the GUI, and the benches that read
 >    the tab pixel by pixel move. ⭐ **This is measurable today and needs nothing
 >    else in this document.**
+
+## §4.4 — the desktop's one slot (2026-09-30)
+
+The same day the desktop took a second strike, `R.Sel`, for what is lit (`boot-and-desktop.md` §3.8). The old text:
+
+> own paper**: all of `desk`'s text is `R.White` — black on white — out of ONE
+> strike, and wherever the background is not white the text's white box sits on it
+> and any highlight is drawn *round* the box (`boot-and-desktop.md` §3.8). The
+> …
+> box. So the only ramp the desktop warms is `R.White`, and it asks for one slot:
+> **`SkLim N`** (toolbox call 15) caps the strike at N slots (0 = all `SK.Slots`)
+> and forgets the rest, and `desk` keeps its icon cache in the rows slots 1 and 2
+> would use (`boot-and-desktop.md` §3.8). It gives all three back before it forks a
+> program, because the tracker warms several ramps.

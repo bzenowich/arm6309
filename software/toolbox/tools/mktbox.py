@@ -301,7 +301,7 @@ def icon_term():
 # on 2026-09-24, and `tracker`'s (21) on 2026-09-29.
 ICON_NAMES = ["home", "disk", "files", "trash", "paint", "bbs", "game", "image", "doc",
               "folder16", "image16", "doc16", "leaf", "app16", "term", "folder",
-              "pinball", "monster", "farm", "world", "pcs", "tracker"]
+              "pinball", "monster", "farm", "world", "pcs", "tracker", "app"]
 
 
 def build_icons():
@@ -321,6 +321,7 @@ def build_icons():
         "leaf": M.icon_leaf(), "app16": icon_app16(), "term": icon_term(), "folder": M.icon_folder(),
         "pinball": M.icon_pinball(), "monster": M.icon_monster(), "farm": M.icon_farm(),
         "world": M.icon_world(), "pcs": M.icon_pcs(), "tracker": M.icon_tracker(),
+        "app": M.icon_app(),
     }
     icons = []
     for n in ICON_NAMES:

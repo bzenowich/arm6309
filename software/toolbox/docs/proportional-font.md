@@ -296,16 +296,19 @@ eight; the file manager and the pull-downs use `R.White`, `R.Panel`, `R.Sel` and
 
 The strike bakes one ramp, so text over a background that is not that ramp's
 paper is wrong. ⭐ **The desktop's answer (2026-09-30) is to give every string its
-own paper**: all of `desk`'s text is `R.White` — black on white — out of ONE
-strike, and wherever the background is not white the text's white box sits on it
-and any highlight is drawn *round* the box (`boot-and-desktop.md` §3.8). The
+own paper**: `desk`'s text is `R.White` — black on white — and wherever the
+background is not white the text's white box sits on it (`boot-and-desktop.md`
+§3.8). The
 window title is on a white band between two fades from the tab's colour, and the
 column header and status strip are white bars whose edges are redrawn over the
-box. So the only ramp the desktop warms is `R.White`, and it asks for one slot:
-**`SkLim N`** (toolbox call 15) caps the strike at N slots (0 = all `SK.Slots`)
-and forgets the rest, and `desk` keeps its icon cache in the rows slots 1 and 2
-would use (`boot-and-desktop.md` §3.8). It gives all three back before it forks a
-program, because the tracker warms several ramps.
+box. What is lit — a menu title, a menu item, the list's selection — is `R.Sel`,
+white on the selection's blue, as `tracker` lights its menus. So the desktop warms
+two ramps and asks for two slots: **`SkLim N`** (toolbox call 15) caps the strike
+at N slots (0 = all `SK.Slots`) and forgets the rest, and `desk` keeps its icon
+cache in the rows slot 2 would use (`boot-and-desktop.md` §3.8). It gives all
+three back before it forks a program. ⚠ `tracker` holds exactly three —
+`R.White`, `R.Sel` and `R.Panel`; its grid's `R.Menu` and `R.Tab` papers are
+composed once into its own bands by `Strip` (call 10) and never take a slot.
 
 ### 4.5 The icon labels
 

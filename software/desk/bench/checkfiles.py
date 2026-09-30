@@ -289,10 +289,12 @@ def main():
             x = S["FM.LX"] - WX + S["FM.TX"]
             band = w[y:y + reg[1], x:x + S["FM.LW"] - S["FM.TX"] - 2]
             n = match(band, cands, *reg, rWhite)
-            # ⭐ the selected row is the same black-on-white text on a C.Sel
-            # row: the swatch shows just left of the text's own box
-            if n not in ("", "?") and w[y + reg[1] // 2, x - 2] == C["sel"]:
-                sel = str(i)
+            # ⭐ the selected row is R.Sel - white on the C.Sel row, as
+            # tracker lights its menus - so it reads in that ramp or not at all
+            if n == "" or n == "?":
+                m = match(band, cands, *reg, rSel)
+                if m not in ("", "?") and w[y + reg[1] // 2, x - 2] == C["sel"]:
+                    n, sel = m, str(i)
             if n:
                 rows.append(n)
         return dict(win="yes" if ok else "no", title=title or "-",

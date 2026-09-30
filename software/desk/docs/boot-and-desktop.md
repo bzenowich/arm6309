@@ -256,8 +256,8 @@ put-character.
 Two titles — **Desk** (About, Quit) and **Applications** (Paint, Monsterland, Stardew,
 BBS, ANSI Art, Explore, Pinball and Tracker) — in an 18-pixel bar of `C.ITab` with one row of `C.Frame` under it.
 A pull-down is a `tbox` bevel; an item is highlighted by repainting its rectangle in
-`C.Sel` and unhighlighted by repainting it in `C.Panel`, and its label is `R.White`
-either way — black on its own white box, with the swatch showing round it (§3.8).
+`C.Sel` and its label in `R.Sel` — white on the selection's blue, as `tracker` lights its
+menus — and unhighlighted by repainting it in white and its label in `R.White` (§3.8).
 
 ⭐ **A greyed item is refused the highlight as well as the action**, so hovering it says so
 — ⚠ and since 2026-09-30 that is the only thing that says so, because there is no grey
@@ -338,14 +338,19 @@ art — `monster`, `farm`, `world`, `pcs` — was **appended** to `mktbox.py`'s
 icon after it with its neighbour's picture, silently. ⚠ Art number 16 is `pinball`'s,
 whose program was retired; it stays in `ICON_NAMES` so that nothing after it is renumbered.
 
+⭐ **Every application wears one picture since 2026-09-30**: Haiku's generic application
+icon (`applications-other.svg`, `software/toolbox/reference/haiku/`, drawn by `mkshow.py`'s
+`icon_app`), art number 22 — `IC.App` in `desk.asm`, for all eight `A.Run` icons. It is
+what lets the icon cache hold every icon in both states in the room two strikes leave (§3.8).
+The programs' own pictures stay in `ICON_NAMES`, unused by the desktop.
+
 ⚠ **The column's pitch is 72 and not 80**, which is what makes six of them fit. An
 icon's cell is `GEO.ICONY+14` = 48 tall (the 32 × 32 art and its label), so a sixth at
 80 would start at 434 and end at **482** — two rows past `GEO.SCRH`. At 72 the column
 runs 34..441 and clears the bottom by 39.
 
 ⭐ **Pinball is `pcs`** (`software/pcs/docs/pcs.md`), Bill Budge's Pinball
-Construction Set, and its art (`mkshow.py`'s `icon_pcs`, number 20) is a small table
-with the editor's hammer across it. `A.Run` forks it with an empty command line, and
+Construction Set. `A.Run` forks it with an empty command line, and
 **`pcs` with no arguments is the editor for a person**: `demo2.pbt` off the card (the
 built-in table if the card has none), no frame budget, and `q` to come back here.
 
@@ -625,19 +630,22 @@ of the run against the last one before the grab compares a picture with the poin
 against one without — it failed on a perfectly good drag, and the CRC differed by exactly
 those six rows.
 
-### 3.8 One strike, black on white, and the tab — built 2026-09-30
+### 3.8 Two strikes, the tab, and the icon cache — built 2026-09-30
 
-⭐ **Every string on the desktop is `R.White`, opaque, out of ONE glyph strike**: the menu
-bar, the pull-downs, the icon labels, the tab's title, the list, the column header and the
-status strip. `Warm` builds that one strike before the first paint. ⚠ **A highlight is
-drawn AROUND the text's white box, never under it**, because the copy engine's key is fixed
-at index 0 — black — so a keyed copy cannot put black ink on a coloured swatch:
+⭐ **Every string on the desktop is black on white, `R.White`, opaque — and what is LIT is
+white on blue, `R.Sel`**, the way `tracker` lights its menus: two glyph strikes, which
+`Warm` builds before the first paint. The menu bar, the pull-downs, the icon labels, the
+tab's title, the list, the column header and the status strip are all one or the other:
 
 | | unselected | selected |
 |---|---|---|
-| a menu title or item | its box on `C.White` / `C.Panel` | a `C.Sel` swatch round the box |
-| a list row | on `C.White` | a `C.Sel` row round the box |
-| an icon label | a ring of `C.Desk` (i.e. none) | a one-pixel `C.Black` ring, `StrW` wide + 2 |
+| a menu title or item | `R.White` on `C.White` | `R.Sel` on a `C.Sel` swatch |
+| a list row | `R.White` on `C.White` | `R.Sel` on a `C.Sel` row |
+| an icon label | `R.White` on its white box; a ring of `C.Desk` (i.e. none) | the same label, and a one-pixel `C.Black` ring, `StrW` wide + 2 |
+
+⚠ `R.Sel`'s paper is exactly `C.Sel`'s colour, so an opaque lit string is its swatch to the
+pixel. ⚠ The menus open on a **click**: while the button is held `Track` does nothing but
+drag the window, so a press-and-drag over a pull-down lights nothing.
 
 **The tab** (`tbox.asm` `TWin`; x from the tab's left edge, `TW` the title's width in the
 regular face):
@@ -658,35 +666,34 @@ box**, and ⭐ **the close box closes**: `PressBody` asks `CloseHit` before `Tab
 press inside `FM.X + 7`, `FM.Y − 15`, 12 × 12 (the drag offset applied) is `ActShut`, which
 prints `DESK-SHUT`.
 
-⭐ **Selecting an icon is four copies, not a redraw** — the icon cache. Every icon's art is
-kept in the margin **twice**, unselected and selected, and every label once:
+⭐ **Selecting an icon is copies, not a redraw** — the icon cache. Every icon's art is kept
+in the margin **twice**, unselected and selected, **keyed by art**: the eight applications
+share one picture (§3.4.1), so eleven icons are four arts and eight slots.
 
 | what | where (VRAM) | filled |
 |---|---|---|
-| art, slot k = 2 × icon + selected | columns 640 + 32·(k mod 12), rows 371 + 32·(k div 12); 32 × 32 | unselected: captured off the screen by the first paint (`IcPaint`). ⭐ Selected: drawn **straight into its slot** by `IcFill`, one icon per pass of the event loop while nothing is held, pulled down or dragged |
-| label, on its white box | columns 640 + 64·(i mod 6), rows 435 + 17·(i div 6); `StrW` × 17 | captured by the first paint, when it is 64 or narrower, with its width in `icw` |
+| art, slot k = 2 × j + selected, j the art's place in `iart` (`IC.NA` = 6 of them) | columns 640 + 32·k, rows 422–453; 32 × 32 | unselected: captured off the screen by the first paint (`IcPaint`). ⭐ Selected: drawn **straight into its slot** by `IcFill`, one art per pass of the event loop while nothing is held, pulled down or dragged |
 
 ⭐ `IcFill` copies the unselected art's slot over the selected one and then asks the
 toolbox for the dark variant **keyed, at raw VRAM coordinates** (`Icon`'s `SEL` bit 1,
 `tbox.asm` `TIcon`): the two variants have the same transparent pixels, so what is left is
 exactly the dark art on the desktop's blue — what a capture off the screen would have held,
 without drawing it there first. A click then repaints only the old and the new selection
-(`PBIcon`): the art out of its slot, a `Rect` for the ring, the label out of its slot.
-Closing a pull-down (`IcDrop`) repaints only the icons its rectangle met. ⚠ **An icon the
-file manager's window overlaps is drawn the old way and not kept** (`IcOver`), because
-what is under the art's transparent pixels there is window.
+(`PBIcon`): the art out of its slot, a `Rect` for the ring, and the label out of the
+`R.White` strike. Closing a pull-down (`IcDrop`) repaints only the icons its rectangle met.
+⚠ **An icon the file manager's window overlaps is drawn the old way and not kept**
+(`IcOver`), because what is under the art's transparent pixels there is window.
 
-⚠ **The cache lives in rows 371–472, which are strike slots 1 and 2** (`proportional-font.md`
-§4.2): `desk` asks the toolbox for **one** slot (`SkLim 1`, toolbox call 15) and gives all
-three back before it forks a program and when it quits, and `DrawIcons` forgets the cache
-whenever the desktop is repainted after one.
+⚠ **The cache lives in rows 422–453, in strike slot 2** (`proportional-font.md` §4.2):
+`desk` asks the toolbox for **two** slots (`SkLim 2`, toolbox call 15) and gives all three
+back before it forks a program and when it quits, and `DrawIcons` forgets the cache whenever
+the desktop is repainted after one. The labels are not kept: slot 2's other 19 rows hold
+six of the eleven, and a label out of the strike is a copy a glyph.
 
-Measured on the same scripted session (a click on the `arm6309` icon, then on `Paint`, the
-click's `ps2.txt` time to its `DESK-ICON` on the serial line): **1.807 s → 53 ms** and
-**~1.8 s → 67 ms**, and every sampled frame is pixel for pixel the one the uncached desktop
-drew.
-
----
+Measured on a scripted session (the click's `ps2.txt` time to its `DESK-ICON` on the serial
+line): **62 ms** for the first click on `arm6309`, **94 ms** on `Paint`, **98 ms** on
+`Monster` and **101 ms** back on `arm6309` — against ~1.8 s before the cache. A pull-down's
+item lights as the pointer reaches it, and a list row's selection is one row repainted.
 
 ## 4. What this costs the ROM, and the division of labour
 
@@ -839,9 +846,9 @@ Everything in §3 is an application and belongs on the card.
    run**. It is "pre-render the text against the background it will sit on", done in
    software — no glyph bank, no VRAM upload, no palette renumbering, no engine.
 
-   ⛔ **It is set wherever the desktop draws text**, and since 2026-09-30 that is every
-   string, all of it `R.White` (§3.8): the list's rows, the menus, the icon labels, the
-   tab's title and the two bars. A highlight goes *round* the text's white box.
+   ⛔ **It is set wherever the desktop draws text**, and that is every string, all of it
+   `R.White` or, where it is lit, `R.Sel` (§3.8): the list's rows, the menus, the icon
+   labels, the tab's title and the two bars.
 
    ⭐ **The four call sites that used to be left transparent are opaque now.** The icon
    labels sit on their own white box on the wallpaper; the column header and the status
