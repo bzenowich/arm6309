@@ -311,3 +311,21 @@ It was found by `software/desk/bench/run-v3desk.sh` on its first run, where the 
 and the item the desktop actually highlighted disagreed. Two rules replaced the one:
 `ps2_read` feeds the reconstruction only when `MDR` was set, and `ps2s_guest_arm` skips
 every byte the device still owed the host at `F4` rather than just that command's ACK.
+
+## §11.3 — the resynchronisation rule (replaced 2026-09-30)
+
+What §11.3 said before the tracker's corner jump was traced to lost bytes:
+
+> **Byte 1's bit 3 is always 1, and with no parity checking (§6.2) it is the only integrity
+> handle the driver has.** Track the byte index; if a byte that should be byte 1 arrives
+> with b3 = 0, the stream has desynchronised — discard until a plausible packet aligns, or
+> more reliably send `F5`, drain, `F4`. Do the cheap test always and the command pair only
+> after it fails twice.
+
+Why it moved: a small negative delta (`$FE`, `$F8`…) has b3 set, so a packet that lost its
+byte 1 passed the test with byte 2 as its header, and the header's sign bits clamped the
+pointer to (0, 479). The byte loss itself came from AudDrv's FIRQ commit masking `/IRQ` for
+up to 3.4 ms. A first fix that rejected a packet whose delta sign disagreed with its header
+also rejected the deliberate ±255 moves of `PS2_SCRIPT` and was dropped the same day.
+Replaced by hold-and-confirm with a VBL flush in KbdArm, and AudDrv polling the card into
+`VG.PsQ` (`ps2.md` §11.3).

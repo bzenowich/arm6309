@@ -82,7 +82,8 @@ KEYTICKS=${KEYTICKS:-60000}
 # ⚠ The script is timed from DESK-READY, which is ~28 s into the run, so
 # its last key at 130 is ~158 s of machine.
 PIN_SECONDS=${PIN_SECONDS:-200}
-# ⭐ THE TRACKER ICON (2026-09-29): select, open, play 10 s, stop, `q`, `q`.
+# ⭐ THE TRACKER ICON (2026-09-29): select, open, File > Open..., Enter in
+# its Load dialog (2026-09-30), play 10 s, stop, `q`, `q`.
 TRK_SECONDS=${TRK_SECONDS:-170}
 # ⭐ AND FROM THE APPLICATIONS MENU (2026-09-29), over an open file manager.
 TRKM_SECONDS=${TRKM_SECONDS:-245}
@@ -322,8 +323,12 @@ claim "⭐ the first click on Tracker only SELECTED it: the desktop kept the scr
   gt "$(get trk away0)" "$(field trk C1 t)"
 claim "⭐ THE TRACKER ICON FORKED tracker: the console names it" has trk 'DESK-RUN Tracker'
 claim "⛔ ...and NOT the file manager it used to open"          nohas trk 'DESK-DIR'
-claim "⭐ AND THE TRACKER CAME UP on its default module: TRACKER-READY, after the launch" \
-  after trk 'DESK-RUN Tracker' 'TRACKER-READY'
+claim "⭐ AND THE TRACKER CAME UP with nothing loaded: TRACKER-EMPTY, after the launch" \
+  after trk 'DESK-RUN Tracker' 'TRACKER-EMPTY'
+claim "   ...its File menu pulled down (TRACKER-MENU) and Open... gave the Load dialog (TRACKER-BROWSE)" \
+  after trk 'TRACKER-MENU' 'TRACKER-BROWSE'
+claim "   ...and Enter loaded the module it had selected: TRACKER-LOAD /dd/data/Guitar-Slinger.mod, then TRACKER-READY" \
+  after trk 'TRACKER-LOAD /dd/data/Guitar-Slinger.mod' 'TRACKER-READY'
 claim "   and never gave its usage line or said it could not open" \
   nohas trk 'Usage: tracker\|tracker: cannot'
 claim "⭐ SPACE PLAYED IT: TRACKER-PLAY with grid steps, after the window" \
@@ -346,8 +351,10 @@ claim "⭐ home OPENED THE FILE MANAGER first: DESK-DIR, before any launch" \
 claim "⛔ AND THE PULL-DOWN THAT COVERED IT GAVE IT BACK: the rectangle at rest after C3 is the one before C2, pixel for pixel ($(hcrc trkm 590 60) / $(hcrc trkm 610 60))" \
   sameh trkm
 claim "⭐ APPLICATIONS' TRACKER ITEM FORKED tracker: the console names it" has trkm 'DESK-RUN Tracker'
-claim "   and the tracker came up: TRACKER-READY, after the launch" \
-  after trkm 'DESK-RUN Tracker' 'TRACKER-READY'
+claim "   and the tracker came up with nothing loaded: TRACKER-EMPTY, after the launch" \
+  after trkm 'DESK-RUN Tracker' 'TRACKER-EMPTY'
+claim "   ...L gave the Load dialog, and Enter the module: TRACKER-BROWSE, then TRACKER-READY" \
+  after trkm 'TRACKER-BROWSE' 'TRACKER-READY'
 claim "   ...played with the ring never dry (u=0000)"          has trkm 'TRACKER-PLAY s=[0-9A-F]* r=[0-9A-F]* f=[0-9A-F]* u=0000'
 claim "   ...and q ended it: TRACKER-BYE, then the desktop's own q" \
   after trkm 'TRACKER-BYE' 'DESK-BYE'

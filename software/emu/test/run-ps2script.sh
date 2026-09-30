@@ -40,7 +40,10 @@ CHK="python3 $ROOT/$T/ps2check.py"
 mkdir -p "$OUT"
 
 if [ -z "$NOBUILD" ]; then
-  sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; exit 1; }
+  # ⛔ a SHELL on the serial console, not the desktop: nitros9's own startup
+  # has run `desk /w3` since 2026-09-26, and then nothing ever types `ps2tst`
+  printf 'chx /dd/cmds\n' > "$OUT/startup"
+  STARTUP="$OUT/startup" sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; exit 1; }
 fi
 ROM="$OUT/arm6309_rom.bin"
 [ -f "$ROM" ] || { echo "FAIL  no $ROM"; exit 1; }

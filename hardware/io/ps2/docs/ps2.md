@@ -1118,10 +1118,40 @@ Standard 3-byte packet:
 | 3 | Y delta, likewise. **Y is positive upward** — screen coordinates run the other way |
 
 **Byte 1's bit 3 is always 1, and with no parity checking (§6.2) it is the only integrity
-handle the driver has.** Track the byte index; if a byte that should be byte 1 arrives
-with b3 = 0, the stream has desynchronised — discard until a plausible packet aligns, or
-more reliably send `F5`, drain, `F4`. Do the cheap test always and the command pair only
-after it fails twice.
+handle the driver has.** A byte-1 test on its own is not enough, though. A lost byte 1 makes
+byte 2 the header, and **a small negative delta such as `$FE` has b3 set**, and its b4/b5
+then sign-extend the next bytes into a move of −256-odd counts, which clamps the pointer to
+a screen edge. Positive deltas are small and have b3 clear when they are small, so the
+failure shows only on moves left or down. That is the corner jump `software/tracker/docs/features.md`
+records.
+
+So KbdArm (`level2/arm6309/modules/kbdarm.asm`) **holds each packet until it is confirmed**:
+
+1. A complete packet is held, not applied.
+2. It is applied when the next byte 1 arrives and passes the test (b3 = 1, b6 = b7 = 0),
+   or when two vertical blanks pass with nothing after it. The VBL service calls
+   KbdArm's `Kb.Flush` entry every frame, and that entry first drains any bytes waiting.
+3. If the byte that should start the next packet fails the test, the held packet is
+   **dropped**: the stream was misaligned, and the held packet was probably the misread.
+   The index stays at byte 1, so the stream realigns on the next real header.
+
+The cost is one packet of latency, ~17 ms at §5.2's 60 samples a second, which is less
+than a frame of pointer lag. It rejects nothing legitimate. An earlier check that required
+the delta's sign to match the header's sign rejected the ±255 moves `PS2_SCRIPT` sends on
+purpose (§11.5), and was withdrawn (`history.md`).
+
+⛔ **Most of the loss came from another card.** The card holds one byte for ~1 ms and has
+no overrun flag (§5.1). AudDrv's FIRQ service keeps `/IRQ` masked for up to 3.4 ms while it
+commits a tick, long enough to lose two bytes of a packet, a click or a key. So AudDrv's
+register-write wait (`WrF`) polls `IOSTAT` and puts any byte it finds, with its port, in
+`VG.PsQ`, a 16-byte ring of 8 (port, byte) pairs in the video globals. KbdArm's `Next`
+takes from that ring before it reads the card. A recorded run with a module playing
+delivered 35 of 35 packets. ⚠ This couples the audio driver to the PS/2 card's register
+map. A deeper buffer or an overrun bit on the card would remove the coupling
+(`software/nitros9/docs/nitros9-hardware-improvements.md`).
+
+The command pair (`F5`, drain, `F4`) is still the heavier resynchronisation for a device
+that stays misaligned; the driver does not send it today.
 
 ⚠ The 4-byte IntelliMouse packet with a Z axis is a **1996** extension, out of period, and
 opt-in (a device only sends it after a magic sample-rate knock). Ignoring it is safe.
