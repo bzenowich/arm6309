@@ -71,8 +71,6 @@ around it:
   rectangles composed in the margin — only their columns — with a column-wise `PCBlit`.
   No wiped band on the screen, and after a whole ball the table is bit-identical to the
   table at rest.
-- ⚠ **A game dips below 300 ticks a second while the flippers work**: ~290 on average,
-  229 at the worst (`pcs.md` §5b, §8 for what a flipper repaint still spends).
 - ⚠ **Sound is unverified by anything.** A bench cannot hear. The note *sequences* are
   the original's; the per-note *duration* is a proportional approximation and says so.
 
@@ -374,3 +372,40 @@ DEMO5 (ASTRO BLAST) 317 — the limit is 768.
 
 `PGPanel` went to `pcsfl` to make room for the core's `LyRaw`. Sizes: core 24,477 (of
 24,573); `pcsfl` 4,941; `pcsui` 8,055; data $5E3A.
+
+## The scoreboard is erased as it is written (2026-09-29)
+
+⛔ **A number was printed over the last one.** A glyph writes only its set bits, so the
+strip showed the union of the old digits and the new — a score that looked like a
+bar once it had changed a few times. ⭐ `PGNums` composes each line (score, bonus, ball
+and multiplier) on a panel-coloured 120 × 14 strip in the margin at (640, 0) and puts
+it on the screen with **one copy-engine rectangle**, so the erase and the new digits
+land together. Checked on the Astro recording: 0 → 250 → 450, ball 1 → 2, clean.
+
+Core 24,542 (of 24,573).
+
+## The Apple II's clock (2026-09-29)
+
+⛔ **A fixed tick rate a speed level was the wrong model**, and it is why the World
+settings did not play like the Apple's. The Apple's loop has no clock. It busy-waits
+`WAIT(TIMETBL[speed])` after doing the table's work, so a tick costs what the table did.
+Traced on a 6502, DEMO1 runs 297 ticks a second at speed 3, DEMO4 240 and THE BLACK HOLE
+146. A fast ball slows the game and flailing flippers slow it further. The port's
+constant 300 ran most tables 15–40 % fast, and ran fastest exactly when the ball was.
+
+- ⭐ **`PGPace`/`PGChg` (`pcsclock.inc`, in `pcsfl`) run a budget of Apple cycles.**
+  - Each VBL credits 17,063.
+  - Each tick is charged the traced model's cost of what it did: the busy-wait, run-list
+    entries, live balls, ball steps, flipper frames, hits, `SCORE`, `WIRING` and sound.
+  - Four one-instruction counters in the core feed it.
+  - `pcs.md` §5b has the model, the measurements and what each World level does.
+- ⛔ **`PGPace` shares no frame count with `Frame`** any more: a VBL waited anywhere
+  else in a pass was never credited, 6 % of them.
+- ⛔ **`WIRING` runs every 4th tick.** It sat behind `SOUND`'s every-8th test in
+  `PBTick` and ran only when both passed; `pcsobj.py` and RUN.s already test them apart.
+- `p0`'s tap and hold thresholds are 3 and 5 trace samples. The tick rate is the
+  Apple's now, so a sample is 120–180 ms.
+- ⚠ **The picture is still ~15 repaints a second**, so a fast ball jumps where the
+  Apple's glided (`pcs.md` §8).
+
+Core 24,482 (of 24,573); `pcsfl` 5,222.

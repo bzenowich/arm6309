@@ -540,3 +540,38 @@ The first cut split the screen at Apple x 160, the kit panel's edge (`TITLE_X = 
 first four columns went into the free-hand layer and were drawn on the table's right
 edge, with a gap between them and the rest of the title in the panel. Replaced the same
 day by a split at x 154, which is past every shipped table's art (DEMO4's ends at 153).
+
+## `pcs.md` §5b and §8 — a fixed tick rate a speed level (until 2026-09-29)
+
+Replaced by the Apple II's clock (`pcs.md` §5b, `pcsclock.inc`). The rates came from the
+Apple's `WAIT` cost plus one fitted per-tick constant, and the constant was set so speed 3
+made 300 ticks a second, off `reference/pcs.mp4`. A 6502 trace of `pinball2.dsk`'s own
+play loop found no such constant: the loop costs what the table does. DEMO1 gives 297,
+DEMO4 240 and THE BLACK HOLE 146, and each slows for a fast ball and for working flippers.
+Found when the user could not tune speed, kick and elasticity to a playable game. The
+game also lost 6 % of its VBLs, because `PGPace` shared `lastf` with `Frame`.
+
+§5b said:
+
+> So a game (`PGTurn`, `pcsgame.inc`) is **paced off the card's VBL counter**:
+> `PCTICKTBL` (`mkpcs.py`'s `tick_rates`, from the Apple's `WAIT` cost
+> `(26+27A+5A²)/2` at 1.0227 MHz plus a ~2,540-cycle pass fitted to put speed 3 on 300)
+> gives each speed's ticks per VBL in 8.8 — 114, 184, 237, **300**, 333, 363, 386 and 398
+> ticks a second — and each pass runs `PBTick` as many times as the VBLs gone owe, then
+> repaints once over the damage all of them left (`PBPnt`). A pass may claim at most
+> `PG.MaxV` = 8 VBLs, so a machine that falls further behind slows the game rather than
+> jumping it.
+
+> ⚠ **Measured on the host emulator in mode 20 on `demo2`** (2026-09-25): 300–313 ticks a
+> second with the ball on the plunger, and **229–341 through the launch and while the
+> flippers work**, mostly ~290. A flipper repaint is 118–142 ms and the median repaint
+> 27 ms. The object walk is six instructions a part that does not run (`PBTick`); the rest
+> is the repaint.
+
+§8 (and `status.md`) carried:
+
+> - ⚠ **A game dips below its 300 ticks a second while the flippers work** (§5b): ~290 on
+>   average, 229 at the worst.
+
+The same day `PBTick` ran `WIRING` only when `SOUND`'s every-8th-tick test had also
+passed, so it was every 8th tick where RUN.s and the Apple run it every 4th.

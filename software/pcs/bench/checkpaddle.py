@@ -103,11 +103,15 @@ def check_paddle_trace(outdir):
         print(f"FAIL  expected >= 3 right paddle pulses, got {right_pulses} (lengths: {right_lens})")
         return 1
 
-    # Verify that we have both long holds (>3 frames) and quick taps (<=2 frames)
-    if not any(l > 3 for l in left_lens) or not any(l <= 2 for l in left_lens):
+    # Verify that we have both long holds (>= 5 samples) and quick taps (<= 3).
+    # ⚠ A SAMPLE IS 32 TICKS, and the tick rate is the Apple II's since
+    # 2026-09-29 (pcsclock.inc): ~260 a second on demo2, 180 with the flippers
+    # working, so a sample is 120-180 ms.  A 0.2 s tap, held for the rest of
+    # the pass that read it, can span three; a 1 s hold is at least five.
+    if not any(l >= 5 for l in left_lens) or not any(l <= 3 for l in left_lens):
         print(f"FAIL  left paddle pulses lack hold or tap distinction: {left_lens}")
         return 1
-    if not any(l > 3 for l in right_lens) or not any(l <= 2 for l in right_lens):
+    if not any(l >= 5 for l in right_lens) or not any(l <= 3 for l in right_lens):
         print(f"FAIL  right paddle pulses lack hold or tap distinction: {right_lens}")
         return 1
 

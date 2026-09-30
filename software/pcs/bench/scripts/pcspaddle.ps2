@@ -3,9 +3,9 @@
 # Holds and taps Left Shift, Right Shift, Z, and M, then taps Q to exit cleanly.
 #
 # ⚠ A TAP IS 0.20 s BECAUSE THE TRACE SAMPLES THE BUTTONS ONCE IN 32 TICKS
-# (PGTrace, pcsgame.inc): ~107 ms at 300 ticks a second, and ~140 ms while a
-# flipper repaint holds the rate near 229.  checkpaddle.py wants a tap seen in
-# one or two samples, and 0.20 s is that for any rate from 160 to 300.  It was
+# (PGTrace, pcsgame.inc): ~120 ms at demo2's ~260 ticks a second (the Apple
+# II's rate, pcsclock.inc), ~180 ms with the flippers working.  checkpaddle.py
+# wants a tap seen in one to three samples and a hold in five or more.  It was
 # 0.15 s, which a sample could miss entirely - the game still flipped, the
 # trace just did not see it (2026-09-29, when a wider title moved the phase).
 at 0.500    key press lshift

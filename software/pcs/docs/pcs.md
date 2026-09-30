@@ -369,25 +369,74 @@ launch and the drain delay are all counted in those passes, **ticks**. Measured 
 1/256 row/tick² that is **~300 ticks a second** at speed 3, and the fastest falls put a
 floor of ~210 under it.
 
-So a game (`PGTurn`, `pcsgame.inc`) is **paced off the card's VBL counter**:
-`PCTICKTBL` (`mkpcs.py`'s `tick_rates`, from the Apple's `WAIT` cost
-`(26+27A+5A²)/2` at 1.0227 MHz plus a ~2,540-cycle pass fitted to put speed 3 on 300)
-gives each speed's ticks per VBL in 8.8 — 114, 184, 237, **300**, 333, 363, 386 and 398
-ticks a second — and each pass runs `PBTick` as many times as the VBLs gone owe, then
-repaints once over the damage all of them left (`PBPnt`). A pass may claim at most
-`PG.MaxV` = 8 VBLs, so a machine that falls further behind slows the game rather than
-jumping it. ⚠ **The bench's `Play` (mode 4) still runs one tick a step**, which is what
-`pcsobj.py`'s trajectory is compared against; the pacing is the game's alone.
+⭐⭐ **So a game runs the Apple II's clock, not a tick rate** (`pcsclock.inc`, in `pcsfl`).
+The original has no clock: a tick costs what the table did in it and the rate follows.
+Traced on a 6502 running `pinball2.dsk`'s own code (the play loop at `$8B2C`), speed 3 gives
+DEMO1 297 ticks a second, DEMO2 262, DEMO4 240, THE BLACK HOLE 146 and FASTER's nineteen
+balls 79. On a single table, a fast ball costs DEMO1 about a sixth of its rate (304 slow,
+254 fast), and a player working the flippers takes DEMO2 from 262 to 184. Any one fixed rate
+runs most tables too fast, and it runs fastest exactly when the ball is. So:
 
-⭐ **A tick takes no damage; the repaint asks what changed** (`PBDiff`, §8). Damage taken
-every tick was the union of every position the ball passed through between two repaints,
-and at ~30 ticks a repaint that was a 77-row band for a picture drawn twice.
+- `pgbud` is a budget of Apple cycles in units of 8. **Every VBL adds 17,063**
+  (1,022,727 / 59.94), and `PGPace` waits until the budget is positive.
+- **Every tick is charged what a model fitted to the traced 6502 says the Apple spent on it**
+  (`PGChg`). The model is within ±4.5 % on six tables, flailing and not. It charges:
+  - `WAIT(TIMETBL[speed])` + 61 (`PCWAIT8`, from `mkpcs.py`'s `wait_costs`);
+  - 37 a run-list entry;
+  - 443 a live ball (`RNMove`);
+  - 1,159 a pixel the ball steps (`RNEdge`);
+  - 1,552 a flipper frame (`PBAdv`/`PBRet`);
+  - 492 a hit (`RNHit`);
+  - 13,555 when `SCORE` runs and 557 when `WIRING` does;
+  - 938 a tick while an effect sounds. The Apple runs `SOUND` every 4th tick and the port
+    runs it every 8th, as the Atari did, so a slice's ~7,500 cycles are spread over eight
+    ticks and a whole effect costs what it cost the Apple.
+- The four event counts are single `inc`s in the core, and `PGChg` zeroes them.
+- A pass runs ticks until the budget is spent and then repaints once (`PBPnt`).
+- **A pass credits at most `PG.MaxV` = 8 VBLs**, so a machine that falls further behind slows
+  the game rather than jumping it.
+- `PGPace` keeps its own frame count (`pglf`). `Frame` keeps `lastf`, and a VBL anything
+  else waited on was never credited: 56.1 VBLs a second, not 59.94.
+- ⚠ **The bench's `Play` (mode 4) still runs one tick a step**, which is what `pcsobj.py`'s
+  trajectory is compared against; the pacing is the game's alone.
 
-⚠ **Measured on the host emulator in mode 20 on `demo2`** (2026-09-25): 300–313 ticks a
-second with the ball on the plunger, and **229–341 through the launch and while the
-flippers work**, mostly ~290. A flipper repaint is 118–142 ms and the median repaint
-27 ms. The object walk is six instructions a part that does not run (`PBTick`); the rest
-is the repaint.
+⚠ **Measured on the host emulator in mode 20** (2026-09-29): the budget is credited
+60.0 VBLs a second on DEMO1 and DEMO2. Passes are 2–7 VBLs, 4 at the median. Bucketed by
+the ball's `|BDX|+|BDY|`:
+
+| table, speed 3 | at rest | slow (4–15) | fast (16+) |
+|---|---|---|---|
+| DEMO1 | 376 ticks/s | 359 | 273 |
+| DEMO2 | 320 | 309 | 275 |
+
+The Apple's buckets are 330/304/254 and 292/260/213. They are not the same game: the Apple
+harness re-launched the ball after 60 still ticks, where this one launched once. What
+matches is the events. Each count is taken at the routine the traced 6502 was counted at,
+and `m4` proves the physics frame for frame, so the same play costs the same cycles.
+⚠ Mode 21's trace is not a clock to measure by. Its console lines hold passes to ~8 VBLs,
+and past `PG.MaxV` the game slows.
+
+⚠ **The picture is still not the Apple's.** The Apple drew the ball every tick. The port
+repaints ~15 times a second, so a fast ball (47/32 px a tick, ~280 ticks a second) moves
+~27 world pixels, 54 on the screen, between two pictures. The clock makes that the Apple's
+distance in the Apple's time. It does not make it continuous.
+
+⭐ **What the four World settings do** (`INITWORLD`; the numbers are the tables'):
+
+| level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| gravity: −1 `BDY` every | 256 | 128 | 64 | 32 | 16 | 8 | 4 | 2 ticks |
+| speed: `TIMETBL` busy-wait (DEMO1 ticks/s) | 114 | 183 | 235 | 297 | 328 | 358 | 381 | 392 |
+| kick (`KICKTBL`, 1/32 px/tick) | 4 | 8 | 12 | 16 | 24 | 32 | 40 | 56 |
+| elasticity: restitution | .10 | .20 | .38 | .38 | .71 | .92 | .98 | .995 |
+
+- **Gravity and kick are per-tick physics, identical to the Apple's.** A knocker sets
+  `BDY` = kick exactly, and a ball thrown up at `v` rises v²·(mask+1)/64 px. At gravity 5
+  that is 18 px for kick 2, 32 for kick 3, 72 for kick 4 and 128 for kick 5. A bumper adds
+  the kick to the incoming normal speed, capped at 63.
+- **Speed only scales the clock**: how many of those ticks happen a second. It changes
+  nothing about the shape of a trajectory.
+- Elasticity settings 2 and 3 name the same cosine table in the original.
 
 ⭐ **The plunger is held and let go**, as in the Apple II session. The left button down
 pulls the spring — `PG.Pull` = 3 into `PDL0` a VBL, full at 191 in about a second — and
@@ -536,8 +585,9 @@ the answer.
 - ⚠ **Whether a VRAM pointer's auto-increment carries out of a row** is an open question
   about the card or the emulator's model of it. The bench's streams reposition at every row
   boundary, so they do not depend on the answer — but `graphics.md` §19 should settle it.
-- ⚠ **A game dips below its 300 ticks a second while the flippers work** (§5b): ~290 on
-  average, 229 at the worst. A flipper repaint is 118–142 ms, of which the span walk
+- ⚠ **A fast ball jumps ~54 screen pixels between pictures** (§5b): the tick rate is the
+  Apple's and the repaint is ~15 a second where the Apple drew every tick. Only a faster
+  repaint closes it. A flipper repaint is 118–142 ms, of which the span walk
   (`PCRow`, `PCSpn`, `PCIsB`, `PCFill`) is ~30 % — it walks every record on a row whatever
   the window — and resolving every part's picture per band before rejecting it (`PBArtI`,
   `PBCur`, `PBArt`) ~20 %.
@@ -625,7 +675,8 @@ the answer.
   ⚠ **The pointer is at (0, 0) when `pcs` starts** — the mouse is relative — so a PS/2
   script for it begins `origin 0 0`.
   ⭐⭐ **PLAY, and back to the editor with the table intact** (`EdPlay`). The kit is
-  cleared and `PGPanel`'s score strip (BONUS X / BONUS / BALL) drawn where it was, as
+  cleared and `PGPanel`'s score strip (BONUS X / BONUS / BALL) drawn where it was — each
+  number composed on a blank strip in the margin and copied over the last (`PGNums`) — as
   the original blanked its bin, with the table's title above it (§5); the game is `pcs 20`'s, mouse and all (`status.md`
   §4); `q` or the fifth ball ends it. ⭐ **The table comes back as it was left, not as
   the game left it**: a game borrows every part's `L[8]` and runs every INIT proc, and

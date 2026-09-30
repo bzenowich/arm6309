@@ -120,28 +120,24 @@ def physics_tables():
     return t
 
 
-def tick_rates(timetbl):
-    """⭐ TICKS PER VBL, 8.8, for each SPEED level - what PGPace adds a VBL.
+def wait_costs(timetbl):
+    """⭐ WHAT ONE TICK COSTS BEFORE THE TABLE ADDS ANYTHING, per SPEED level,
+    in units of 8 Apple II cycles - what PGChg (pcsclock.inc) charges a tick.
 
-    The original's loop is its object walk plus `WAIT(TIMETBL[speed])`, the
-    Apple II monitor's $FCA8, which costs (26 + 27A + 5A^2) / 2 cycles at
-    1.0227 MHz.  The walk itself is TICK_BASE cycles, fitted so that speed 3
-    (A = $10, the shipped tables' setting) gives TICKS_S3 a second - which is
-    what reference/pcs.mp4 shows: the ball falls at ~400 rows/s^2 at gravity 5,
-    and gravity 5 is one unit of BDY every 8 ticks, 1/256 row/tick^2, so
-    sqrt(256 * 400) = ~320 ticks/s; the top speeds seen falling put it above
-    ~210 (terminal velocity is 47/32 row/tick).  pcs.md 5b has the measurement.
-    ⚠ A MEASUREMENT, NOT A TRANSCRIPTION: TIMETBL is verbatim, this is not."""
-    clock, vbl = 1022727.0, 59.94
-    base = clock / TICKS_S3 - (26 + 27 * 0x10 + 5 * 0x10 * 0x10) / 2.0
-    out = []
-    for a in timetbl:
-        cyc = base + (26 + 27 * a + 5 * a * a) / 2.0
-        out.append(int(round(clock / cyc / vbl * 256)))
-    return out
+    The Apple II's play loop ($8B2C in pinball2.dsk's saved game) is the run
+    list's walk plus `WAIT(TIMETBL[speed])`, the monitor's $FCA8, which costs
+    (26 + 27A + 5A^2) / 2 cycles at 1.0227 MHz; APPLE_BASE is the loop's own
+    cost with nothing in it.  ⭐ The rest of a tick - each run-list entry, each
+    live ball, each pixel it steps, each flipper frame, SCORE, WIRING and a
+    sound slice - is charged by PGChg from what the tick did (pcs.md 5b has the
+    fitted model and the six tables it was fitted on).
+    ⚠ A MODEL FITTED TO A TRACED 6502, within +-4.5 % on six tables; TIMETBL is
+    verbatim, APPLE_BASE is not."""
+    return [int(round((APPLE_BASE + (26 + 27 * a + 5 * a * a) / 2.0) / 8.0))
+            for a in timetbl]
 
 
-TICKS_S3 = 300          # ticks a second at SPEED 3, off reference/pcs.mp4
+APPLE_BASE = 61         # cycles a tick with an empty run list, fitted (pcs.md 5b)
 
 
 def check_tables(t):
@@ -771,7 +767,7 @@ PCSLIB_OF = {
     'PCTmpl': 1, 'PCTType': 1, 'PCTLen': 1, 'PCEdit': 1,          # pcsed
     'PCBox': 2, 'PCKit': 2, 'PCKDbl': 2, 'PCIcon': 2,             # pcsui
     'PCTool': 2, 'PCTSz': 2,
-    'PCDemo': 3, 'PCTest': 3, 'PCEmpty': 3,                       # pcsfl
+    'PCDemo': 3, 'PCTest': 3, 'PCEmpty': 3, 'PCWAIT8': 3,         # pcsfl
     'PCPickF': 4,                                                 # pcsmg: the picker
 }
 
@@ -1270,12 +1266,11 @@ def emit(path):
         w('PC%-16s equ       *         %d bytes' % (name[:16], len(t[name])))
         _fcb(o, t[name])
     w('')
-    w('* ⭐ TICKS PER VBL, 8.8, per SPEED level (mkpcs.py tick_rates): the rate')
-    w('* the original\'s TIMETBL busy-wait ran its loop at, ~%d/s at speed 3.'
-      % TICKS_S3)
-    w('* ⚠ MEASURED off reference/pcs.mp4, not transcribed; PGPace reads it.')
-    w('PCTICKTBL          equ       *         16 bytes')
-    for v in tick_rates(t['TIMETBL']):
+    w('* ⭐ WHAT A TICK COSTS BEFORE THE TABLE ADDS ANYTHING, per SPEED level, in')
+    w('* units of 8 Apple II cycles (mkpcs.py wait_costs): the loop\'s own %d' % APPLE_BASE)
+    w('* cycles plus WAIT(TIMETBL[speed]).  PGChg (pcsclock.inc) charges it.')
+    w('PCWAIT8            equ       *         16 bytes')
+    for v in wait_costs(t['TIMETBL']):
         w('                    fdb       $%04X' % v)
     w('')
     # ⭐ THE ELASTICITY SLIDER AS AN INDEX, NOT AN ADDRESS.  ELASTLO/ELASTHI
