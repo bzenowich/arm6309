@@ -7,6 +7,37 @@ technical content verbatim.
 
 ---
 
+## 2026-09-29 — the scroll before the logic, and a band that lost a slot
+
+The terrain shimmered on every horizontal step of the demo. `HSCROLL` takes effect on
+the line it is written, and `ScBlank` ran after `Move` and `Logic`, so the write landed
+in the picture in every frame (`$1E`, "blank was gone", 1,204 of 1,204). `Body` now
+calls `ScBlank` first. With the OS's VBL service still in the way (434 late frames),
+`ScBlank` masks IRQ as well, which leaves 4 late frames. Separately, `VStep` dropped a
+slot when a diagonal camera moved `hsl` mid-band. `VSlide` was added (§2.3).
+
+### §8.2 — the frame order and the first bullet (as they stood)
+
+> A frame is: the camera and the creatures' logic (CPU only — the walk runs under it),
+> `ScBlank` (wait for the walk, then the scroll registers and `FCnt`), the streaming,
+> `WFix`, `WRec`, and **`WArm`**, which arms the next walk to start by itself at the rise
+> of `VBLANK` (`walker.md` §4.2).
+>
+> - ⭐ **The CPU is never in the blank.** The walk that draws frame *k* was armed during
+>   frame *k* − 1 and starts on line 480 exactly, whatever the CPU is doing; the program
+>   arrives at `ScBlank` after its logic and finds it running or done. `Move` computes the
+>   new camera and `TSMove` applies it after the walk, so a column the camera crossed is
+>   streamed the frame it is crossed, as before.
+> - ⭐ **The scroll registers are written after the walk, for the next frame.** […]
+
+### `walker.md` §4 — the tilescroll order (as it stood)
+
+> In `tilescroll` the order is movement and logic (CPU only, while the walk runs) →
+> `ScBlank` (poll `VSTAT` b2, then the scroll registers and `FCnt`) → streaming jobs →
+> `WFix` → `WRec` (the `TFM`) → `WArm`.
+
+---
+
 ## 2026-09-28 (later) — an armed walk, null records, and the records by `TFM`
 
 The same day, `v3walk` gained an **armed GO** (SELECT 7 then GO starts the walk at the

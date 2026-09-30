@@ -117,6 +117,16 @@ is in general **seventeen** copies and not sixteen — a partial piece at each
 end. Getting that wrong leaves a 16-row seam of the wrong world at the top of
 every new column, and only when the camera happens to be on an odd half-tile.
 
+⛔ **A band in flight keeps its world slots when the camera crosses a column.** A band
+is streamed over several frames, one column slot per job, and `VStep` counts its slots
+from `hsl`. A diagonal camera moves `hsl` in the middle of a band, so the count shifted
+by one: one slot was drawn twice and one never, and a 32 × 16 patch kept the world from
+512 rows away (the demo showed a strip of sand in a forest edge for about 4 s).
+`VSlide`, called at the top of `HNew`, moves `vjob` with `hsl` so the band finishes the
+slots it started on. ⚠ `checktilescroll.py` compares the ring once the run has ended, and
+by then the camera has written over the patch, so the gate could not see it. What found it
+was a comparison of every recorded frame against the world.
+
 ---
 
 ## 3. What it costs
@@ -327,17 +337,29 @@ kind); creature *i* is kind `((i − 1) mod 6) + 1`.
 
 ### 8.2 One store, armed ahead of the blank
 
-A frame is: the camera and the creatures' logic (CPU only — the walk runs under it),
-`ScBlank` (wait for the walk, then the scroll registers and `FCnt`), the streaming,
-`WFix`, `WRec`, and **`WArm`**, which arms the next walk to start by itself at the rise
-of `VBLANK` (`walker.md` §4.2).
+A frame is: `ScBlank` (wait for the walk, then the scroll registers and `FCnt`), the
+camera and the creatures' logic (CPU only), the streaming, `WFix`, `WRec`, and
+**`WArm`**, which arms the next walk to start by itself at the rise of `VBLANK`
+(`walker.md` §4.2).
 
-- ⭐ **The CPU is never in the blank.** The walk that draws frame *k* was armed during
-  frame *k* − 1 and starts on line 480 exactly, whatever the CPU is doing; the program
-  arrives at `ScBlank` after its logic and finds it running or done. `Move` computes the
-  new camera and `TSMove` applies it after the walk, so a column the camera crossed is
-  streamed the frame it is crossed, as before.
-- ⭐ **The scroll registers are written after the walk, for the next frame.** `VSCROLL`
+- ⭐ **The scroll is written first, because `HSCROLL` is not latched.** The card takes a
+  new `HSCROLL` on the line it is written, so a write that misses the blank splits the
+  picture: every line above it shows the previous frame's column. Written after the
+  logic, it missed the blank in **1,204 of 1,204 frames** of the demo, and the top band
+  of the terrain shimmered on every horizontal step. So `Body` calls `ScBlank` straight
+  after `Frame`, and the camera for frame *k* + 1 is computed after the frame *k*
+  scroll is written. `ScBlank` itself runs with **IRQ masked** (FIRQ is left alone),
+  because the OS's VBL and clock service occupies lines 489–516 of the blank and was
+  enough on its own to push the write 2–6 lines into the picture in a third of the
+  frames. The poll is bounded by `Polls`, so the mask cannot outlast one walk. With both,
+  **4 late frames in 1,146**, and **no line in any recorded frame shows a stale
+  scroll**, where there used to be 45,285.
+- **The walk runs while the CPU waits for it.** The walk that draws frame *k* was armed
+  during frame *k* − 1 and starts on line 480 exactly, whatever the CPU is doing;
+  `ScBlank` finds it running or done. `Move` computes the new camera and `TSMove`
+  applies it after the walk, so a column the camera crossed is streamed the frame it is
+  crossed.
+- **The scroll registers take effect with the walk that drew for them.** `VSCROLL`
   loads only in the blank, so the pair written in `ScBlank` (from `scx`/`scy`, the camera
   `WArm` froze with the records) takes effect exactly with the walk that draws in it;
   `HSCROLL` is written in the same breath, so the picture moves as one.

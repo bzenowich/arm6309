@@ -325,9 +325,11 @@ lost, but the CPU stops for as long as the walk has left.
 - **Do CPU-only work while the walk runs**: game logic, input, sound bookkeeping. Touch
   the card again only once `VSTAT` b2 has cleared, or accept the stall. ⚠ **`FCnt`
   (+`$1F`) is a card register and is held too** — read it after the walk. In
-  `tilescroll` the order is movement and logic (CPU only, while the walk runs) →
-  `ScBlank` (poll `VSTAT` b2, then the scroll registers and `FCnt`) → streaming jobs →
-  `WFix` → `WRec` (the `TFM`) → `WArm`.
+  `tilescroll` the order is `ScBlank` (poll `VSTAT` b2 with IRQ masked, then the scroll
+  registers and `FCnt`) → movement and logic (CPU only) → streaming jobs → `WFix` →
+  `WRec` (the `TFM`) → `WArm`. ⚠ **The scroll goes first because `HSCROLL` takes effect
+  on the line it is written**, so the program has to reach it before the picture starts
+  (`scrolling.md` §8.2).
 - **Interrupt handlers that touch the card stall too.** A VBL service that
   acknowledges through `VSTAT` waits out the rest of the walk, and interrupts behind it
   wait longer.
