@@ -40,12 +40,10 @@ The three findings, in the order they are worth money:
 | ⭐ **§4 — the Mac's strike maps onto copyrect with ZERO shifting**, because this card is chunky 8 bpp. The shift was both the Mac's and GEOS's inner loop | ⛔ **BUILT AND MEASURED 2026-09-22: 222.89 ms → 33.42 ms, 6.7×** — not the 78× estimated. §6.1 |
 | ⛔ **§6 — `/WAIT` forbids overlapping the CPU's set-up with the engine's run**, and the two cost the same to within 1 %. So the ceiling on *all* protocol work is exactly 2× | ⛔ **RETRACTED 2026-09-22 by §6.1.** A glyph measures **769 µs** and the engine is **29 µs of it**; the two do not cost the same, and the silicon this priced buys under 4 %. **The per-copy call is the cost**, and §5 never counted it |
 
-⭐ And **the window-title problem dissolved in the asking** — see §4.4. The user's
-suggestion (gradient only above and below the text, a flat band behind it) turns
-the one ramp with no flat paper into one with a flat paper, which removes the
-only case that needed the colour key, which removes the palette renumber that
-`boot-and-desktop.md` §5 item 8 names as the blocker. **The strike path needs no
-new silicon and no palette change.**
+⭐ And **the window-title problem dissolved** — see §4.4. Every string on the
+desktop is black on its own white paper, so no text needs the colour key and
+nothing needs the palette renumber that `boot-and-desktop.md` §5 item 8 names as
+the blocker. **The strike path needs no new silicon and no palette change.**
 
 ---
 
@@ -294,62 +292,27 @@ first demand, keeping N resident. `RPaper fcb 2,1,255,6,9,8,2,10` names all
 eight; the file manager and the pull-downs use `R.White`, `R.Panel`, `R.Sel` and
 `R.Dim`.
 
-### 4.4 ⭐ The ramp problem, and how the window title dissolved it
+### 4.4 ⭐ The ramp problem, and how the desktop answers it
 
 The strike bakes one ramp, so text over a background that is not that ramp's
-paper is wrong. There are exactly five places this bites (`boot-and-desktop.md`
-§5 item 8 enumerates them):
+paper is wrong. ⭐ **The desktop's answer (2026-09-30) is to give every string its
+own paper**: all of `desk`'s text is `R.White` — black on white — out of ONE
+strike, and wherever the background is not white the text's white box sits on it
+and any highlight is drawn *round* the box (`boot-and-desktop.md` §3.8). The
+window title is on a white band between two fades from the tab's colour, and the
+column header and status strip are white bars whose edges are redrawn over the
+box. So the only ramp the desktop warms is `R.White`, and it asks for one slot:
+**`SkLim N`** (toolbox call 15) caps the strike at N slots (0 = all `SK.Slots`)
+and forgets the rest, and `desk` keeps its icon cache in the rows slots 1 and 2
+would use (`boot-and-desktop.md` §3.8). It gives all three back before it forks a
+program, because the tracker warms several ramps.
 
-| | today | with a strike |
-|---|---|---|
-| list rows, pull-down items | ⭐ already opaque, flat paper | ⭐ **strike, opaque copy, pixel-identical** |
-| the manager's column header, its status strip | transparent **for one pixel** — `FM.HH`/`FM.SH` are 17 and the box needs 18 | ⭐ **give them one more row** — the document already says so — then strike |
-| the menu bar's titles | transparent for one pixel — `GEO.TITY` is 2, so the box ends on `GEO.RULEY` | ⭐ same fix, then strike |
-| ⭐ **the window tab** | ⛔ `RPaper` is **255**: the tab's paper is a step of a gradient, so `F.Opaq` is refused. `boot-and-desktop.md` calls this *"the most-drawn text in the GUI, and exactly what a key would rescue"* | ⭐⭐ **see below — it is not a key that rescues it** |
-| desktop icon labels | transparent over the **wallpaper** | ⛔ genuinely non-flat. §4.5 |
+### 4.5 The icon labels
 
-⭐⭐ **THE TAB: the user's answer, 2026-09-21 — "2–3 lines of gradient above the
-text, then a flat band, then 2–3 lines below".** `TGrad` (`tbox.asm`) walks the
-tab's rows and steps `TB.C` through `C.TabG`'s eight entries by a Bresenham
-accumulator, so the gradient is **a function of row**. Confining it to a few rows
-at each edge and flattening the middle:
-
-- gives `R.Tab` **a flat paper that is a palette entry**, so `RPaper`'s `255`
-  becomes a real index and **`F.Opaq` starts working there with no other change**
-  — a win on the software path *today*, before any strike exists;
-- makes the tab strike-able like every other ramp;
-- ⭐ **and removes the last reason to want a colour key for text at all** — which
-  removes the palette renumber (`tbox`'s `KEY` is 15, the card's key is 0) that
-  `boot-and-desktop.md` §5 item 8 names as the first obstacle anyone hits.
-
-⚠ It is a change to `desk`'s tab geometry and `TGrad`'s call, and the benches read
-the tab pixel by pixel (`run-v3desk.sh`, `checkdesk.py`), so it moves claims. That
-is the cost, and it is small.
-
-⚠ **Two footnotes.** A baked strike would work over a *full* gradient too — the
-glyph sits at a fixed Y within the tab, so each glyph row lands on a known
-gradient step and bakes exactly — but it would need a tab-specific strike whose
-rows each use a different ramp, which is a second font build rather than a
-selected ramp. The flat band is much cheaper. And even after the change, the
-gradient rows above and below the text are unaffected: the text box is 17 rows
-and the tab is taller.
-
-### 4.5 ⛔ The one case that stays
-
-**Desktop icon labels sit on the wallpaper**, which is a picture. There is no
-correct antialiased answer: a baked fringe shows its paper, and the key is
-binary. The honest options, in order:
-
-1. ⭐ **Leave it on the software path.** It is one call site and a desktop holds a
-   dozen labels, not four hundred. This is what the Mac did too — it had no
-   antialiasing at all.
-2. **A keyed strike** whose level 0 is index 0, baked against the wallpaper's
-   dominant colour, accepting a one-pixel halo. ⚠ Costs the palette renumber.
-3. **A 1-bit strike** for this site — level ≥ 2 is ink, below is transparent.
-   Correct under the key, and visibly worse than the antialiased text beside it.
-
-⛔ **Do not solve this one first.** It is the smallest case and the only expensive
-one.
+**Desktop icon labels sit on the wallpaper**, which is a picture, and a baked
+antialiased fringe shows its paper. ⭐ Since 2026-09-30 they simply carry it: a
+label is `R.White` on its own white box, and the selection is a one-pixel black
+ring round that box. No keyed strike and no palette renumber.
 
 ---
 
@@ -1055,10 +1018,8 @@ measurements, in the order they decide something:
 3. **A strike's worth of pixels compared.** `run-v3text.sh` already draws a line
    two ways into two bands and compares VRAM — *"0 of 5,712 bytes differ"*. ⭐ A
    strike must pass exactly that gate against the software path, per ramp.
-4. **The tab, flattened** (§4.4) — `RPaper`'s `255` becomes an index, `F.Opaq`
-   starts working on the most-drawn text in the GUI, and the benches that read
-   the tab pixel by pixel move. ⭐ **This is measurable today and needs nothing
-   else in this document.**
+4. ⭐ **The tab — done** (§4.4): the title is `R.White` on white, out of the
+   desktop's one strike.
 5. Only then §7 item 1, and only then a fit.
 6. ⚠ **Native mode, once `hd6309.c` applies it.** §8's 6309 figures are
    emulation-mode and therefore a floor; `hd6309_nm_delta[]` is generated from

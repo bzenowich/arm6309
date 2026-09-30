@@ -23,8 +23,15 @@ at 2.000    move to 48 226
 +0.500      move to 632 470
 at 12.000   move to 48 226
 +0.700      click left      # C1: ⭐ forks tracker
-+0.500      move to 632 470
+# ⛔ and the pointer is NOT parked here: the tracker's screen is up ~0.6 s
+# after this click and its PutGC would race the move (see origin below)
 
+# ⛔ THE TRACKER PUTS THE POINTER AT ITS OWN ORIGIN when its screen comes up
+# (tracker.asm ScrStr, PutGC at GEO.ORGX/ORGY), so from here the machine's
+# pointer starts at 320,240 whatever this script moved it to before.  Without
+# this the File click lands wherever the launch's timing left it - inside the
+# bar on one build and a row under it on the next (2026-09-30)
+origin 320 240
 at 20.000   move to 25 10
 +0.500      click left      # the File menu
 +0.800      move to 60 33

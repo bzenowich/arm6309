@@ -36,22 +36,19 @@ UI = [
     ("key", (255, 0, 255)),              # 15: never drawn - a transparent pixel
 ]
 PAL = {n: i for i, (n, _) in enumerate(UI)}
-TABG, GREYG = 16, 24                     # 8-step gradients: the tab, and bars
-# ⭐ THE ACTIVE TAB IS FLAT BEHIND ITS TITLE, and this is which step it is.
-# The tab is 18 rows and an opaque text box is the font's 17, so there is
-# exactly ONE spare row - the pale highlight at the top. The other 17 are one
-# colour, so `tab` has a flat paper, so RPaper stops being 255 and F.Opaq works
-# on the most-drawn text in the GUI. software/toolbox/docs/proportional-font.md §4.4.
-TAB_FLAT = TABG + 4                      # the step the flat band uses
+TABG, GREYG = 16, 24                     # 8-step gradients: the tab's fade, and bars
+# ⭐ THE ACTIVE TAB'S BODY IS C.Tab ITSELF, and TABG is the fade beside its
+# title: eight steps from the tab's yellow towards white (tbox.asm TWin, FadeA),
+# the title sitting on white between two of them since 2026-09-30.  The body
+# is a UI entry, so the `tab` ramp still has a flat paper.
+TAB_FLAT = PAL["tab"]                    # the colour the tab's body is
 # 32-55: text ramps, three entries each - the two anti-aliased levels and the
 # ink - for one ink on one paper.  A glyph pixel of level L is RAMP + L - 1.
 RAMPS = [
     ("panel", (0, 0, 0), (216, 216, 216)),
     ("white", (0, 0, 0), (255, 255, 255)),
-    # ⚠ THE PAPER IS THE EXACT RGB OF PALETTE ENTRY TAB_FLAT, not an eyeballed
-    # midpoint. It used to be (255, 214, 60) - close to the gradient's middle
-    # and equal to no palette entry at all, which is why ramp_papers() answered
-    # 255 and opaque text was refused here.
+    # ⚠ THE PAPER IS THE EXACT RGB OF PALETTE ENTRY TAB_FLAT, so
+    # ramp_papers() finds it and opaque text is allowed on the tab's body.
     ("tab", (0, 0, 0), None),            # filled in below, once TABG exists
     ("desk", (255, 255, 255), (51, 102, 152)),
     ("sel", (255, 255, 255), (40, 92, 170)),
@@ -72,13 +69,14 @@ def lerp(a, b, t):
 
 
 def _tabg(i):
-    """Palette entry TABG + i, the tab gradient's own colours."""
-    return lerp((255, 238, 150), (255, 190, 0), i / 7)
+    """Palette entry TABG + i: step i + 1 of nine from the tab to white, so
+    neither end is repeated - C.Tab and white are entries of their own."""
+    return lerp(dict(UI)["tab"], (255, 255, 255), (i + 1) / 9)
 
 
 # ⭐ Resolve the `tab` ramp's paper to the colour that is actually DRAWN behind
 # the title, so the ramp is baked against the band rather than near it.
-RAMPS = [(n, ink, (_tabg(TAB_FLAT - TABG) if paper is None else paper))
+RAMPS = [(n, ink, (dict(UI)["tab"] if paper is None else paper))
          for n, ink, paper in RAMPS]
 RAMP = {n: 32 + 3 * i for i, (n, _, _) in enumerate(RAMPS)}
 
@@ -126,10 +124,8 @@ def ramp_papers():
     with this instead of KEY, so a row becomes one run; a ramp with no flat
     paper must keep the transparent path, and 255 is how it says so."""
     # ⭐ THE SEARCH IS THE FLAT REGION, 0-31: the UI colours AND the two 8-step
-    # gradients. It used to be UI alone, which is why `tab` answered 255 - its
-    # paper is a gradient step, and a gradient step is a perfectly good flat
-    # paper once the band behind the text really is flat, which since
-    # 2026-09-21 it is (TAB_FLAT).
+    # gradients, since a gradient step is a perfectly good flat paper wherever
+    # the band behind the text is one colour.
     # ⚠ NOT the whole palette: 56-255 is a 5x8x5 cube and a paper could collide
     # with a cube entry by accident, answering an index nobody meant.
     flat = palette_rgb()[:32]
@@ -147,7 +143,8 @@ def check_asm():
             "C.Frame": PAL["frame"], "C.Shadow": PAL["shadow"], "C.Light": PAL["light"],
             "C.Tab": PAL["tab"], "C.ITab": PAL["itab"], "C.Pale": PAL["pale"],
             "C.TabF": TAB_FLAT,
-            "KEY": PAL["key"], "C.TabG": TABG, "R.Tab": RAMP["tab"], "R.Menu": RAMP["menu"],
+            "KEY": PAL["key"], "C.TabG": TABG, "C.GreyG": GREYG, "R.Tab": RAMP["tab"],
+            "R.Menu": RAMP["menu"], "R.White": RAMP["white"],
             "F.Bold": FONT["bold"]}
     for name, v in want.items():
         m = re.search(r"^%s\s+equ\s+(\d+)" % re.escape(name), src, re.M)
@@ -567,10 +564,11 @@ def glyph_widths(bold=False):
     return [max(1, int(round(f.getlength(chr(c))))) for c in range(32, 127)]
 
 
-def widths_fcb(bold=True):
+def widths_fcb(bold=False):
     """glyph_widths as assembler, for pasting into a program that has to lay
-    text out for itself.  ⭐ desk.asm carries the BOLD face's copy so it can
-    work out how wide tbox made its window tab - nothing hands that back, and
+    text out for itself.  ⭐ desk.asm carries the REGULAR face's copy (the
+    tab's title is regular since 2026-09-30) so it can work out how wide tbox
+    made its window tab, and how wide an icon's label is - nothing hands that back, and
     the drag needs it to know which part of the tab band is window and which
     is desktop (software/desk/docs/boot-and-desktop.md §3.7).  The same pattern v3drag uses
     for mklegs.py's table: generated, pasted, and asserted by a bench so the
@@ -600,6 +598,6 @@ def icon_names():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--widths":
-        print(widths_fcb(bold=True))
+        print(widths_fcb(bold=False))
     else:
         build(sys.argv[1])
