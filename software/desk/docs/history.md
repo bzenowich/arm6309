@@ -4,6 +4,26 @@ Superseded text from `boot-and-desktop.md`, keyed by section, with the date and
 what replaced it (`CLAUDE.md`, "Documentation structure").
 
 
+## §3.5 item 4 — closing (2026-09-30)
+
+Closing was built as one copy out of the backing store (§3.8's close box). The old text:
+
+> 4. **Windows that move (built 2026-09-22; §3.7) and close.** The move is done; **closing
+>    is not**, and neither is the second window it was blocking. Two windows with no
+>    clipping is whichever was drawn last (`v3show.py`'s `stream_cmds` says so), which is
+>    why the move had to come first. Rename, copy and delete after.
+>    ⭐ **And §3.7's store is what unblocks the second window**, which is why the move came
+>    first: `SB` holds whatever background is behind the manager, so another window under it
+>    is restored like anything else. ⚠ What is *not* solved is the second window being
+>    dragged — one region is kept, and it is the manager's.
+
+## §3.6 and §3.8 — the scroll arrows and the close box (2026-09-30)
+
+`ActShut` ended in `DrawAll` — the wallpaper, the bar and all eleven icons for a window's
+worth of change — and `FScrUp`/`FScrDn` ended in `DrawList`, all twelve rows composed again
+(2.09 s) for one row that was new. The owner asked for the close box to put back only the
+window's buffered background and for a scroll to be one large copy; the scroll is §3.6 and the close box §3.8 now.
+
 ## §3.8 — one strike, and the icon cache by icon (2026-09-30)
 
 The same day: the owner asked for the menus and the list to light the way `tracker`'s do,

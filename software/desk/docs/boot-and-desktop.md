@@ -383,14 +383,15 @@ is not done.
 ### 3.5 What is left
 
 3. **The file manager (built 2026-09-21; §3.6).**
-4. **Windows that move (built 2026-09-22; §3.7) and close.** The move is done; **closing
-   is not**, and neither is the second window it was blocking. Two windows with no
-   clipping is whichever was drawn last (`v3show.py`'s `stream_cmds` says so), which is
-   why the move had to come first. Rename, copy and delete after.
-   ⭐ **And §3.7's store is what unblocks the second window**, which is why the move came
-   first: `SB` holds whatever background is behind the manager, so another window under it
-   is restored like anything else. ⚠ What is *not* solved is the second window being
-   dragged — one region is kept, and it is the manager's.
+4. **Windows that move (built 2026-09-22; §3.7) and close (2026-09-30).** Closing puts
+   back only what the window covered, one copy out of §3.7's store (§3.8's close box). The second window is
+   not built. Two windows with no clipping is whichever was drawn last (`v3show.py`'s
+   `stream_cmds` says so), which is why the move had to come first. Rename, copy and delete
+   after.
+   ⭐ **And §3.7's store is what unblocks the second window**: `SB` holds whatever
+   background is behind the manager, so another window under it is restored like anything
+   else. ⚠ What is *not* solved is the second window being dragged — one region is kept,
+   and it is the manager's.
 
 ### 3.6 The file manager — built
 
@@ -429,6 +430,17 @@ disagrees with it.
 so does select-look-open, and **neither needs the loop to measure time** — which it cannot
 do honestly, because a pass is `F$Sleep 1` plus whatever drawing the last event asked for.
 The same rule governs the desktop icons (§5 item 6).
+
+⭐ **A scroll arrow is one copy and one row.** The eleven rows that stay are already on the
+card, one row out of place, so `FScrUp`/`FScrDn` move them with a single `SS.Copy`
+(`FM.LW` × 11 rows = 330 × 198) and compose only the row the copy exposes, then the scroll
+bar. The selection moves with its row, because `fsel` is an entry, not a row, and the count
+does not change, so the status strip is not redrawn. ⚠ Scrolling up moves the rows *down*
+the screen onto themselves, so `vidcpy3.asm` stages that copy through rows 480–510; it is
+still one call. Measured: the list is finished **115 ms** after the press going down and
+**152 ms** going up (staged), and the scroll bar at ~460 ms; the full `DrawList` it
+replaced is 2.09 s. The rows after three scrolls down and one up are, pixel for pixel, the
+first listing's rows shifted by two.
 
 ⚠ **A click that lands while the manager is redrawing is lost.** The loop samples the
 button once a pass and a pass that repaints twelve rows is **2.09 s**, so a 120 ms click
@@ -664,7 +676,15 @@ So the tab is `TW + TabXW` wide, `TabXW` = 100, and `desk.asm`'s `TabWide` is th
 (§3.7). An inactive tab uses the grey ramp (`C.GreyG`) for the fades. ⭐ **There is no zoom
 box**, and ⭐ **the close box closes**: `PressBody` asks `CloseHit` before `TabHit`, and a
 press inside `FM.X + 7`, `FM.Y − 15`, 12 × 12 (the drag offset applied) is `ActShut`, which
-prints `DESK-SHUT`.
+prints `DESK-SHUT`. ⭐ **Closing is one copy**: the window's bounding box, `FM.W` ×
+`FM.TABH + FM.H`, comes back out of the backing store `SB` (§3.7), and nothing else on the
+desktop is drawn. The store always holds what is under the window: `PhotoB` takes it before
+the window is first drawn, and every drag step keeps the window inside the region and the
+region current. The desktop beside the tab is inside the box and in the store too, so the
+L needs no second rectangle. `Go > Close` is the same action. Measured on a scripted
+session: **51 ms** from the press to `DESK-SHUT`, and 55 ms after a drag; both times the
+screen matched the desktop before the window was opened, pixel for pixel, apart from the
+pointer.
 
 ⭐ **Selecting an icon is copies, not a redraw** — the icon cache. Every icon's art is kept
 in the margin **twice**, unselected and selected, **keyed by art**: the eight applications
@@ -788,6 +808,10 @@ Everything in §3 is an application and belongs on the card.
    `ca_ptr.asm` — and that is still not written. ⚠ Making the draw fast enough instead
    would mean a repaint under ~150 ms, which is **fourteen times** what item 8's next
    step is worth on its own arithmetic.
+
+   ⚠ **The table was measured when an arrow repainted the whole list.** An arrow is one
+   copy and one row now (§3.6), a pass of ~0.46 s, so its threshold is lower and has not
+   been measured again; a directory change still repaints all twelve rows.
 
    ⚠ `run-v3files.sh` keeps its 4.5 s between clicks. Two seconds of margin over a
    threshold that is itself the draw time is what stops a bench failing because a row's
