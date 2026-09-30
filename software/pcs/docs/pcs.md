@@ -256,6 +256,35 @@ count over 38,400 or a triple off the table or in colour 0 (`PF.ELay`), and a fi
 nothing after the payload has no layer — so every table written before this reads as it
 did. `PFSave` writes the section in row order.
 
+⭐⭐ **A shipped table is its hi-res screen as well as its objects, and both halves of
+the screen are read.** The Apple II's `SAVE` (`DISK.s:373`) draws the display with
+`SCANMODE=$80`, which takes the objects back off, and compresses what is left after the
+object records: the art drawn in FATBITS, and the table's **title** beside the playfield.
+`pcsfile.py` decodes it with each release's own loader — the Asimov disk's (`$D619`: a
+literal is XORed onto the page, `80 N` skips N bytes, 0 = 256, and `80 01` ends it) or
+the FASTDSK rip's (`$D772`: `01 N` is N zeros, `01 01` the end, any other L is L
+literals) — and renders it the way an NTSC set showed it (`hires_rows`): a lit pixel
+beside a lit one white, alone its column's violet/green or blue/orange, and a dark one
+between two lit ones their colour, so the FATBITS editor's striped letters come out
+solid. Apple x < 154 is the playfield and becomes the table's **free-hand layer**; x
+154–279 is the **title**. ⚠ The split is at 154 and not the kit panel's 160 because
+titles start left of 160 (Astro Blast's at 156) and every shipped table's art ends by
+153 (DEMO4's).
+⚠ **Four tables on `pinball2.dsk` do not decode to one page** — FASTER, ILL SECRETS,
+THE HOOK and HIT AND ROOM — under a loader transliterated exactly, so they ship with no
+art rather than a wrong picture.
+
+⭐ **The title is a second section after the layer's**: `"PT"`, a big-endian count
+(≤ 768) and `(y, x0, x1, colour)` runs in the 126 × 192 of the Apple's right-hand side.
+The loader checks every run (`PF.ELay` for one off the rectangle, reversed, or in colour
+0) and keeps them in the layer's own RAM **past row 239** — rows 240–255, 48 runs a
+page, through `LyRaw`, which copies a page to or from `lybuf`. The editor does not
+change a title and `PFSave` writes back the one that was loaded. ⭐ **It is shown in the
+kit panel during play** (`TiDraw`, from `PGZero` at the start of every game): each run
+doubled like the world, from card column `PC.KitX + 40` — centred — and rows 0–383,
+above the score strip. The panel is black, as the Apple's screen was, so nothing is
+cleared first.
+
 ### 5a. The simulator
 
 **The ball** is a 5 × 5 disc; `BDX`/`BDY` are signed bytes in **1/32 px per tick**, clamped
@@ -597,7 +626,7 @@ the answer.
   script for it begins `origin 0 0`.
   ⭐⭐ **PLAY, and back to the editor with the table intact** (`EdPlay`). The kit is
   cleared and `PGPanel`'s score strip (BONUS X / BONUS / BALL) drawn where it was, as
-  the original blanked its bin; the game is `pcs 20`'s, mouse and all (`status.md`
+  the original blanked its bin, with the table's title above it (§5); the game is `pcs 20`'s, mouse and all (`status.md`
   §4); `q` or the fifth ball ends it. ⭐ **The table comes back as it was left, not as
   the game left it**: a game borrows every part's `L[8]` and runs every INIT proc, and
   the original's way home, `CLOSEOBJS`, runs them again — so a ball would come back to
@@ -649,12 +678,15 @@ the answer.
   `pcs <mode> <frames> <name>` takes a **bare name**, and `pcsfile.inc`'s
   `DOpen` tries `/SD0/DATA/` then `/DD/SYS/` — `tilescroll.asm`'s and
   `changefont.asm`'s, verbatim. `mkpcs.py` writes `software/pcs/bench/pcstbl/*.pbt`
-  and `mkrom.sh` copies whatever is there onto the card; the four `DEMO*.PB` are
-  there today (`PCS_FILES=n` writes more). ⛔ **The files are not in the
+  and `mkrom.sh` copies whatever is there onto the card; the five `DEMO*.PB` are
+  there today (`PCS_FILES=n` writes more). ⭐ **`DEMO5` is Astro Blast**, and only
+  the FASTDSK rip in `reference/` carries it — the Asimov image stops at `DEMO4`,
+  and a second table under a name already read is dropped (`pcsfile.demo_tables`). ⛔ **The files are not in the
   repository** — same container, same shipped bytes, same rule (§5c).
   The loader refuses a payload longer than the object area, so a longer one is
   a version it does not know rather than a buffer it overruns; the free-hand
-  layer follows the payload (§5).
+  layer and the title follow the payload (§5), and each shipped table's are its
+  own saved screen's.
 - ⭐⭐ **THE DISK PANEL** (`pcsdisk.inc`, in `pcsfl`) is `DISK.s`'s LOAD, SAVE
   and QUIT over a typed name, with a **catalogue** the original did not have.
   It takes the kit's place like the magnifier — one byte, `edpnl`, says which
@@ -671,7 +703,7 @@ the answer.
     snapshot is rolled back and `wset` restored, so the table is the one that
     was there — except that `PFLoad` clears the layer before it reads a
     trailer, so a refused **trailer** (`PF.ELay`) leaves the table with no
-    layer, and the model says so.
+    layer and no title, and the model says so.
   - **SAVE** is `PFSave` (delete, create, header, payload, trailer), and the
     catalogue is read again after it whether it took or not.
   - **QUIT**, or any tool, ends it.

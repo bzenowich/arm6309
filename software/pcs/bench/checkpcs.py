@@ -560,6 +560,7 @@ def ui_session(vram, script, base=None, magnify=False, card=None, start=None,
         t = pcsdisk.parse(card[start])
         db = pcsedit.DB(t.objs, t.logic, width=mkpcs.TW, height=mkpcs.TH)
         mag['wset'], mag['layer'] = list(t.wset), pcsmag.Layer(t.layer)
+        mag['title'] = list(t.title)
     else:
         db = pcsedit.DB(base() if base else mkpcs.demo_table(),
                         width=mkpcs.TW, height=mkpcs.TH)

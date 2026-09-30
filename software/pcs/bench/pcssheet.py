@@ -15,7 +15,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mkpcs                                                  # noqa: E402
-import pcsfile                                                # noqa: E402
+import pcsfile
+import pcsmag                                                # noqa: E402
 import pcspal                                                 # noqa: E402
 import pcspak as K                                            # noqa: E402
 
@@ -32,13 +33,13 @@ def main():
     from PIL import Image, ImageDraw
 
     pal = pcspal.palette()
-    tables = list(pcsfile.demo_tables())
+    tables = list(pcsfile.demo_tables(art=True))
     if not tables:
         print('no tables - the disk images are not in reference/')
         return 1
 
     cells = []
-    for i, (name, logic, wset, objs) in enumerate(tables):
+    for i, (name, logic, wset, objs, (art, _title)) in enumerate(tables):
         d = os.path.join(out, 't%d' % i)      # run-pcssheet.sh names them
         vf = os.path.join(d, 'vram.bin')
         if not os.path.exists(vf):
@@ -54,7 +55,8 @@ def main():
         note = ''
         try:
             pak.display()
-            fb, w, h = mkpcs.render_table(pak, objs, None)
+            fb, w, h = mkpcs.render_table(pak, objs, None,
+                                           layer=pcsmag.Layer(art) if art else None)
             bad = sum(1 for y in range(h) for x in range(w)
                       if vram[y * STRIDE + x] != fb[y * w + x])
             note = 'exact' if bad == 0 else '%d px' % bad

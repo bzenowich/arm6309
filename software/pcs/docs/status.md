@@ -350,3 +350,27 @@ The tick rate left the repaint as the limit: 113–150 ticks/s with the flippers
 `PTNum` moved into `pcsmg` (`pcspick.inc`, its only caller) and the dead `PCEdges` was
 deleted, to make room. Sizes: core 24,505 (of 24,573); `pcsmg` 3,368; data $5E35 of
 three 8 KB blocks.
+
+## Astro Blast is DEMO5 (2026-09-29)
+
+⚠ **The table the 2026-09-24 demo calls Astro Blast was `DEMO1`.** The name was a guess
+in a commit message ("point it at a GAME disk and it will find Astro Blast") that
+became a comment in `pcsfile.py` and spread from there; no disk had a table by that
+name. The real one is `DEMO5.PB`, found on `reference/Pinball Construction Set (FASTDSK
+RIP NO T06).dsk` and recognised on sight. `mkpcs.py` now writes five tables to the
+card, and `mkpcsastro.py` LOADs `demo5` off its catalogue row (5), paints its flippers
+(objects 13 and 14), drops the bumper at world (90, 92), and raises KICK at the table's
+own gravity 5. Its WORLD step had been failing its own assertion since the slider was
+inverted on 2026-09-27; it asks `pcsworld.knob` for the knob's centre now.
+
+## The saved screen: art and titles (2026-09-29)
+
+Every shipped table now carries its **Apple II screen**: the FATBITS art on the
+playfield as the free-hand layer, and the **title** beside it as a new `"PT"` section,
+drawn in the kit panel during play (`pcs.md` §5). Decoded in NTSC colour, so ASTRO
+BLAST's striped letters are solid violet as on the Apple. 23 of 27 tables decode; the
+other four ship without art. Titles: DEMO2 (META-PIN) 227 runs, DEMO3 251, DEMO4 451,
+DEMO5 (ASTRO BLAST) 317 — the limit is 768.
+
+`PGPanel` went to `pcsfl` to make room for the core's `LyRaw`. Sizes: core 24,477 (of
+24,573); `pcsfl` 4,941; `pcsui` 8,055; data $5E3A.

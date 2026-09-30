@@ -1,14 +1,21 @@
 # pcspaddle.ps2 - verify keyboard paddle controls (Left/Right Shift, Z/M).
 #
 # Holds and taps Left Shift, Right Shift, Z, and M, then taps Q to exit cleanly.
+#
+# ⚠ A TAP IS 0.20 s BECAUSE THE TRACE SAMPLES THE BUTTONS ONCE IN 32 TICKS
+# (PGTrace, pcsgame.inc): ~107 ms at 300 ticks a second, and ~140 ms while a
+# flipper repaint holds the rate near 229.  checkpaddle.py wants a tap seen in
+# one or two samples, and 0.20 s is that for any rate from 160 to 300.  It was
+# 0.15 s, which a sample could miss entirely - the game still flipped, the
+# trace just did not see it (2026-09-29, when a wider title moved the phase).
 at 0.500    key press lshift
 +1.000      key release lshift
 +0.500      key press rshift
 +1.000      key release rshift
 +0.500      key press lshift
-+0.150      key release lshift
++0.200      key release lshift
 +0.500      key press rshift
-+0.150      key release rshift
++0.200      key release rshift
 +0.500      key press z
 +1.000      key release z
 +0.500      key press m

@@ -265,9 +265,11 @@ def load(path, height=240):
 DEMOZIP = 'software/pcs/reference/a2_asimov_pinball_construction_set.zip'
 
 
-def demo_tables(root=None):
-    """⭐⭐ `DEMO1.PB`..`DEMO4.PB` OFF THE RETAIL DISK, as objects this port can
-    scan.  DEMO1 is Astro Blast, the one PCS boots with.
+def demo_tables(root=None, art=False):
+    """⭐⭐ `DEMO1.PB`..`DEMO5.PB` OFF THE RETAIL DISKS, as objects this port
+    can scan.  ⭐ DEMO5 is ASTRO BLAST, and only the FASTDSK rip carries it
+    (`Pinball Construction Set (FASTDSK RIP NO T06).dsk`); the Asimov image
+    stops at DEMO4.
 
     ⛔ THE BYTES ARE NOT IN THIS REPOSITORY AND MUST NOT BE.  They are Bill
     Budge's shipped game data, not the MIT-licensed sources, and
@@ -277,7 +279,8 @@ def demo_tables(root=None):
     locally (`.gitignore` covers `reference/**/*.zip`), and everything
     downstream treats "absent" as normal.
 
-    Returns [(name, logic, wset, objs)], newest reading first, or [].
+    Returns [(name, logic, wset, objs)], newest reading first, or [] - and
+    with `art`, [(name, logic, wset, objs, (layer, title))] (split_art).
     """
     import glob
     import zipfile
@@ -298,15 +301,20 @@ def demo_tables(root=None):
     # ⭐ DEDUPED BY PAYLOAD.  The two disks overlap - `DEMO 1` on pinball2 is
     # `DEMO1` and `META PIN` is `DEMO2`, byte for byte - and an identical table
     # under a second name costs a kilobyte of a module that has to fork.
-    seen = set()
+    # ⭐ AND BY NAME, first reading wins.  The FASTDSK rip's `DEMO4.PB` is
+    # the retail DEMO4 with six state bytes of one object changed - a table
+    # saved after a game - and two tables called DEMO4 are one `demo4.pbt`
+    # on the card, whichever was written last.
+    seen, names = set(), set()
     for _who, img in imgs:
         for t in _tables_on(img):
             key = (bytes(t[1]), bytes(t[2]),
                    b''.join(bytes([o.objid, o.fillcolor, o.n]) + bytes(o.x) +
                             bytes(o.y) + bytes(o.L) for o in t[3]))
-            if key in seen:
+            if key in seen or t[0] in names:
                 continue
             seen.add(key)
+            names.add(t[0])
             out.append(t)
 
     # ⭐ PCSTBLS="first-last" keeps only that slice, because all of them at once
@@ -316,11 +324,12 @@ def demo_tables(root=None):
     if sel:
         a, _, b = sel.partition('-')
         out = out[int(a):int(b) + 1 if b else int(a) + 1]
-    return out
+    return out if art else [t[:4] for t in out]
 
 
 def _tables_on(img):
     out = []
+    fast = _rle01(img)
     for name, blob in _dos33_files(img):
         if not name.endswith('.PB'):
             continue
@@ -336,8 +345,126 @@ def _tables_on(img):
             continue
         for o in got:
             o.align()
-        out.append((name, list(p[:24]), list(p[24:28]), got))
+        c = p[28]
+        page = art_page(p[29 + c + sum(p[29:29 + c]):], fast)
+        out.append((name, list(p[:24]), list(p[24:28]), got,
+                    split_art(page) if page else ((), ())))
     return out
+
+
+# ══ THE SAVED SCREEN ═══════════════════════════════════════════════════════
+# ⭐⭐ A SAVED TABLE IS ITS HI-RES SCREEN AS WELL AS ITS OBJECTS.  SAVE
+# (DISK.s:373) draws the display with SCANMODE=$80, which takes the objects
+# back OFF the screen, and COMPRESSes what is left - the free-hand art the
+# FATBITS editor drew, and the table's title beside it - after the object
+# records.  LOAD draws the objects and decompresses the art over them.
+#
+# ⭐ TWO RELEASES, TWO CODINGS, and the disk says which.  The Asimov disk's
+# loader ($D619) XORs literals onto the page and reads `80 N` as N bytes
+# skipped (0 = 256), `80 01` ending it - so a literal $80 cannot be written at
+# all, and the compressor writes the black it means as a skip.  The FASTDSK
+# rip's ($D772) reads `01 N` as N zeros and `01 01` as the end, and any other
+# byte L as L literals (0 = 256); its screen runs past $3FFF, which is cut.
+# ⚠ FOUR TABLES ON pinball2.dsk DO NOT DECODE TO ONE PAGE under the Asimov
+# loader - FASTER short, ILL SECRETS, THE HOOK and HIT AND ROOM long - and the
+# loader is transliterated exactly, so they are not a rule this reads wrong.
+# They ship with no art rather than with a wrong picture.
+PAGE = 8192
+
+
+def _rle01(img):
+    """Is this image's loader the FASTDSK one?  Its code says so."""
+    return b'\xb1\x91\xc9\x01\xd0\x34' in img
+
+
+def art_page(t, fast=False):
+    """The 8,192-byte page the saved stream `t` decodes to, or None."""
+    o, i = bytearray(), 0
+    if fast:
+        while i < len(t) and len(o) < PAGE:
+            b = t[i]
+            if b == 1:
+                if i + 1 >= len(t) or t[i + 1] == 1:
+                    break
+                o += bytes(t[i + 1] or 256)
+                i += 2
+            else:
+                n = b or 256
+                o += t[i + 1:i + 1 + n]
+                i += 1 + n
+        return bytes(o[:PAGE]) if len(o) >= PAGE else None
+    while i + 1 < len(t):
+        b = t[i]
+        if b == 0x80:
+            if t[i + 1] == 1:
+                break
+            o += bytes(t[i + 1] or 256)
+            i += 2
+        else:
+            o.append(b)
+            i += 1
+    return bytes(o) if len(o) == PAGE else None
+
+
+# The colours the art is drawn in: pcspal.PAINT's, by name.
+_WHITE, _GREEN, _VIOLET, _ORANGE, _BLUE = 1, 2, 3, 5, 9
+
+
+def hires_rows(page):
+    """⭐ THE PAGE AS AN NTSC SET SHOWED IT: 192 rows of 280 palette indices.
+    A lit pixel beside a lit one is white; alone it is its column's colour,
+    violet/green or blue/orange by the byte's bit 7; and a dark pixel between
+    two lit ones takes their colour - which is what turns the FATBITS
+    editor's striped letters into the solid ones the author saw."""
+    rows = []
+    for y in range(192):
+        a = (y & 7) * 0x400 + ((y >> 3) & 7) * 0x80 + (y >> 6) * 0x28
+        bits, pal = [], []
+        for bx in range(40):
+            b = page[a + bx]
+            for k in range(7):
+                bits.append(b >> k & 1)
+                pal.append(b >> 7)
+
+        def hue(x):
+            if pal[x]:
+                return _BLUE if x % 2 == 0 else _ORANGE
+            return _VIOLET if x % 2 == 0 else _GREEN
+        r = [0] * 280
+        for x in range(280):
+            lt = bits[x - 1] if x else 0
+            rt = bits[x + 1] if x < 279 else 0
+            if bits[x]:
+                r[x] = _WHITE if (lt or rt) else hue(x)
+            elif lt and rt:
+                r[x] = hue(x - 1)
+        rows.append(r)
+    return rows
+
+
+TITLE_X = 154               # past every shipped table's art (DEMO4 ends at 153)
+TITLE_W = 126               # to the page's right edge, 279
+
+
+def split_art(page):
+    """⭐ (layer, title): the playfield's pixels as the free-hand layer's
+    (y, x, colour) triples, and the rest as (y, x0, x1, colour) runs with x
+    counted from TITLE_X - which is pcsfile.inc's "PT" section."""
+    rows = hires_rows(page)
+    layer = [(y, x, r[x]) for y, r in enumerate(rows)
+             for x in range(TITLE_X) if r[x]]
+    title = []
+    for y, r in enumerate(rows):
+        x = TITLE_X
+        while x < TITLE_X + TITLE_W:
+            if r[x]:
+                s0 = x
+                while x < TITLE_X + TITLE_W and r[x] == r[s0]:
+                    x += 1
+                title.append((y, s0 - TITLE_X, x - 1 - TITLE_X, r[s0]))
+            else:
+                x += 1
+    return layer, title
 
 
 # ⛔ AN IMAGE CAN BE IN EITHER SECTOR ORDER AND THE CATALOG READS THE SAME WAY

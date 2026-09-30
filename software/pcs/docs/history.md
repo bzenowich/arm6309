@@ -499,3 +499,44 @@ and §8's open item:
 Measured between the two changes (damage by diff, bands still full width): 188–300
 ticks/s, flipper repaints 150–240 ms, ball bands 7–27 rows. With the window: 229–341,
 118–142 ms.
+
+## `pcs.md` §8 — "the four `DEMO*.PB`", and Astro Blast taken for DEMO1 (2026-09-29)
+
+Replaced by five tables on the card, `DEMO5` being Astro Blast (`status.md`, 2026-09-29).
+The spec said *"the four `DEMO*.PB` are there today"*, and `pcsfile.py`, `mkpcs.py`'s
+generated header and `pcsfl.asm` said:
+
+> DEMO1 is Astro Blast, the one PCS boots with.
+
+That was never read off a disk. Commit `1dfe9c7` ended *"Point it at a GAME disk and it
+will find Astro Blast"*, a prediction; `9818ff0` wrote it down as fact. Neither the Asimov
+image nor `pinball2.dsk` carries a table of that name, and the 2026-09-24 Astro Blast demo
+(`pcs-astro.mp4`, `run-astro.sh`) recoloured and played `DEMO1`. The real table is
+`DEMO5.PB`, on the FASTDSK rip added 2026-09-29.
+
+## `pcs.md` §5 — the shipped tables' saved screens were not read (until 2026-09-29)
+
+Until 2026-09-29 `pcsfile.py` read a shipped `.PB` as its LOGIC, WSET and object
+records and stopped there, and every table reached the card with no free-hand layer.
+The bytes after the object records — the Apple II's compressed hi-res screen, which
+`SAVE` writes after drawing the display with `SCANMODE=$80` — were never decoded, so
+Astro Blast played without its balls-and-arrows art and every title (ASTRO BLAST,
+Billy MASTER BLASTER, META-PIN) was missing. Found when the user noticed the table
+had no FATBITS art and asked whether the files were being decoded correctly.
+
+Two things were tried on the way and dropped. Reading `80 80` as a literal `$80` gave
+short pages for SOUNDTRAK and BUMPER PYRAMID; the Asimov disk's own loader at `$D619`
+then settled it — `80 N` is a skip of N whatever N is, and a literal `$80` cannot be
+written at all. The four `pinball2.dsk` tables that still do not decode (FASTER short
+at 7,276 bytes; ILL SECRETS, THE HOOK and HIT AND ROOM long) share no sectors with
+any other file, and are left without art.
+
+`PGPanel` moved from the core (`pcsgame.inc`) to `pcsfl` (`pcsdump.inc`) the same day,
+called from `PGZero`: the core was at 24,572 of 24,573 bytes and `LyRaw`, which the
+title needs, had to be core code because it maps the library window.
+
+The first cut split the screen at Apple x 160, the kit panel's edge (`TITLE_X = 160`,
+`TI.W equ 120`, "x 160–279 is the title"). Astro Blast's title starts at x 156, so its
+first four columns went into the free-hand layer and were drawn on the table's right
+edge, with a gap between them and the rest of the title in the panel. Replaced the same
+day by a split at x 154, which is past every shipped table's art (DEMO4's ends at 153).

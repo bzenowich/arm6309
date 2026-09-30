@@ -30,7 +30,7 @@ at 13.000   move to 600 410
 +0.070    move to 520 322
 +0.070    move to 510 311
 +0.070    move to 500 300
-# 2  DISK, Astro Blast off the first row, LOAD, QUIT
+# 2  DISK, Astro Blast (demo5) off row 5, LOAD, QUIT
 at 42.000   move to 500 300
 at 42.000   move to 500 300
 +0.070    move to 506 297
@@ -45,27 +45,27 @@ at 42.000   move to 500 300
 +0.070    move to 564 276
 +0.300    click left
 at 45.500   move to 564 276
-+0.070    move to 547 254
-+0.070    move to 531 233
-+0.070    move to 514 212
-+0.070    move to 498 191
-+0.070    move to 482 170
-+0.070    move to 465 148
-+0.070    move to 449 127
-+0.070    move to 432 106
-+0.070    move to 416 85
-+0.070    move to 400 64
++0.070    move to 547 262
++0.070    move to 531 249
++0.070    move to 514 236
++0.070    move to 498 223
++0.070    move to 482 210
++0.070    move to 465 196
++0.070    move to 449 183
++0.070    move to 432 170
++0.070    move to 416 157
++0.070    move to 400 144
 +0.300    click left
-at 48.000   move to 400 64
-+0.070    move to 396 88
-+0.070    move to 392 112
-+0.070    move to 388 137
-+0.070    move to 384 161
-+0.070    move to 381 186
-+0.070    move to 377 210
-+0.070    move to 373 234
-+0.070    move to 369 259
-+0.070    move to 365 283
+at 48.000   move to 400 144
++0.070    move to 396 160
++0.070    move to 392 176
++0.070    move to 388 193
++0.070    move to 384 209
++0.070    move to 381 226
++0.070    move to 377 242
++0.070    move to 373 258
++0.070    move to 369 275
++0.070    move to 365 291
 +0.070    move to 362 308
 +0.300    click left
 at 54.000   move to 362 308
@@ -106,39 +106,39 @@ at 60.500   move to 560 116
 +0.070    move to 436 420
 +0.300    click left
 at 63.500   move to 436 420
-+0.070    move to 404 412
-+0.070    move to 372 404
-+0.070    move to 340 396
-+0.070    move to 308 388
-+0.070    move to 276 380
-+0.070    move to 244 372
-+0.070    move to 212 364
-+0.070    move to 180 356
-+0.070    move to 148 348
-+0.070    move to 116 340
++0.070    move to 403 412
++0.070    move to 371 404
++0.070    move to 338 396
++0.070    move to 306 388
++0.070    move to 274 380
++0.070    move to 241 372
++0.070    move to 209 364
++0.070    move to 176 356
++0.070    move to 144 348
++0.070    move to 112 340
 +0.300    click left
-at 66.500   move to 116 340
-+0.070    move to 121 340
-+0.070    move to 126 340
-+0.070    move to 131 340
-+0.070    move to 136 340
+at 66.500   move to 112 340
++0.070    move to 117 340
++0.070    move to 122 340
++0.070    move to 127 340
++0.070    move to 132 340
++0.070    move to 137 340
 +0.070    move to 142 340
 +0.070    move to 147 340
 +0.070    move to 152 340
 +0.070    move to 157 340
 +0.070    move to 162 340
-+0.070    move to 168 340
 +0.300    click left
 # 4  the hand, and a round bumper out of the bin
-at 70.500   move to 168 340
-+0.070    move to 207 307
-+0.070    move to 246 274
-+0.070    move to 285 242
-+0.070    move to 324 209
-+0.070    move to 364 177
-+0.070    move to 403 144
-+0.070    move to 442 111
-+0.070    move to 481 79
+at 70.500   move to 162 340
++0.070    move to 201 307
++0.070    move to 241 274
++0.070    move to 281 242
++0.070    move to 321 209
++0.070    move to 361 177
++0.070    move to 400 144
++0.070    move to 440 111
++0.070    move to 480 79
 +0.070    move to 520 46
 +0.070    move to 560 14
 +0.300    click left
@@ -154,32 +154,32 @@ at 73.000   move to 560 14
 +0.070    move to 369 102
 +0.070    move to 348 112
 +0.300    down left
-+0.114    move to 338 118
-+0.114    move to 328 125
-+0.114    move to 318 132
-+0.114    move to 308 139
-+0.114    move to 298 146
-+0.114    move to 288 153
-+0.114    move to 278 160
-+0.114    move to 268 166
-+0.114    move to 258 173
-+0.114    move to 248 180
-+0.114    move to 238 187
-+0.114    move to 228 194
-+0.114    move to 218 201
-+0.114    move to 208 208
++0.114    move to 337 118
++0.114    move to 326 124
++0.114    move to 315 130
++0.114    move to 304 137
++0.114    move to 293 143
++0.114    move to 282 149
++0.114    move to 272 156
++0.114    move to 261 162
++0.114    move to 250 168
++0.114    move to 239 174
++0.114    move to 228 181
++0.114    move to 217 187
++0.114    move to 206 193
++0.114    move to 196 200
 +0.300    up left
 # 5  the brush, yellow, and the new bumper
-at 78.396   move to 208 208
-+0.070    move to 243 198
-+0.070    move to 278 189
-+0.070    move to 313 180
-+0.070    move to 348 171
-+0.070    move to 384 162
-+0.070    move to 419 152
-+0.070    move to 454 143
-+0.070    move to 489 134
-+0.070    move to 524 125
+at 78.396   move to 196 200
++0.070    move to 232 191
++0.070    move to 268 183
++0.070    move to 305 174
++0.070    move to 341 166
++0.070    move to 378 158
++0.070    move to 414 149
++0.070    move to 450 141
++0.070    move to 487 132
++0.070    move to 523 124
 +0.070    move to 560 116
 +0.300    click left
 at 80.896   move to 560 116
@@ -195,67 +195,67 @@ at 80.896   move to 560 116
 +0.070    move to 508 396
 +0.300    click left
 at 83.896   move to 508 396
-+0.070    move to 478 376
-+0.070    move to 448 357
-+0.070    move to 418 338
-+0.070    move to 388 319
-+0.070    move to 358 300
-+0.070    move to 328 280
-+0.070    move to 298 261
-+0.070    move to 268 242
-+0.070    move to 238 223
-+0.070    move to 208 204
++0.070    move to 476 376
++0.070    move to 445 356
++0.070    move to 414 336
++0.070    move to 383 316
++0.070    move to 352 296
++0.070    move to 320 276
++0.070    move to 289 256
++0.070    move to 258 236
++0.070    move to 227 216
++0.070    move to 196 196
 +0.300    click left
 # 6  WORLD: KICK up one, 3 to 4, QUIT
-at 87.896   move to 208 204
-+0.070    move to 243 205
-+0.070    move to 279 206
-+0.070    move to 314 208
-+0.070    move to 350 209
-+0.070    move to 386 211
-+0.070    move to 421 212
-+0.070    move to 457 213
-+0.070    move to 492 215
-+0.070    move to 528 216
+at 87.896   move to 196 196
++0.070    move to 232 198
++0.070    move to 269 200
++0.070    move to 306 202
++0.070    move to 343 204
++0.070    move to 380 207
++0.070    move to 416 209
++0.070    move to 453 211
++0.070    move to 490 213
++0.070    move to 527 215
 +0.070    move to 564 218
 +0.300    click left
 at 91.896   move to 564 218
-+0.070    move to 544 228
-+0.070    move to 524 238
-+0.070    move to 505 249
-+0.070    move to 485 259
-+0.070    move to 466 270
-+0.070    move to 446 280
-+0.070    move to 426 290
-+0.070    move to 407 301
-+0.070    move to 387 311
-+0.070    move to 368 322
++0.070    move to 544 230
++0.070    move to 524 242
++0.070    move to 505 254
++0.070    move to 485 266
++0.070    move to 466 278
++0.070    move to 446 290
++0.070    move to 426 302
++0.070    move to 407 314
++0.070    move to 387 326
++0.070    move to 368 338
 +0.300    down left
-+0.057    move to 368 323
-+0.057    move to 368 324
-+0.057    move to 368 325
-+0.057    move to 368 326
-+0.057    move to 368 327
-+0.057    move to 368 328
-+0.057    move to 368 330
-+0.057    move to 368 331
-+0.057    move to 368 332
-+0.057    move to 368 333
-+0.057    move to 368 334
-+0.057    move to 368 335
 +0.057    move to 368 336
-+0.057    move to 368 338
++0.057    move to 368 335
++0.057    move to 368 334
++0.057    move to 368 333
++0.057    move to 368 332
++0.057    move to 368 331
++0.057    move to 368 330
++0.057    move to 368 328
++0.057    move to 368 327
++0.057    move to 368 326
++0.057    move to 368 325
++0.057    move to 368 324
++0.057    move to 368 323
++0.057    move to 368 322
 +0.300    up left
-at 96.494   move to 368 338
-+0.070    move to 374 348
-+0.070    move to 380 359
-+0.070    move to 386 369
-+0.070    move to 392 380
-+0.070    move to 398 391
-+0.070    move to 404 401
-+0.070    move to 410 412
-+0.070    move to 416 422
-+0.070    move to 422 433
+at 96.494   move to 368 322
++0.070    move to 374 334
++0.070    move to 380 346
++0.070    move to 386 358
++0.070    move to 392 370
++0.070    move to 398 383
++0.070    move to 404 395
++0.070    move to 410 407
++0.070    move to 416 419
++0.070    move to 422 431
 +0.070    move to 428 444
 +0.300    click left
 # 7  PLAY: the ball lands on the plunger, the spring is pulled all

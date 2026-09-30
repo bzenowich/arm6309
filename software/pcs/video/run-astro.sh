@@ -22,10 +22,14 @@ R=$(cd "$H/../.." && pwd)
 V="$R/software/tools/video"
 OUT=${OUT:-$H/build/astro}
 MP4=${MP4:-$_here/pcs-astro.mp4}
-CLIP="--scene \"desk /w3 60000\""
+# ⚠ THE CARD'S OWN startup RUNS `desk` since 2026-09-26 (mksyscard.sh), so the
+# desktop the script drives is that one, up before the shell: the scene is cut
+# from its DESK-READY to its DESK-BYE, and the run stops there.  Nothing typed
+# is needed - record.sh only insists on a line.
+CLIP="--scene DESK-READY --end DESK-BYE"
 python3 "$H/bench/scripts/mkpcsastro.py" > "$H/bench/scripts/pcsastro.ps2"
 if [ -n "$SHEET" ] || [ -n "$FRESH" ] || [ ! -f "$OUT/frames.bin" ] || [ ! -f "$OUT/sheet.png" ]; then
-  LINES='iniz w3\rchd /sd0\rchx /sd0/cmds\rdesk /w3 60000\recho DONE-arm6309\r' SECS=260 \
+  LINES='echo DONE-arm6309\r' SECS=260 STOP=DESK-BYE \
     PS2FILE="$H/bench/scripts/pcsastro.ps2" PS2_GATE=DESK-READY \
     sh "$V/record.sh" "$OUT"
 else

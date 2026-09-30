@@ -31,16 +31,19 @@ def main():
 
     # ⭐ `demo2l.pbt` is demo2 with a free-hand layer in its trailer
     # (mkpcs.write_tables): the same database, and the layer in the picture.
-    layer = None
-    if want == 'demo2l.pbt':
-        import pcsmag
-        layer = pcsmag.Layer(pcsmag.demo_layer())
+    # ⭐ Every other table's layer is its own saved art (pcsfile.split_art).
+    import pcsmag
+    two = want == 'demo2l.pbt'
+    if two:
         want = 'demo2.pbt'
-    tbl = [t for t in pcsfile.demo_tables() if mkpcs.pbt_name(t[0]) == want]
+    tbl = [t for t in pcsfile.demo_tables(art=True) if mkpcs.pbt_name(t[0]) == want]
     if not tbl:
         print('FAIL  no table generates %s' % want)
         return 1
-    name, logic, wset, objs = tbl[0]
+    name, logic, wset, objs, (art, _title) = tbl[0]
+    layer = pcsmag.Layer(pcsmag.demo_layer() if two else art)
+    if not layer.px:
+        layer = None
     for o in objs:
         o.fillcolor = pcspal.FROM_APPLE.get(o.fillcolor, pcspal.PAINT0 + 5)
     pak = K.Pak(height=mkpcs.TH, width=mkpcs.TW)

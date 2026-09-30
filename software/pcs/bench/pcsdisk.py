@@ -32,11 +32,12 @@ DBSIZE = 4096               # PC.DBSize: the object area
 
 
 class Table(object):
-    """One `.pbt`: rows, logic[24], wset[4], the objects and the layer."""
+    """One `.pbt`: rows, logic[24], wset[4], the objects, the layer and the
+    title."""
 
-    def __init__(self, rows, logic, wset, objs, layer):
+    def __init__(self, rows, logic, wset, objs, layer, title=()):
         self.rows, self.logic, self.wset = rows, list(logic), list(wset)
-        self.objs, self.layer = objs, list(layer)
+        self.objs, self.layer, self.title = objs, list(layer), list(title)
 
 
 def parse(blob):
@@ -65,20 +66,37 @@ def parse(blob):
         k = r[2]
         objs.append(K.Obj(r[0], r[1], list(r[3:3 + k]), list(r[3 + k:3 + 2 * k]),
                           list(r[3 + 2 * k:])))
-    layer = []
+    # ⭐ THE SECTIONS, PFLoad's loop: "PL" or "PT" and a count, until the file
+    # ends.  ⚠ A layer pixel read twice is the later one's (LySet), and the
+    # machine keeps the title's runs as they came.
+    import pcsmag
+    px, title = {}, []
     t = blob[8 + plen:]
-    if t:
-        if len(t) < 4 or t[:2] != b'PL':
+    while t:
+        if len(t) < 4 or t[:2] not in (b'PL', b'PT'):
             return PF_ELAY
         cnt = t[2] << 8 | t[3]
-        if len(t) < 4 + 3 * cnt:
-            return PF_ELAY
-        for i in range(cnt):
-            y, x, c = t[4 + 3 * i:7 + 3 * i]
-            if y >= 240 or x >= 160 or not c:
+        if t[:2] == b'PL':
+            if cnt > 160 * 240 or len(t) < 4 + 3 * cnt:
                 return PF_ELAY
-            layer.append((y, x, c))
-    return Table(rows, pay[:LOGIC], pay[LOGIC:LOGIC + WSET], objs, layer)
+            for i in range(cnt):
+                y, x, c = t[4 + 3 * i:7 + 3 * i]
+                if y >= 240 or x >= 160 or not c:
+                    return PF_ELAY
+                px[(y, x)] = c
+            t = t[4 + 3 * cnt:]
+        else:
+            if cnt > pcsmag.TI_MAX or len(t) < 4 + 4 * cnt:
+                return PF_ELAY
+            title = []
+            for i in range(cnt):
+                y, x0, x1, c = t[4 + 4 * i:8 + 4 * i]
+                if y >= pcsmag.TI_H or x1 >= pcsmag.TI_W or x0 > x1 or not c:
+                    return PF_ELAY
+                title.append((y, x0, x1, c))
+            t = t[4 + 4 * cnt:]
+    layer = sorted((y, x, c) for (y, x), c in px.items())
+    return Table(rows, pay[:LOGIC], pay[LOGIC:LOGIC + WSET], objs, layer, title)
 
 
 def listed(name):
@@ -169,13 +187,15 @@ class Panel(object):
         if not isinstance(t, Table):
             if t == PF_ELAY:
                 import pcsmag
-                st['layer'] = pcsmag.Layer()    # ⚠ PFLoad cleared it
+                st['layer'] = pcsmag.Layer()    # ⚠ PFLoad cleared it ...
+                st['title'] = []                # ... and the title with it
             return [0, EDL_DLOAD, t, len(st['db'].objs), 0], 1
         import pcsedit
         import pcsmag
         st['db'] = pcsedit.DB(t.objs, t.logic, width=160, height=240)
         st['wset'] = list(t.wset)
         st['layer'] = pcsmag.Layer(t.layer)
+        st['title'] = list(t.title)
         return [0, EDL_DLOAD, 0, len(t.objs), 0], 0
 
     def save(self, st):
@@ -188,10 +208,11 @@ class Panel(object):
 
 def image(st):
     """The bytes PFSave writes for the editor's table: a 240-row header, the
-    payload, and the layer's trailer if it has one."""
+    payload, the layer's trailer if it has one, and the title as loaded."""
     import mkpcs
     return mkpcs.table_file(st['db'].logic, st['wset'], st['db'].objs,
-                            st['layer'].triples(), rows=240)
+                            st['layer'].triples(), rows=240,
+                            title=st.get('title', ()))
 
 
 def _selftest():
@@ -206,6 +227,15 @@ def _selftest():
     assert parse(blob[:5]) == PF_EHDR and parse(b'XXXX' + blob[4:]) == PF_EMAG
     assert parse(blob[:40]) == PF_ESHRT
     assert parse(blob[:-1]) == PF_ELAY
+    runs = [(0, 0, 3, 1), (191, 119, 119, 9), (5, 10, 20, 3)]
+    tb = mkpcs.table_file([0] * 24, [5, 3, 3, 4], objs, pcsmag.demo_layer(),
+                          title=runs)
+    t = parse(tb)
+    assert isinstance(t, Table) and t.title == runs, t
+    assert t.layer == sorted(pcsmag.demo_layer())
+    assert parse(mkpcs.table_file([0] * 24, [5, 3, 3, 4], objs, title=runs)).title == runs
+    assert parse(tb[:-1]) == PF_ELAY
+    assert parse(tb[:-4] + bytes([5, 20, 10, 3])) == PF_ELAY     # x0 > x1
     assert catalogue(['demo2l.pbt', 'demo2.pbt', 'Demo1.PBT', 'v3menu',
                       'toolongname.pbt', 'a.b.pbt', '.pbt']) \
         == ['demo1', 'demo2', 'demo2l']

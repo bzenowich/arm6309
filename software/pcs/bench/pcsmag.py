@@ -142,6 +142,32 @@ def trailer(triples):
     return bytes(out)
 
 
+# ⭐ THE TITLE (pcsfile.inc's "PT"): the Apple II screen's right-hand 120 x
+# 192, as (y, x0, x1, colour) runs, at most TI_MAX - 16 pages of 48.
+TI_W, TI_H, TI_MAX = 126, 192, 768
+
+
+def title_section(runs):
+    """The file's optional title section, after the layer's: "PT", the count
+    big-endian, the runs in the order given - the machine keeps them as read."""
+    if not runs:
+        return b''
+    assert len(runs) <= TI_MAX
+    out = bytearray(b'PT' + bytes([len(runs) >> 8, len(runs) & 0xFF]))
+    for y, x0, x1, c in runs:
+        assert y < TI_H and x0 <= x1 < TI_W and c
+        out += bytes([y, x0, x1, c])
+    return bytes(out)
+
+
+def title_compose(fb, w, runs, x0=320 + 40, scale=2):
+    """TiDraw (pcsdump.inc): each run doubled, from card column x0."""
+    for y, a, b, c in runs:
+        for k in range(scale):
+            o = (y * scale + k) * w + x0 + a * scale
+            fb[o:o + (b - a + 1) * scale] = bytes([c]) * ((b - a + 1) * scale)
+
+
 def frame(fb, w, bx, by):
     """The box on the table: PTFrame round the viewed rectangle, 2 thick."""
     x0, y0 = 2 * bx - 2, 2 * by - 2

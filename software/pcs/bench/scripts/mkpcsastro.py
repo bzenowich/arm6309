@@ -6,14 +6,14 @@ The session software/pcs/video/run-astro.sh records:
 
   1  the desktop: the Pinball icon selected, then opened - `pcs` with a bare
      CR, the editor (pcs.md 8)
-  2  DISK: Astro Blast (DEMO1, `demo1.pbt`) picked off the catalogue's first
-     row and LOADed, and the panel QUIT
+  2  DISK: Astro Blast (DEMO5, `demo5.pbt`) picked off its row of the
+     catalogue and LOADed, and the panel QUIT
   3  the brush, light blue off the picker, and the two flippers at the bottom
      painted - ⭐ a library part's colour is its ART's (pcsedit.paint)
   4  the hand, and a round bumper (BMP1, the pop bumper Astro Blast already
-     has three of) out of the bin into the open space right of the island
+     has two of) out of the bin into the open space right of them
   5  the brush, yellow, and the new bumper painted
-  6  WORLD: KICK up one level, 3 to 4 (gravity left at the table's 4), and
+  6  WORLD: KICK up one level, 3 to 4 (gravity left at the table's 5), and
      QUIT
   7  PLAY for about twenty seconds: the ball lands on the plunger, the
      button is held to pull the spring and let go to launch, then both flippers, `q` back to
@@ -35,6 +35,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import mkpcs            # noqa: E402
+import pcsdisk          # noqa: E402
 import pcsparts         # noqa: E402
 import pcsworld         # noqa: E402
 
@@ -48,14 +49,25 @@ PICK = (432, 360)
 LIGHTBLUE, YELLOW = (0, 7), (9, 4)          # pcspal.PICK's 0x60CCF2, 0xF4EA0E
 # the DISK panel (pcsdisk.py): the catalogue's first row, LOAD and QUIT
 DK_ROW0, DK_LOAD, DK_QUIT = (400, 64), (362, 308), (494, 308)
-# Astro Blast's two bottom flippers, objects 11 and 12: world (52..70) and
-# (72..90) by 162..177, both hit solid by SELECTPOLY
-FLIPPERS = ((58, 170), (84, 170))
-BUMPER = ('BMP1', 96, 96)                   # its corner, in world units
+# ⭐ ASTRO BLAST IS DEMO5, and its row is wherever the catalogue sorts it among
+# the tables mkpcs.py wrote to pcstbl/ - which is what the card's DATA holds.
+TABLE = 'demo5'
+_PBT = os.path.join(os.path.dirname(HERE), 'pcstbl')
+_CAT = pcsdisk.catalogue(os.listdir(_PBT) if os.path.isdir(_PBT) else [])
+if TABLE not in _CAT:
+    sys.exit('mkpcsastro.py: no %s.pbt in %s - Astro Blast is only on the '
+             'FASTDSK rip; put it in software/pcs/reference/ and run '
+             '`make -C software/pcs gen`' % (TABLE, _PBT))
+DK_ROW = (DK_ROW0[0], DK_ROW0[1] + pcsdisk.RH * _CAT.index(TABLE))
+# Astro Blast's two bottom flippers, objects 13 and 14: world (50..68) and
+# (69..87) by 163..178, both hit solid in the span database
+FLIPPERS = ((56, 170), (81, 170))
+BUMPER = ('BMP1', 90, 92)                   # its corner, in world units: backdrop
+                                            # 4 all round, right of the two bumpers
 # ⭐ WAIT FOR THE LANDING, THEN PULL AND LET GO (pcsgame.inc PGInput).  The
 # ball starts at the top of the lane and falls onto the plunger 346 ticks later
-# at Astro Blast's gravity 4 (pcsobj.py) - ~1.2 s at the ~300 ticks a second a
-# game runs (pcs.md 5a) - and the shot is the RELEASE: holding the left button
+# at gravity 4 (pcsobj.py), sooner at Astro Blast's 5 - ~1.2 s at most at the
+# ~300 ticks a second a game runs (pcs.md 5a) - and the shot is the RELEASE: holding the left button
 # pulls the spring, full in about a second, and LAUNCHHIT sets BDY from the
 # pull when it is let go with the ball on the plunger.
 LAND_WAIT = 3.0
@@ -135,10 +147,11 @@ def main():
     at(13.0, 'move to 600 410')
     glide(500, 300)
 
-    line('# 2  DISK, Astro Blast off the first row, LOAD, QUIT')
+    line('# 2  DISK, Astro Blast (%s) off row %d, LOAD, QUIT'
+         % (TABLE, _CAT.index(TABLE)))
     at(42.0, 'move to 500 300')
     click(*TOOL['disk'], pause=0.0)
-    click(*DK_ROW0, pause=2.5)
+    click(*DK_ROW, pause=2.5)
     click(*DK_LOAD, pause=1.5)
     click(*DK_QUIT, pause=5.0)
 
@@ -162,10 +175,13 @@ def main():
     line('# 6  WORLD: KICK up one, 3 to 4, QUIT')
     click(*TOOL['world'], pause=3.0)
     k = 2                                   # wset's order: gravity, speed, KICK
-    kx, ky = pcsworld.TRACKS[k][0] + pcsworld.TW // 2, pcsworld.TRACKS[k][1]
-    lvl = lambda n: ky + 4 + pcsworld.ST * n + pcsworld.KH // 2   # noqa: E731
-    assert pcsworld.level(k, lvl(4)) == 4
-    drag(kx, lvl(3), kx, lvl(4), pause=3.0, secs=0.8)
+    # ⚠ Level 7 is at the TOP of the track since 2026-09-27 (pcsworld.knob),
+    # so the knob's centre is asked of the model rather than worked out here.
+    def lvl(n):
+        x, y, w, h = pcsworld.knob(k, n)
+        return x + w // 2, y + h // 2
+    assert pcsworld.level(k, lvl(4)[1]) == 4
+    drag(*lvl(3), *lvl(4), pause=3.0, secs=0.8)
     click(pcsworld.QX + pcsworld.QW // 2, pcsworld.QY + pcsworld.QH // 2,
           pause=2.5)
 
@@ -183,7 +199,7 @@ def main():
         line('+0.250    up %s' % b)
     at(t + 1.0, 'type "q"')              # the game back to the editor
     at(t + 6.0, 'type "q"')              # and pcs back to the desktop
-    at(t + 20.0, 'key tap q')            # and the desktop ends: DONE
+    at(t + 20.0, 'key tap q')            # and the desktop ends: DESK-BYE
     print('\n'.join(out))
 
 

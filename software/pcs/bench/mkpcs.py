@@ -1181,8 +1181,8 @@ def emit(path):
     _fcb(o, et)
     w('')
     w('* ══════════════════ THE FOUR TABLES PCS SHIPS WITH ═══════════════')
-    w('* ⭐⭐ DEMO1..DEMO4 off the retail disk, DEMO1 being ASTRO BLAST - the')
-    w('* one it boots with.  Each is LOGIC[24], WSET[4] and the object area,')
+    w('* ⭐⭐ DEMO1..DEMO5 off the retail disks, DEMO5 being ASTRO BLAST.')
+    w('* Each is LOGIC[24], WSET[4] and the object area,')
     w("* with every 6502 address re-keyed: L[0] is the template index and")
     w('* L[10] the part type, and L[3] is ONE pixel column where the Apple')
     w('* stored (byte column, bit) at seven pixels to the byte (pcs.md 5b).')
@@ -1400,17 +1400,19 @@ PBT_MAGIC = b'PCS1'
 PBT_ROWS = 192                      # ⚠ what the ORIGINAL authored them for
 
 
-def table_file(logic, wset, objs, layer=(), rows=PBT_ROWS):
+def table_file(logic, wset, objs, layer=(), rows=PBT_ROWS, title=()):
     """⭐ `layer` is the free-hand drawing's (y, x, colour) triples, written
     after the payload as pcsmag.trailer() - a section a reader that stops at
     PF.Len never sees, and that a table with no drawing does not have.
+    ⭐ `title` is the (y, x0, x1, colour) runs of the saved screen's right-hand
+    side, after that as pcsmag.title_section() - shown in the kit panel in play.
     ⚠ `rows` is 192 for a table the original authored and 240 for one this
     port SAVED (pcsfile.inc's PFSave writes PC.TH)."""
     import pcsmag
     payload = bytes(logic) + bytes(wset) + serialise(objs)
     return (PBT_MAGIC + bytes([rows, objs and len(objs) or 0])
             + bytes([len(payload) >> 8, len(payload) & 0xFF]) + payload
-            + pcsmag.trailer(list(layer)))
+            + pcsmag.trailer(list(layer)) + pcsmag.title_section(list(title)))
 
 
 def pbt_name(name):
@@ -1430,20 +1432,23 @@ def write_tables(dirpath, limit=None):
         if old.endswith('.pbt'):
             os.remove(os.path.join(dirpath, old))
     out = []
-    for name, logic, wset, objs in pcsfile.demo_tables()[:limit]:
+    # ⭐ EACH WITH ITS SAVED SCREEN (pcsfile.split_art): the playfield's art as
+    # the free-hand layer, and the title beside it as the "PT" section.
+    for name, logic, wset, objs, (art, title) in pcsfile.demo_tables(art=True)[:limit]:
         for o in objs:
             o.fillcolor = pcspal.FROM_APPLE.get(o.fillcolor, pcspal.PAINT0 + 5)
         fn = pbt_name(name)
-        blob = table_file(logic, wset, objs)
+        blob = table_file(logic, wset, objs, art, title=title)
         with open(os.path.join(dirpath, fn), 'wb') as f:
             f.write(blob)
         out.append((fn, len(blob), len(objs)))
         if fn == 'demo2.pbt':
             # ⭐ AND THE SAME TABLE WITH A FREE-HAND LAYER (pcsmag.demo_layer),
             # which is what `f1` loads: the trailer read back and composed.
+            # Its own art is replaced by that one and its title is kept.
             import pcsmag
             fn = 'demo2l.pbt'
-            blob = table_file(logic, wset, objs, pcsmag.demo_layer())
+            blob = table_file(logic, wset, objs, pcsmag.demo_layer(), title=title)
             with open(os.path.join(dirpath, fn), 'wb') as f:
                 f.write(blob)
             out.append((fn, len(blob), len(objs)))
@@ -1473,11 +1478,14 @@ def main():
     print('             world %d x %d, screen %d x %d at %dx'
           % (TW, TH, SCRW, SCRH, SCALE))
 
-    # ⭐ THE FOUR DEMO TABLES AS FILES.  PCS_FILES=n writes the first n of the
-    # 26; the default is the four the game shipped with, which is what `desk`
-    # and the bench ask for by name.
+    # ⭐ THE FIVE DEMO TABLES AS FILES.  PCS_FILES=n writes the first n of the
+    # 27; the default is the five the game shipped with, which is what `desk`
+    # and the benches ask for by name.  ⚠ DEMO5 (Astro Blast) is fifth only
+    # because `Pinball Construction Set (FASTDSK ...).dsk` sorts before
+    # `pinball2.dsk` - capital P - and pcsfile.demo_tables() reads images in
+    # that order.
     tdir = os.path.join(HERE, 'pcstbl')
-    made = write_tables(tdir, int(os.environ.get('PCS_FILES', 4)))
+    made = write_tables(tdir, int(os.environ.get('PCS_FILES', 5)))
     if made:
         print('pcstbl/      %d table files' % len(made))
         for fn, n, nobj in made:
