@@ -607,6 +607,9 @@ static void ps2s_finish(void)
     fprintf(ps2s_log, "%llu E %ld %ld %d %d %d %d\n", (unsigned long long)ps2s_ps(),
             ps2s_delivered, left, ps2s_sx, ps2s_sy, ps2g_x, ps2g_y);
     fclose(ps2s_log); ps2s_log = NULL;
+    if (ps2_overrun[0] || ps2_overrun[1])
+        fprintf(stderr, "emu: ⚠ PS/2: %ld keyboard and %ld mouse bytes overwritten before the guest read them\n",
+                ps2_overrun[0], ps2_overrun[1]);
     if (left) fprintf(stderr, "emu: ⚠ PS2_SCRIPT: %ld of %d events were never delivered\n", left, ps2s_n);
     else if (ps2s_n) fprintf(stderr, "emu: PS2_SCRIPT: all %d events delivered\n", ps2s_n);
 }

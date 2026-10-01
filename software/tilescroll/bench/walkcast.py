@@ -19,7 +19,7 @@ program and the bench share about it:
 ⭐ A CREATURE'S CYCLE IS FOUR FRAMES AND THREE SHAPES: the fourth frame is the
 second again (level, half, ...), so it is drawn from the same shape and
 tilescroll's CastMv plays 0, 1, 2, 1.  That is 26 shapes of the walker's 32,
-in two bank columns of 32 x 32 cells; 26-30 are empty and ⭐ SHAPE 31 IS THE
+in two bank columns of 32 x 32 cells; 26 is the mouse pointer (below), 27-30 are empty and ⭐ SHAPE 31 IS THE
 WALKER'S "NO SHAPE" (plan.md §6.4) - a record carrying it is skipped, which is
 how a parked actor costs nothing.  Each shape sits in the TOP-LEFT of its
 cell; the rest of the cell is the key.
@@ -47,7 +47,33 @@ KINDS = [("hero",     16, 16,   0, 0x00, 0),
          ("bat",      16,  8,  21, 0xFF, 2)]
 NSHAPE = 32          # the walker's SHAPE field; the cells are all of it
 NULL = 31            # ... and this one is "no shape": never drawn
+PTRSHAPE = 26        # the mouse pointer's, after the creatures' 26
 NFRAME = 3           # unique shapes a creature, played 0, 1, 2, 1
+
+# ⭐ THE MOUSE POINTER IS A WALKER ACTOR, not the card's sprite.  The sprite's
+# shape is the last 64 bytes of MAPBASE's 64 KB region (plan.md §7), and here
+# every byte of VRAM is ring - so that shape is whatever terrain was streamed
+# over it, and it was on screen as a flickering "ladder" until 2026-09-30.
+# It is the driver's arrow (vidptr3.asm's PtrArt3) pixel for pixel, 11 x 16,
+# drawn in the walker's LAST slot so it lands on top of every actor.
+POINTER = """\
+X..........
+XX.........
+XWX........
+XWWX.......
+XWWWX......
+XWWWWX.....
+XWWWWWX....
+XWWWWWWX...
+XWWWWWWWX..
+XWWWWWWWWX.
+XWWWWWXXXXX
+XWWXWWX....
+XWX.XWWX...
+XX..XWWX...
+X....XWWX..
+.....XXX...
+"""
 
 
 def _new(w, h):
@@ -176,6 +202,18 @@ def bat():
     return out
 
 
+def pointer():
+    """The arrow: black outline (as near black as RGB332 gets without being
+    the key), white fill, the hotspot at its top-left pixel."""
+    rows = POINTER.splitlines()
+    a = _new(len(rows[0]), len(rows))
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != ".":
+                a[y, x] = c332(0, 0, 0) if ch == "X" else c332(255, 255, 255)
+    return a
+
+
 def shapes():
     """The shapes in SHAPE order, and the kinds' first shape each.  Each
     creature's fourth frame must BE its second - that is what lets it be
@@ -187,6 +225,8 @@ def shapes():
         fr = f()
         assert len(fr) == 4 and (fr[3] == fr[1]).all(), f.__name__
         out += fr[:NFRAME]
+    assert len(out) == PTRSHAPE, len(out)
+    out.append(pointer())
     assert len(out) <= NULL, len(out)
     for (name, w, h, *_), s0 in zip(KINDS, first):
         for k in range(NFRAME if name != "hero" else 8):

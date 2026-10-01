@@ -294,10 +294,10 @@ column reload. These are measured in `v3card_tb` and reproduced in
 | 24 × 16 | ≈ 8,050 dots ≈ 320 µs |
 | 32 × 32 | ≈ 20,800 dots ≈ 0.83 ms |
 
-`tilescroll`'s default cast (a 16×16 hero and six creatures from 8×8 to 24×16)
-measures **480 → 504** of the 525 lines at the median and **517** at the worst — 0.76 ms
-and 1.18 ms of the 1.43 ms blank — because the armed GO starts it on the blank's first
-line and null records make an off-screen creature free.
+`tilescroll`'s default cast (a 16×16 hero, six creatures from 8×8 to 24×16, and the
+11×16 mouse pointer) measures **480 → 509** of the 525 lines at the median and **522**
+at the worst — 0.92 ms and 1.33 ms of the 1.43 ms blank — because the armed GO starts
+it on the blank's first line and null records make an off-screen creature free.
 
 ### 5.2 Tearing
 
