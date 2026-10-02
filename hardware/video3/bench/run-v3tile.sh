@@ -12,6 +12,7 @@ cd "$(dirname "$0")/../../.."
 ROOT=$(pwd)
 SECS=${1:-16}
 OUT=${OUT:-$(cd "$_here/.." && pwd)/build/v3tile}
+B=$OUT      # its assembly goes beside its output, in build/
 mkdir -p "$B" "$OUT"
 sh software/tools/fetch-a09.sh > /dev/null
 A09="${A09_DIR:-$(cd "$_here/../../.." && pwd)/.tools/a09}/a09"

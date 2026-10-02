@@ -99,12 +99,15 @@ cc -O2 -Wall -I"$ROOT/hardware/audio/refplayer" -o "$OUT/emu" software/emu/machi
 # must fail: an override the caller asks for is not second-guessed.
 printf 'dir /sd0\rdir /sd0/cmds\rdir /sd0/data\rdir /dd/cmds\rdir /dd/sys\r' > "$OUT/typed.txt"
 printf 'iniz w3\rcopy /sd0/data/v3desk /w3\rcopy /sd0/data/v3cmds /w3\r' >> "$OUT/typed.txt"
-printf 'iniz w4\rcopy /sd0/data/v3paint /w4\rcopy /sd0/data/v3draw /w4\r' >> "$OUT/typed.txt"
+# ⛔ DWEnd FIRST on /W4 and /W5: since 2026-09-26 (nitros9 b083508b) they are
+# predefined 80 x 30 text consoles, and a DWSet on one answers Error #184 -
+# which is how Paint and the demo stopped appearing.  DWEnd frees the window.
+printf 'iniz w4\rdisplay 1b 24 >/w4\rcopy /sd0/data/v3paint /w4\rcopy /sd0/data/v3draw /w4\r' >> "$OUT/typed.txt"
 printf 'display 1b 24 >/w4\rdisplay 1b 24 >/w3\r' >> "$OUT/typed.txt"
 printf 'iniz w1\rdisplay 1b 21 >/w1\r' >> "$OUT/typed.txt"
 printf 'chd /sd0\rchx /sd0/cmds\r' >> "$OUT/typed.txt"
 printf 'changefont uncial >/w1\rchangefont /sd0/data/nosuchface >/w1\r' >> "$OUT/typed.txt"
-printf 'iniz w5\r%s %s >/w5\recho DONE-arm6309\r' "$DEMO" "$DEMOARGS" >> "$OUT/typed.txt"
+printf 'iniz w5\rdisplay 1b 24 >/w5\r%s %s >/w5\recho DONE-arm6309\r' "$DEMO" "$DEMOARGS" >> "$OUT/typed.txt"
 
 # ⚠ THE GATE IS "02}", NOT "DD:".  Every other video bench waits for the
 # ROM disk's prompt - and `chd /sd0` changes the prompt to /SD0:, so a bench

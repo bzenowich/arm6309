@@ -59,7 +59,11 @@ if [ -z "$NOBUILD" ]; then
   # on an SD card - software/nitros9/mksddisk.sh, software/nitros9/bench/run-v3sd.sh).
   # This bench boots with an empty socket and types `mvania` at /DD, so it
   # asks the recipe for that one command.
-  CMDS_EXTRA=mvania sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || {
+  # ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
+  # since 2026-09-26, so a card built without this never prints the "DD:" the
+  # session is gated on, and nothing is typed.
+  printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
+  STARTUP="$OUT/bench_startup" CMDS_EXTRA=mvania sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || {
     tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
 fi
 [ -f "$OUT/arm6309_rom.bin" ] || { echo "FAIL  no ROM in $OUT"; exit 1; }
@@ -81,7 +85,10 @@ for m in $MODES; do
   rm -rf "$D"; mkdir -p "$D"
   # ⚠ CR, not LF (demo-report.md §15.3).  The merge's fixed cost is the third
   # argument: 1393 bytes is 344 µs / 0.247 µs a byte, SS.CopyN's figure.
-  printf 'iniz w5\rmvania %d %d %d >/w5\recho DONE-arm6309\r' "$m" "$FPS" "${FIX:-1393}" \
+  # ⛔ /W3, NOT /W5: since 2026-09-26 (nitros9 b083508b) /W1, /W2, /W4 and /W5 are
+  # predefined 80 x 30 text consoles, and a DWSet on one answers Error #184.
+  # /W3 is the window that waits for a DWSet.
+  printf 'iniz w3\rmvania %d %d %d >/w3\recho DONE-arm6309\r' "$m" "$FPS" "${FIX:-1393}" \
     > "$D/typed.txt"
   (cd "$D" && SERIAL_IN=typed.txt SERIAL_GATE="DD:" SERIAL_TYPE=60 SERIAL_THINK=700 \
      SERIAL_STOP="$STOP" WILD=1 VIDEO3=1 MARKS=1104 VRAMDUMP=vram.bin \
@@ -115,7 +122,7 @@ done
 for m in 49 51; do
   D="$OUT/k$m"
   rm -rf "$D"; mkdir -p "$D"
-  printf 'iniz w5\rmvania %d 6 %d >/w5\recho DONE-arm6309\r' "$m" "${FIX:-1393}" > "$D/typed.txt"
+  printf 'iniz w3\rmvania %d 6 %d >/w3\recho DONE-arm6309\r' "$m" "${FIX:-1393}" > "$D/typed.txt"
   (cd "$D" && SERIAL_IN=typed.txt SERIAL_GATE="DD:" SERIAL_TYPE=60 SERIAL_THINK=700 \
      SERIAL_STOP="$STOP" WILD=1 VIDEO3=1 VRAMDUMP=vram.bin \
      "$OUT/emu" "$OUT/arm6309_rom.bin" . 120 > /dev/null 2> emu.log) || true
@@ -144,13 +151,14 @@ fi
 if [ -z "$NOTEAR" ]; then
   BT="$OUT/btmark"
   mkdir -p "$BT"
-  AFLAGS_MORE=-DBTMARK=1 sh software/nitros9/mkrom.sh "$BT" > "$BT/mkrom.log" 2>&1 || {
+  printf 'chx /dd/cmds\r' > "$BT/bench_startup"
+  STARTUP="$BT/bench_startup" AFLAGS_MORE=-DBTMARK=1 sh software/nitros9/mkrom.sh "$BT" > "$BT/mkrom.log" 2>&1 || {
     tail -20 "$BT/mkrom.log"; echo "FAIL  the instrumented ROM did not build"; fail=1; }
   TDIRS=""
   for m in 81 209 337 9; do
     D="$OUT/t$m"
     rm -rf "$D"; mkdir -p "$D"
-    printf 'iniz w5\rmvania %d 6 %d >/w5\recho DONE-arm6309\r' "$m" "${FIX:-1393}" > "$D/typed.txt"
+    printf 'iniz w3\rmvania %d 6 %d >/w3\recho DONE-arm6309\r' "$m" "${FIX:-1393}" > "$D/typed.txt"
     # ⛔ $BT's OWN CARD, not $OUT's.  The instrumented ROM is a different
     # build (-DBTMARK=1 forces the clean), so its modules are different bytes
     # and the card that boots it has to come out of the same make.

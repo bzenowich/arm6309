@@ -20,12 +20,17 @@ _here=$(cd "$(dirname "$0")" && pwd)   # before any cd: $0 may be relative
 set -e
 cd "$(dirname "$0")/../.."
 ROOT=$(pwd)
-OUT=${OUT:-$(cd "$_here/." && pwd)/build/rom}
+# ⛔ build/emu, NOT build/rom: this bench's card boots to a shell, and
+# build/rom is `make rom`'s - the card that boots to the desktop.
+OUT=${OUT:-$(cd "$_here/." && pwd)/build/emu}
 SECONDS_OF_MACHINE=${SECONDS_OF_MACHINE:-150}
 mkdir -p "$OUT"
 
 if [ -z "$NOBUILD" ]; then
-  sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom-nitros9.log" 2>&1 || { cat "$OUT/mkrom-nitros9.log"; exit 1; }
+  # ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
+  # since 2026-09-26, and the shell on /Term waits behind it for ever.
+  printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
+  STARTUP="$OUT/bench_startup" sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom-nitros9.log" 2>&1 || { cat "$OUT/mkrom-nitros9.log"; exit 1; }
 fi
 ROM="$OUT/arm6309_rom.bin"
 [ -f "$ROM" ] || { echo "FAIL  no $ROM"; exit 1; }

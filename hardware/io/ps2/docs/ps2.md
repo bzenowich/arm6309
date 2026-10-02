@@ -1125,20 +1125,28 @@ a screen edge. Positive deltas are small and have b3 clear when they are small, 
 failure shows only on moves left or down. That is the corner jump `software/tracker/docs/features.md`
 records.
 
-So KbdArm (`level2/arm6309/modules/kbdarm.asm`) **holds each packet until it is confirmed**:
+So KbdArm (`level2/arm6309/modules/kbdarm.asm`) **applies each packet the moment it is
+complete, and takes it back if the next byte shows it was misframed**:
 
-1. A complete packet is held, not applied.
-2. It is applied when the next byte 1 arrives and passes the test (b3 = 1, b6 = b7 = 0),
-   or when two vertical blanks pass with nothing after it. The VBL service calls
-   KbdArm's `Kb.Flush` entry every frame, and that entry first drains any bytes waiting.
-3. If the byte that should start the next packet fails the test, the held packet is
-   **dropped**: the stream was misaligned, and the held packet was probably the misread.
-   The index stays at byte 1, so the stream realigns on the next real header.
+1. When a packet's third byte arrives, the packet is applied at once. Before that, the
+   position and buttons it changes are saved (`VG.MsUX`, `VG.MsUY`, `VG.MsUB`), and the
+   packet is marked as not yet confirmed.
+2. When the next byte 1 arrives and passes the test (b3 = 1, b6 = b7 = 0), the packet is
+   confirmed. So is a packet with nothing after it for two vertical blanks: the VBL
+   service calls KbdArm's `Kb.Flush` entry every frame, which drains any waiting bytes
+   first and then applies this timeout.
+3. If the byte that should start the next packet fails the test, the stream was
+   misaligned and the unconfirmed packet was the misread, so it is **undone** (`MsUndo`).
+   The index stays at byte 1, and the stream realigns on the next real header.
 
-The cost is one packet of latency, ~17 ms at §5.2's 60 samples a second, which is less
-than a frame of pointer lag. It rejects nothing legitimate. An earlier check that required
-the delta's sign to match the header's sign rejected the ±255 moves `PS2_SCRIPT` sends on
-purpose (§11.5), and was withdrawn (`history.md`).
+This makes the same decisions a hold-until-confirmed rule would, without the wait. A
+misframed packet always ends on a real packet's header byte. The byte that disproves it is
+therefore the rest of that real packet, ~1 ms later, and that millisecond is the only time
+anything can see the bad position. A correct packet costs no latency: 2.8 ms from the
+device's first bit to `VG.MsBtn`, which is the three byte frames. The check rejects nothing
+legitimate. An earlier check that required the delta's sign to match the header's sign
+rejected the ±255 moves `PS2_SCRIPT` sends on purpose (§11.5), and was withdrawn
+(`history.md`).
 
 ⛔ **Most of the loss came from another card.** The card holds one byte for ~1 ms and has
 no overrun flag (§5.1). AudDrv's FIRQ service keeps `/IRQ` masked for up to 3.4 ms while it

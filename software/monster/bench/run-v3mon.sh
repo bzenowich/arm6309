@@ -52,7 +52,11 @@ if [ -z "$NOBUILD" ]; then
   # This bench boots with an empty socket and types `monster` at /DD, so it
   # asks the recipe for that one command.  Nothing has to be given back any
   # more: the ROM disk has ~65 K free.
-  CMDS_EXTRA=monster sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || {
+  # ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
+  # since 2026-09-26, so a card built without this never prints the "DD:" the
+  # session is gated on, and nothing is typed.
+  printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
+  STARTUP="$OUT/bench_startup" CMDS_EXTRA=monster sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || {
     tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
 fi
 [ -f "$OUT/arm6309_rom.bin" ] || { echo "FAIL  no ROM in $OUT"; exit 1; }
@@ -75,7 +79,10 @@ run() {
   rm -rf "$D"; mkdir -p "$D"
   echo "$m $f $sp $na" > "$D/args.txt"
   # ⚠ CR, not LF (demo-report.md 15.3)
-  printf 'iniz w5\rmonster %d %d %d %d >/w5\recho DONE-arm6309\r' "$m" "$f" "$sp" "$na" \
+  # ⛔ /W3, NOT /W5: since 2026-09-26 (nitros9 b083508b) /W1, /W2, /W4 and /W5 are
+  # predefined 80 x 30 text consoles, and a DWSet on one answers Error #184.
+  # /W3 is the window that waits for a DWSet.
+  printf 'iniz w3\rmonster %d %d %d %d >/w3\recho DONE-arm6309\r' "$m" "$f" "$sp" "$na" \
     > "$D/typed.txt"
   (cd "$D" && SERIAL_IN=typed.txt SERIAL_GATE="DD:" SERIAL_TYPE=60 SERIAL_THINK=700 \
      SERIAL_STOP="$STOP" WILD=1 VIDEO3=1 MARKS=1104 VRAMDUMP=vram.bin \

@@ -406,7 +406,12 @@ def palette_gate(out, j, world, claim, mode, must_fail, fs, V, A):
     # one pass over the recording, keeping the frame nearest each checkpoint
     picked = {}
     for m, px in fr.read(fp):
-        t = int(m["t"] * 1e12)
+        # ⛔ ROUND, NOT int(): a frame is stamped at the instant of its own
+        # `A` mark, and the float seconds come back a picosecond short about
+        # half the time - int() then puts the frame BEFORE its A, join()
+        # takes the previous field's scene frame, and a camera one row off
+        # scored 1% at a checkpoint (2026-09-30).
+        t = int(round(m["t"] * 1e12))
         # ⚠ VMODE 00 SHOWS EACH PICTURE ROW TWICE, so the recording is
         # 640 x 400 and one VRAM byte is TWO recorded rows.  Taking every
         # other row is what makes a recorded pixel a palette index again.

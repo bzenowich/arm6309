@@ -416,10 +416,39 @@ and `m4` proves the physics frame for frame, so the same play costs the same cyc
 ⚠ Mode 21's trace is not a clock to measure by. Its console lines hold passes to ~8 VBLs,
 and past `PG.MaxV` the game slows.
 
-⚠ **The picture is still not the Apple's.** The Apple drew the ball every tick. The port
-repaints ~15 times a second, so a fast ball (47/32 px a tick, ~280 ticks a second) moves
-~27 world pixels, 54 on the screen, between two pictures. The clock makes that the Apple's
-distance in the Apple's time. It does not make it continuous.
+⭐ **The ball is the card's sprite during a game, and it moves every VBL** (2026-10-01).
+The Apple drew the ball every tick. The port repaints the table ~15 times a second, and a
+fast ball (47/32 px a tick, ~280 ticks a second) moves ~27 world pixels, 54 on the screen,
+between two repaints, so the ball is not drawn by the repaint at all:
+
+- `SQOn` (`pcsclock.inc`, library 3) finds the game's first `PT.Ball` on the run chain,
+  re-claims the screen with `SS.Excl` **Y = 1** so the VBL stops moving the sprite to the
+  mouse, and loads `PCBalS`, the ball's 16 × 10 picture, as the sprite's shape. `SQOff`
+  gives the sprite back to the mouse (Y = 2) with `PCCurs` as its shape.
+- `PBTop` answers `$FF` for that ball's record (`sprl`), so the span database holds no
+  picture of it and a repaint never draws it.
+- ⭐ **The positions are queued with the VBL they belong to.** `PGChg` queues the ball's
+  `(X1, Y1)` each time the ticks it has charged cross another `PG.Vbl`, stamped with
+  `pglf` less the VBLs `pgbud` still owes (`SQQue`, 16 entries).
+- `SQPoll` runs whenever the game waits: on the card (`PCWait`), for a VBL (`PGPace`), and
+  after each queued position. It shows the newest entry that is **`SQ.Lat` = 8 VBLs** old.
+- The ticks arrive a pass at a time, all at once, and are wanted one a frame. So the
+  sprite runs 8 frames (133 ms) behind the simulation. A pass shorter than that never
+  stalls the ball, and a longer one makes it jump rather than lag further.
+
+⚠ **Measured on the host emulator** (2026-10-01, `demo2`, mode 20, a script that mashes
+both flippers): the sprite is written ~45 times a second, and 88 % of the intervals are
+one frame. The rest are mostly 2–4 frames, with a few of 12–14 when a flipper repaint
+outlasts the 8. Before the queue, the ball moved ~11 times a second. With `SQ.Lat` = 6 the
+1-frame share was 83 %, and with 12 it was 87 %.
+With the ball in play and the flippers left alone, 99 % of the intervals are one frame.
+⭐ **Moving the mouse costs the game nothing measurable.** A script that moves it every
+frame for 24 s gave 28.8 ball moves a second, and the same play with the mouse still gave
+28.6, with the same gap histogram. The PS/2 mouse sends at most one 3-byte packet a frame.
+
+⚠ **The ball runs 8 frames behind the flippers.** A flipper is drawn by the repaint at the
+pass's end, so its picture is the simulation's present. ⚠ During a game the mouse has no
+pointer, because the sprite is the ball.
 
 ⭐ **What the four World settings do** (`INITWORLD`; the numbers are the tables'):
 
@@ -582,12 +611,20 @@ the answer.
   01, and the toolbox and CoArm assume 00 - a desk repainting over it drew its whole
   screen as columns squeezed into the left of the frame. `run-v3desk.sh`'s `pin` leg
   plays before it quits and compares the desktop it gets back with the one it left.
+- ⭐ **The pointer is the card's sprite, and the VBL moves it** (2026-09-30): `Claim` asks
+  `SS.Excl` with **Y = 2**, so ArmIO's vertical-blank service copies `VG.MsX`/`VG.MsY`
+  into `SPRX`/`SPRY`/`SPRH` every frame while the claim is held
+  (`software/nitros9/docs/video-console.md`). The pointer follows the mouse at 60 Hz
+  through a repaint or a scan conversion, and `UICurs` writes the sprite only when it
+  finds it off.
+  ⚠ During a game the sprite is the ball (§5b), and `SQOff` gives it back to the mouse
+  when the game ends.
 - ⚠ **Whether a VRAM pointer's auto-increment carries out of a row** is an open question
   about the card or the emulator's model of it. The bench's streams reposition at every row
   boundary, so they do not depend on the answer — but `graphics.md` §19 should settle it.
-- ⚠ **A fast ball jumps ~54 screen pixels between pictures** (§5b): the tick rate is the
-  Apple's and the repaint is ~15 a second where the Apple drew every tick. Only a faster
-  repaint closes it. A flipper repaint is 118–142 ms, of which the span walk
+- ⚠ **The flippers still move ~15 times a second** (§5b): the ball is the sprite and
+  moves every VBL, but a flipper is a repaint. Only a faster repaint closes it, and that
+  would also shorten the ball's 8-frame lag. A flipper repaint is 118–142 ms, of which the span walk
   (`PCRow`, `PCSpn`, `PCIsB`, `PCFill`) is ~30 % — it walks every record on a row whatever
   the window — and resolving every part's picture per band before rejecting it (`PBArtI`,
   `PBCur`, `PBArt`) ~20 %.

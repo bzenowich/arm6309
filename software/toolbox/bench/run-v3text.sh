@@ -21,7 +21,11 @@ rm -rf "$OUT"; mkdir -p "$OUT/sys"
 # the bench's streams first: mkrom.sh adds v3show.py's to the same directory
 # and then takes the lot as SYSFILES
 python3 software/toolbox/bench/mkv3text.py "$OUT/sys" > "$OUT/mk.log" || { cat "$OUT/mk.log"; exit 1; }
-sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
+# ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
+# since 2026-09-26, so a card built without this never prints the "DD:" the
+# session is gated on, and nothing is typed.
+printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
+STARTUP="$OUT/bench_startup" sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
 # ⛔ THE CARD IS THE SYSTEM DISK since 2026-09-22 (arm6309 docs/history.md):
 # the ROM carries the toolbox and no filesystem, so a session with an EMPTY
 # SOCKET does not reach a shell at all.  mkrom.sh writes system.img beside the
@@ -38,15 +42,18 @@ python3 - "$OUT" <<'PY'
 import sys
 sys.path.insert(0, "software/toolbox/bench")
 import mkv3text as M
-lines = ["iniz w5", "copy /dd/sys/v3tset /w5"]
+# ⛔ /W3, NOT /W5: since 2026-09-26 (nitros9 b083508b) /W1, /W2, /W4 and /W5 are
+# predefined 80 x 30 text consoles, and a DWSet on one answers Error #184.
+# /W3 is the window that waits for a DWSet.
+lines = ["iniz w3", "copy /dd/sys/v3tset /w3"]
 for n in M.TIMED:                      # /nil first: the stream's own cost
-    lines += ["copy /dd/sys/%s /nil" % n, "copy /dd/sys/%s /w5" % n]
+    lines += ["copy /dd/sys/%s /nil" % n, "copy /dd/sys/%s /w3" % n]
 # ⚠ v3tcache runs FIRST of the two, then v3tcmp, then a marker copy: if the
 # session wedges, whether the LATER commands ran says whether the console
 # survived the call or the copy itself never returned.  Both bands survive to
 # the dump either way - nothing after this draws in them.
-lines += ["copy /dd/sys/v3tcache /w5", "copy /dd/sys/v3tstrk /w5",
-          "copy /dd/sys/v3tcmp /w5", "echo CACHE-PAST"]
+lines += ["copy /dd/sys/v3tcache /w3", "copy /dd/sys/v3tstrk /w3",
+          "copy /dd/sys/v3tcmp /w3", "echo CACHE-PAST"]
 lines += ["echo DONE-arm6309"]
 open(sys.argv[1] + "/typed.txt", "w").write("\r".join(lines) + "\r")
 PY
