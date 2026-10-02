@@ -94,10 +94,10 @@ def main(out):
     geometry()
     s = spans(out)
     draw = {}
-    print("  stream    to /nil     to /w5        drawing   per call")
+    print("  stream    to /nil     to /w3        drawing   per call")
     for n in M.TIMED:
         a = s.get("copy /dd/sys/%s /nil" % n)
-        b = s.get("copy /dd/sys/%s /w5" % n)
+        b = s.get("copy /dd/sys/%s /w3" % n)
         if a is None or b is None:
             ok(False, "%s was timed" % n, "missing")
             continue

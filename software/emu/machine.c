@@ -1429,6 +1429,12 @@ static void ps2_send(ps2dev *d, uint8_t b) { if (d->out_n < 64) d->out[d->out_n+
  * would have produced and hands it to the device model above; it does not
  * reach past it.  ps2script.h is the format, the scan code table and the
  * 9-bit delta splitting. */
+/* ⚠ THE CARD HOLDS ONE BYTE AND HAS NO OVERRUN FLAG (ps2.md 5.1), so a byte
+ * that lands on an unread one destroys it and the guest cannot know.  The
+ * emulator can: each is counted, and logged to ps2.txt as
+ *   <ps> O <port> <raster line> <I mask> <pc>
+ * so a loss can be laid against the frame it happened in. */
+static long ps2_overrun[2];
 #include "ps2script.h"
 
 static void ps2_command(ps2dev *d, uint8_t c)
@@ -1464,9 +1470,15 @@ static void ps2_card_edge(int p)
 {
     ps2dev *d = &ps2[p];
     if ((m->ioctrl >> (4 + p)) & 1) { d->count = 0; return; }   /* KRST/MRST: held at preload */
+    /* (and held as a LEVEL, below in ps2_step: /PL on the '193 is asynchronous) */
     d->shift = (uint16_t)((d->shift >> 1) | (ps2_dat_low(p) ? 0 : 0x400));
     if (++d->count == 11) {
         d->count = 0;
+        if (m->kdr[p]) {
+            ps2_overrun[p]++;
+            if (ps2s_log) fprintf(ps2s_log, "%llu O %d %d %d %04X\n", (unsigned long long)ps2s_ps(),
+                                  p, m->line, (m->cpu.cc >> 4) & 1, (unsigned)m->cpu.pc);
+        }
         m->kdata[p] = (uint8_t)(d->shift >> 1);     /* bits 1-8 of the frame */
         m->kdr[p] = 1;
     }
@@ -1572,6 +1584,11 @@ static void ps2_step(int p)
         }
     }
     int clk = ps2_clk_low(p);
+    /* ⛔ KRST/MRST is the '193's /PL, a level: the count sits at its preload for
+     * as long as the bit is set, edge or no edge.  Reset only on an edge, a
+     * host inhibit that began while the device already held CLK low left the
+     * count mid-frame, and the device's resend landed out of step */
+    if ((m->ioctrl >> (4 + p)) & 1) d->count = 0;
     if (clk && !d->clk_prev) ps2_card_edge(p);
     d->clk_prev = clk;
 }

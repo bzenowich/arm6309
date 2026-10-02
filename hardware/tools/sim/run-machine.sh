@@ -17,7 +17,9 @@ cd "$(dirname "$0")"
 BUILD=$(cd .. && pwd)/build
 mkdir -p "$BUILD"
 # the NitrOS-9 port's ROMs are that component's build output
-N9ROM=$(cd ../../../software/nitros9 && pwd)/build/rom
+# ⛔ its own directory, NOT build/rom: this card boots to a shell, and
+# build/rom is `make -C software/nitros9 rom`'s - the one that boots to desk.
+N9ROM=$(cd ../../../software/nitros9 && pwd)/build/machine-rom
 N9DLG=$(cd ../../../software/nitros9 && pwd)/build/dialog
 
 ROM=../../../software/boot/build/boot.hex
@@ -101,7 +103,10 @@ SCENARIOS=${SCENARIOS:-"main e1 s1 s2 s3 alias e2 disk nodisk"}
 # two directories; `recipes/arm6309/arm6309.mak` puts -DV3=1 in AFLAGS itself
 # now, so there is one build and $N9ROM is where it goes.
 case " $SCENARIOS " in *" nitros9 "*|*" reboot "*)
-  CPU=6809 sh ../../../software/nitros9/mkrom.sh $N9ROM || exit 1 ;;
+  # ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
+  # since 2026-09-26, and the shell on /Term waits behind it for ever.
+  mkdir -p $N9ROM; printf 'chx /dd/cmds\r' > $N9ROM/bench_startup
+  STARTUP=$N9ROM/bench_startup CPU=6809 sh ../../../software/nitros9/mkrom.sh $N9ROM || exit 1 ;;
 esac
 # ⭐ AND TWO MORE, `disk` and `nodisk`: boot.asm 10a's boot dialog
 # (software/desk/docs/boot-and-desktop.md 1). They differ in one bit - machine3.v's sd_cd,

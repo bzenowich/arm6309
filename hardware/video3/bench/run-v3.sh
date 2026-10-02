@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")/../../.."
 fail=0
 for b in v3char v3copy v3sprite v3tile; do
-  sh "video3/bench/run-$b.sh" || fail=1
+  sh "hardware/video3/bench/run-$b.sh" || fail=1
 done
 [ $fail -eq 0 ] && echo "\nok    video3's four exercisers agree with the plan" \
                || echo "\nFAIL  see above"

@@ -226,6 +226,67 @@ def icon_monster():
     return im
 
 
+# ⭐ HAIKU'S GENERIC APPLICATION ICON, read out of the SVG itself
+# (software/toolbox/reference/haiku/applications-other.svg, MIT).  Every
+# application on the desktop wears it since 2026-09-30, so the desktop's icon
+# cache holds one art for all of them (software/desk/docs/boot-and-desktop.md
+# 3.8).  The file is straight-line polygons only, so this reads M/L/H/V/z and a
+# translate and nothing else - and says so rather than guessing at anything
+# more.  ⚠ Each gradient is drawn as the average of its stops: the file's
+# gradient coordinates are in HVIF's own space with no transform to bring them
+# back, and at 32 pixels in a 5 x 8 x 5 cube a gradient would not survive
+# anyway.  The shadow (fill-opacity 0.45) falls under art_from_rgba's alpha
+# threshold, as it would in any 1-bit mask.
+APP_SVG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "toolbox",
+                       "reference", "haiku", "applications-other.svg")
+
+
+def icon_app(n=32, svg=APP_SVG):
+    import re
+    import xml.etree.ElementTree as ET
+    ns = "{http://www.w3.org/2000/svg}"
+    root = ET.parse(svg).getroot()
+    hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    grad = {}
+    for g in root.iter(ns + "linearGradient"):
+        cs = [hexc(st.get("stop-color")) for st in g.iter(ns + "stop")]
+        grad[g.get("id")] = tuple(sum(c[i] for c in cs) // len(cs) for i in range(3))
+    k = 4 * n / int(root.get("width"))                  # drawn at 4x, then reduced
+    im = Image.new("RGBA", (4 * n, 4 * n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for e in root.iter(ns + "path"):
+        st = dict(kv.strip().split(":") for kv in e.get("style").split(";"))
+        if float(st.get("fill-opacity", "1")) < 0.5:
+            continue
+        dy = 0.0
+        if e.get("transform"):
+            m = re.fullmatch(r"matrix\(1,0,0,1,([-\d.]+),([-\d.]+)\)", e.get("transform"))
+            assert m, "icon_app reads a translate only: " + e.get("transform")
+            dx, dy = float(m.group(1)), float(m.group(2))
+            assert dx == 0
+        polys, x, y = [], 0.0, 0.0
+        for c, args in re.findall(r"([MLHVZz])([^MLHVZz]*)", e.get("d")):
+            v = [float(t) for t in re.findall(r"-?[\d.]+", args)]
+            if c == "M":
+                polys.append([]); x, y = v
+            elif c == "L":
+                x, y = v
+            elif c == "H":
+                x = v[0]
+            elif c == "V":
+                y = v[0]
+            if c in "MLHV":
+                polys[-1].append((x * k, (y + dy) * k))
+        for pts in polys:
+            if st["fill"] != "none":
+                f = st["fill"]
+                d.polygon(pts, fill=grad[f[5:-1]] if f.startswith("url") else hexc(f))
+            if st.get("stroke", "none") != "none":
+                w = int(round(float(st["stroke-width"]) * k))
+                d.line(pts + pts[:1], fill=hexc(st["stroke"]), width=w, joint="curve")
+    return im.resize((n, n), Image.LANCZOS)
+
+
 def icon_farm():
     im, d = canvas()
     d.rectangle([2, 2, 30, 13], fill=(140, 200, 240))             # sky

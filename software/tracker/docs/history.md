@@ -3,6 +3,25 @@
 Superseded text from `features.md`, keyed by section, with the date and what
 replaced it (`CLAUDE.md`, "Documentation structure").
 
+## §4 Tier 2 — the corner-jump fix's packet rule (2026-09-30)
+
+The first of the two fixes for the corner jump said:
+
+> KbdArm holds each packet until the next packet's header confirms it, or until two vertical blanks pass. A packet whose successor does not start with a valid header is dropped, not applied.
+
+Replaced the same evening by apply-and-undo. The hold delayed every click and every last
+move before a stop by two VBLs (22–29 ms against 2.8 ms, measured on `pcs`), which made
+`pcs`'s flippers late enough to be unplayable. The new rule makes the same decisions
+(`hardware/io/ps2/docs/history.md` §11.3).
+
+## §4 Tier 2 — the Load dialog's scroll bar time (2026-09-30)
+
+The same day as the one-copy scroll, CoArm's `FillRect` stopped setting up the card once
+per row. The old measurement:
+
+> Measured: the list is finished 114 ms after an arrow click and the scroll bar at 464 ms,
+> where the list alone used to be 14 rows composed.
+
 ## §4 Tier 1 — scheduling (2026-09-28)
 
 Replaced by AudDrv's tick-record ring. `modplay` computed each tick in the

@@ -39,6 +39,8 @@ at 70.000   move to 100 8
 +0.700      click left      # C5: ⭐ forks tracker
 +0.500      move to 632 470
 
+at 83.000   type "l"        # L: File > Open...'s key, the Load dialog
+at 85.000   key tap enter   # Guitar-Slinger, ~20 s to load
 at 125.000  type " "        # play
 at 135.000  type " "        # stop
 at 139.000  type "q"        # the tracker: quit

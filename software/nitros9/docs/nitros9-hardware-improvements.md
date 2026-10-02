@@ -135,6 +135,7 @@ Ranks 6–9 are a card revision, not an amendment.
 | # | What the driver does today | What it costs | The change |
 |---|---|---|---|
 | H12 | **Transmit is done by software, with `/IRQ` masked for the whole frame** (`ps2.md` §7.1) | 1.9 ms masked per byte sent; Caps Lock's LED is not driven, because that would be a transmit from the keyboard's service | **A transmit shift register** clocked by the device, with a done flag |
+| H21 | **The card holds one received byte per port for ~1 ms, with no overrun flag** (`ps2.md` §5.1, §11.3). AudDrv's FIRQ commit masks `/IRQ` for up to 3.4 ms, so it polls `IOSTAT` in its register-write waits and queues bytes in `VG.PsQ` for KbdArm; KbdArm also holds each mouse packet until the next header confirms it | measured 2026-09-30: before the polling, clicks and keys during playback were lost and the pointer jumped to (0, 479) on moves left or down. The audio driver now knows the PS/2 card's register map, and every mouse move is one packet late (~17 ms) | **A 4–8 byte FIFO per port, or at least an overrun bit in `IOSTAT`**. With a FIFO the polling goes and the coupling with it; with an overrun bit the driver can drop the damaged packet instead of guessing |
 
 ## The machine
 

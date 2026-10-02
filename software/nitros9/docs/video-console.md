@@ -257,6 +257,19 @@ returns the card's base. It is given back by `SS.Excl` with Y = 0, by the screen
 ArmIO finds the owner gone (`XCheck`, before every call). ⚠ SCF never tells a window driver
 that a path closed, so there is no release on close.
 
+⭐ **With Y = 2, the pointer is the system's to move.** On a video3 card, the VBL service
+(`vidsvc.asm` `VcSvc`) writes `SPRX`, `SPRY` and `SPRH`'s position bits from the mouse every
+frame for as long as the claim holds, so the card's sprite follows the hand at 60 Hz no
+matter how long the owner's loop takes to come round. The owner keeps the shape and
+`SPRH`'s enable bit, which the service reads back and preserves. `pcs` claims this way: its
+own pointer moved only when its loop polled, and a repaint pass is ~70 ms.
+
+⭐ **The owner may call `SS.Excl` again to switch between Y = 1 and Y = 2** (2026-10-01).
+Nothing else about the claim changes. Y = 1 takes the sprite off the mouse so the owner
+can use it for something else: `pcs` makes it the ball during a game and gives it back to
+the mouse with Y = 2 when the game ends. A call from any other process while the screen
+is claimed answers `E$DevBsy`.
+
 The owner has:
 
 | | |

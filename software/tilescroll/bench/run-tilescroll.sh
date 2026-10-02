@@ -103,7 +103,13 @@ run() {
   # (demo-report.md §15.3, and it cost a run here on 2026-09-23).
   printf 'chx /sd0/cmds\riniz w5\rtilescroll %d %d %d >/w5\recho DONE-arm6309\r' \
     "$m" "$FRAMES" "$n" > "$D/typed.txt"
+  # ⛔ THE POINTER IS PARKED BELOW THE TOP 64 LINES.  It is the last walked
+  # actor (scrolling.md 8.5) and the driver's pointer starts at (0, 0), so left
+  # alone it is a keyed draw on line 0 in every frame - and m0's claim that the
+  # creatures fly up there would be passed by the pointer alone.
+  printf 'origin 0 0\nat 0.000 move to 320 400\n' > "$D/park.ps2"
   (cd "$D" && SERIAL_IN=typed.txt SERIAL_GATE="02}" SERIAL_TYPE=60 \
+     PS2_SCRIPT=park.ps2 PS2_SCRIPT_GATE=tilescroll \
      SERIAL_THINK=700 SERIAL_STOP="$STOP" WILD=1 VIDEO3=1 SDIMG="$OUT/sd.img" \
      VRAMDUMP=vram.bin "$OUT/emu" "$ROM" . "$SECONDS_OF_MACHINE" \
      > /dev/null 2> emu.log) || true
