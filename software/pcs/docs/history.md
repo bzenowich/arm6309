@@ -575,29 +575,3 @@ game also lost 6 % of its VBLs, because `PGPace` shared `lastf` with `Frame`.
 
 The same day `PBTick` ran `WIRING` only when `SOUND`'s every-8th-tick test had also
 passed, so it was every 8th tick where RUN.s and the Apple run it every 4th.
-
-## `pcs.md` §5b — "the picture is still not the Apple's" (2026-10-01)
-
-Superseded when the ball moved to the card's sprite, queued a VBL at a time (§5b, "The
-ball is the card's sprite"). The paragraph said:
-
-> ⚠ **The picture is still not the Apple's.** The Apple drew the ball every tick. The port
-> repaints ~15 times a second, so a fast ball (47/32 px a tick, ~280 ticks a second) moves
-> ~27 world pixels, 54 on the screen, between two pictures. The clock makes that the Apple's
-> distance in the Apple's time. It does not make it continuous.
-
-And §8 said:
-
-> - ⚠ **A fast ball jumps ~54 screen pixels between pictures** (§5b): the tick rate is the
->   Apple's and the repaint is ~15 a second where the Apple drew every tick. Only a faster
->   repaint closes it.
-
-Two consumers were measured and rejected before the stamped queue. Both ran on the same
-script as the final queue: `demo2`, mode 20, both flippers mashed, 22 s.
-
-- **One entry a frame, held when the queue was empty:** 32.8 distinct positions a
-  second. Each pass's ticks played out in slow motion behind the simulation, so the lag
-  grew until the queue overflowed and dropped its oldest.
-- **One entry a frame plus a debt of missed frames, paid two a frame:** 17.9 a second,
-  with 1-frame gaps ×488 and 6–8-frame gaps ×75. The catch-up emptied the queue, and the
-  sprite oscillated between racing and stalling.

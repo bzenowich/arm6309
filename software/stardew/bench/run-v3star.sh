@@ -58,26 +58,20 @@ if [ -z "$NOBUILD" ]; then
     > "$OUT/mkart.log" 2>&1 || {
       cat "$OUT/mkart.log"; echo "FAIL  the art did not generate"; exit 1; }
   tail -6 "$OUT/mkart.log"
-  # ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run
-  # `desk /w3` since 2026-09-26, and the shell on /Term waits behind it.
-  printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
-  STARTUP="$OUT/bench_startup" sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || {
+  sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || {
     tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
 fi
 ROM="$OUT/arm6309_rom.bin"
 [ -f "$ROM" ] || { echo "FAIL  no ROM in $OUT"; exit 1; }
 
 # ⭐ THE CARD, MADE BY THE TOOLCHAIN, and its DATA is the world and nothing
-# else: pointing it at mkrom.sh's whole data set would put 800 KB of fonts and
-# streams on a card this bench never reads.
-# ⛔ mksyscard.sh, NOT mksddisk.sh: since 2026-09-22 the ROM carries no
-# filesystem, so a plain data card is a machine that never starts - boot_sd
-# answers `n` and nothing is ever typed.
+# else: 491,520 bytes is most of the image, and mksddisk.sh copies every file
+# it is given, so pointing it at mkrom.sh's whole data set would put 800 KB of
+# fonts and streams on a card this bench never reads.
 FD="$OUT/farmdata"
 rm -rf "$FD"; mkdir -p "$FD"
 cp software/stardew/bench/stardew.pic "$FD/"
-[ -f "$OUT/bench_startup" ] || printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
-STARTUP="$OUT/bench_startup" OUT="$OUT" DATA="$FD" sh software/nitros9/mksyscard.sh "$OUT/sd.img" stardew \
+DATA="$FD" sh software/nitros9/mksddisk.sh "$OUT/sd.img" stardew \
   > "$OUT/mksddisk.log" 2>&1 || {
     cat "$OUT/mksddisk.log"; echo "FAIL  the farm card did not build"; exit 1; }
 tail -3 "$OUT/mksddisk.log"
@@ -95,9 +89,7 @@ run() {
   echo "$m $f $na" > "$D/args.txt"
   # ⚠ CR, not LF (demo-report.md §15.3).  ⛔ And `chx /sd0/cmds` FIRST: the
   # program is on the card and nowhere else.
-  # ⛔ /W3, not /W5: since 2026-09-26 /W5 is a predefined text console and
-  # stardew's DWSet on it answers Error #184.
-  printf 'chx /sd0/cmds\riniz w3\rstardew %d %d %d >/w3\recho DONE-arm6309\r' \
+  printf 'chx /sd0/cmds\riniz w5\rstardew %d %d %d >/w5\recho DONE-arm6309\r' \
     "$m" "$f" "$na" > "$D/typed.txt"
   # ⚠ THE GATE IS "02}", NOT "DD:" - `chx` does not change the prompt but
   # run-v3sd.sh's note applies to any bench that may chd, and `{Term|02}` is
@@ -107,9 +99,7 @@ run() {
      "$OUT/emu" "$ROM" . "$secs" > /dev/null 2> emu.log) || true
   tr -d '\000' < "$D/serial.out" | tr -d '\r' > "$D/console.txt"
   sed 's/\x1b\[[0-9;]*m//g' "$D/emu.log" > "$D/emu.txt"
-  # ⛔ except nocard, which has no system disk and so no shell to finish in:
-  # it is REQUIRED not to finish, and its claims below say so.
-  [ "$1" = nocard ] || grep -q "SERIAL_STOP seen" "$D/emu.txt" || {
+  grep -q "SERIAL_STOP seen" "$D/emu.txt" || {
     echo "FAIL  $1 did not finish"; tail -5 "$D/emu.txt"; fail=1; }
   case "$1" in
     nocard|nopic) : ;;     # ⛔ an error is what these two are FOR
@@ -166,9 +156,7 @@ fi
 if [ -z "$NONOCARD" ]; then
   echo
   if [ -z "$NORUN" ]; then
-    mkdir -p "$OUT/nopicdata"
-    STARTUP="$OUT/bench_startup" OUT="$OUT" DATA="$OUT/nopicdata" \
-      sh software/nitros9/mksyscard.sh "$OUT/nopic.img" stardew \
+    DATA="" sh software/nitros9/mksddisk.sh "$OUT/nopic.img" stardew \
       > "$OUT/mknopic.log" 2>&1 || {
         cat "$OUT/mknopic.log"; echo "FAIL  the world-less card did not build"; exit 1; }
     run nocard 0 120 "$ACTORS" 70 ""
@@ -179,16 +167,14 @@ if [ -z "$NONOCARD" ]; then
     if "$@" >/dev/null 2>&1; then echo "ok    $what"
     else echo "FAIL  $what"; nf=$((nf+1)); fi; }
   nc() { grep -q -- "$1" "$OUT/nocard/console.txt"; }
-  # ⛔ SINCE 2026-09-22 AN EMPTY SOCKET IS A MACHINE WITH NO SYSTEM DISK: the
-  # ROM carries no filesystem, so this control is run-v3sd.sh's now - boot_sd
-  # says `n` and there is never a shell to type the demo at.
-  claim "⛔ with an EMPTY socket the machine NEVER REACHES A SHELL" \
-    sh -c "! grep -q -- '/DD:' '$OUT/nocard/console.txt'"
-  claim "⛔ and boot_sd said so: no system disk (tb n)"             nc 'tbn'
-  claim "⛔ and the demo never ran: no scroll mark was ever made" \
-    sh -c "! grep -q ' M17\$' '$OUT/nocard/marks.txt' 2>/dev/null"
-  claim "⛔ and it FAILS rather than hanging - the run reached its own clock" \
-    sh -c "! grep -q 'SERIAL_STOP seen' '$OUT/nocard/emu.txt'"
+  claim "⛔ with an EMPTY socket the machine still boots to a shell"  nc '/DD:'
+  claim "⛔ and /SD0 refuses at §9.0 - E\$NotRdy, not silence"        nc 'Error #246'
+  claim "⛔ and the demo is NOT FOUND on the card - the program is not in the ROM" \
+    nc 'Error #216'
+  claim "⛔ and it FAILS rather than hanging - the run reached the end" \
+    grep -q 'SERIAL_STOP seen' "$OUT/nocard/emu.txt"
+  claim "⛔ and no crash: nothing printed D.Crash's '!'" \
+    sh -c "! grep -q '![0-9A-F][0-9A-F]' '$OUT/nocard/console.txt'"
   np() { grep -q -- "$1" "$OUT/nopic/console.txt"; }
   claim "⛔ with the PROGRAM on the card and no WORLD, stardew says so"  np 'no world file'
   claim "⛔ ...and exits with E\$PNNF rather than painting a black farm"  np 'Error #216'

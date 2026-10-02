@@ -23,7 +23,7 @@ SCENARIOS="disk nodisk" make -C hardware machine  # ⭐ boot.asm 10a's boot dial
 `software/nitros9/build/dialog`. The toolbox it draws with is ROM page 64 and
 `recipes/arm6309/arm6309.mak` only assembles it under `-DV3=1`; without the flag page
 64 is 8 KB of zeros, `boot.asm` §10a finds no `"TB"` there and reports `$63`. The
-`nitros9` and `reboot` runs above build the other flavour into `software/nitros9/build/machine-rom`,
+`nitros9` and `reboot` runs above build the other flavour into `software/nitros9/build/rom`,
 and the recipe has one object directory — so alternating the two forces a clean rebuild,
 which `mkrom.sh`'s `.flavour` stamp does on purpose.
 
@@ -31,9 +31,7 @@ which `mkrom.sh`'s `.flavour` stamp does on purpose.
 writes the `.hex` the RTL loads). It then boots on
 `software/emu/`, types `dir`, `mfree`, `date -t`, `sleep 2100` and `procs` at the
 shell (including `firqtst`, twice), and checks the console output. **Its exit code is the answer.** The full console
-is kept as `software/nitros9/build/emu/console.txt`. ⛔ Both benches boot a card whose
-startup is a shell, so neither writes `build/rom`: that is `make rom`'s, the card that
-boots to the desktop and the one `software/tools/video/record.sh` boots.
+is kept as `software/nitros9/build/rom/console.txt`.
 
 ## Where the port lives
 

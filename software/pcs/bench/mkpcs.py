@@ -275,24 +275,6 @@ def cursor():
     return out
 
 
-def ball_sprite():
-    """The BALL part's picture as the hardware sprite wants it, in code 2.
-
-    ⭐ The ball is the card's sprite during a game (pcs.md 5b), so its picture
-    is the part's own frame, doubled, in plane 1 - which the system pointer
-    already made white."""
-    ball = [p for p in P.parts() if p.name == 'BALL'][0]
-    (h, w, bits, dy), = ball.frames()
-    db, dh, dw = double(bits, h, w)
-    assert dh <= 16 and dw <= 2 and dy == 0, (dh, dw, dy)
-    out = []
-    for r in range(16):
-        row = db[r * dw:(r + 1) * dw] if r < dh else b''
-        row = bytes(row) + bytes(2 - len(row))
-        out += [0, 0, row[0], row[1]]
-    return out
-
-
 # ---------------------------------------------------------------- the art --
 def art():
     """Every library part's every frame, doubled, packed into one blob.
@@ -787,11 +769,6 @@ PCSLIB_OF = {
     'PCTool': 2, 'PCTSz': 2,
     'PCDemo': 3, 'PCTest': 3, 'PCEmpty': 3, 'PCWAIT8': 3,         # pcsfl
     'PCPickF': 4,                                                 # pcsmg: the picker
-    'PCBalS': 3,
-    # ⭐ The pointer's shape is in the core (UICurs) AND in pcsfl, whose
-    # SQOff puts it back on the sprite when a game ends: a tuple is a block
-    # several modules carry.
-    'PCCurs': (0, 3),
 }
 
 
@@ -812,9 +789,8 @@ def _sectioned(lines):
             if open_ != cur:
                 if open_ is not None:
                     out.append('                    endc')
-                mods = cur if isinstance(cur, tuple) else (cur,)
-                out.append('                    ifeq      %s' % '*'.join(
-                    'PCSLIB' if m == 0 else '(PCSLIB-%d)' % m for m in mods))
+                out.append('                    ifeq      PCSLIB%s'
+                           % ('' if cur == 0 else '-%d' % cur))
                 open_ = cur
         elif open_ is not None and not (l.startswith('*') or not l.strip()):
             out.append('                    endc')
@@ -1032,11 +1008,6 @@ def emit(path):
     w('* made black and white, so it goes in with no LUT writes at all.')
     w('PCCurs              equ       *         64 bytes')
     _fcb(o, cursor())
-    w('')
-    w('* ⭐ THE BALL, as the sprite: the BALL part doubled, in code 2 (pcs.md')
-    w('* 5b).  pcsfl\'s SQOn loads it when a game starts.')
-    w('PCBalS              equ       *         64 bytes')
-    _fcb(o, ball_sprite())
     w('')
     w('PCFont              equ       *')
     for g, bits in enumerate(glyphs):

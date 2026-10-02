@@ -217,16 +217,16 @@ def main():
        % (S["BW"], S["BH"], S["SBX"], S["SBY"], sk_col, sk_row,
           S["SBY"] + S["BH"], sk_row))
 
-    # ⛔ THE PASTED WIDTH TABLE MUST BE THE ROM'S.  desk.asm carries the regular
-    # face's 95 advances (the tab's title is regular since 2026-09-30) so it can work out how wide tbox made its tab -
+    # ⛔ THE PASTED WIDTH TABLE MUST BE THE ROM'S.  desk.asm carries the bold
+    # face's 95 advances so it can work out how wide tbox made its tab -
     # nothing hands that back - and a table that drifted from the font would
     # put the notch in the wrong place, which is a trail beside the title.
     tbl = re.search(r"TBWTab\s+equ\s+\*(.*?)\n\*", 
                     open(deskasm, encoding="utf-8", errors="replace").read(), re.S)
     pasted = [int(v) for m in re.finditer(r"fcb\s+([0-9,]+)", tbl.group(1) if tbl else "")
               for v in m.group(1).split(",")]
-    real = T.glyph_widths(bold=False)
-    ok(pasted == real, "⛔ desk.asm's PASTED regular widths are the font's own (%d of %d "
+    real = T.glyph_widths(bold=True)
+    ok(pasted == real, "⛔ desk.asm's PASTED bold widths are the font's own (%d of %d "
                        "entries, %s)" % (len(pasted), len(real),
                                          "identical" if pasted == real else "DRIFTED"))
 

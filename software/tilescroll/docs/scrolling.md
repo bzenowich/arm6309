@@ -117,16 +117,6 @@ is in general **seventeen** copies and not sixteen — a partial piece at each
 end. Getting that wrong leaves a 16-row seam of the wrong world at the top of
 every new column, and only when the camera happens to be on an odd half-tile.
 
-⛔ **A band in flight keeps its world slots when the camera crosses a column.** A band
-is streamed over several frames, one column slot per job, and `VStep` counts its slots
-from `hsl`. A diagonal camera moves `hsl` in the middle of a band, so the count shifted
-by one: one slot was drawn twice and one never, and a 32 × 16 patch kept the world from
-512 rows away (the demo showed a strip of sand in a forest edge for about 4 s).
-`VSlide`, called at the top of `HNew`, moves `vjob` with `hsl` so the band finishes the
-slots it started on. ⚠ `checktilescroll.py` compares the ring once the run has ended, and
-by then the camera has written over the patch, so the gate could not see it. What found it
-was a comparison of every recorded frame against the world.
-
 ---
 
 ## 3. What it costs
@@ -296,7 +286,7 @@ accumulators and takes the whole part the same way.
 | | |
 |---|---|
 | **the load** | 147,456 bytes through `VDATA` is ~5 s of loading screen. `zelda`'s 491,520 was 17 s; this is the same rate, not a better one |
-| **the camera** | a `PathTab` the program walks, not an input device. ⭐ The mouse pointer is live (§8.5); what is open is using it — a click as the hero's target, and as the place to mine, log or hunt |
+| **the camera** | a `PathTab` the program walks, not an input device. `run-ps2script.sh`'s machinery is what would drive it from a real one |
 | **a horizontal blit that straddles column 1023** | the copy engine's address is linear, so a 32-wide rectangle at column 1008 wraps into the next ring row. Nothing does that yet; an actor at the right-hand edge of the torus will |
 
 ---
@@ -330,39 +320,24 @@ Each creature's `A.AN` gains its kind's speed a frame and the top two bits are
 the frame, so the slime's cycle is 43 frames and the bat's 12. ⭐ **A cycle is four
 frames drawn from three shapes**: the fourth frame is the second (level, half, …), which
 `walkcast.py` asserts rather than trusts, and `CastMv` plays 0, 1, 2, 1. That is 26
-shapes of the walker's 32; ⭐ **26 is the mouse pointer** (§8.5), 27–30 are empty cells and ⭐ **31 is the walker's null**. **They animate
+shapes of the walker's 32; 26–30 are empty cells and ⭐ **31 is the walker's null**. **They animate
 while resting too**, which costs nothing: every actor is drawn every frame
 anyway. `tilescroll MODE FRAMES N` takes N creatures (default 6, one of each
-kind); creature *i* is kind `((i − 1) mod 6) + 1`. ⭐ **The last walked slot is
-always the pointer**, so N is at most 14 and the walker walks N + 2 slots.
+kind); creature *i* is kind `((i − 1) mod 6) + 1`.
 
 ### 8.2 One store, armed ahead of the blank
 
-A frame is: `ScBlank` (wait for the walk, then the scroll registers and `FCnt`), the
-camera and the creatures' logic (CPU only), the streaming, `WFix`, `WRec`, and
-**`WArm`**, which arms the next walk to start by itself at the rise of `VBLANK`
-(`walker.md` §4.2).
+A frame is: the camera and the creatures' logic (CPU only — the walk runs under it),
+`ScBlank` (wait for the walk, then the scroll registers and `FCnt`), the streaming,
+`WFix`, `WRec`, and **`WArm`**, which arms the next walk to start by itself at the rise
+of `VBLANK` (`walker.md` §4.2).
 
-- ⭐ **The scroll is written first, because `HSCROLL` is not latched.** The card takes a
-  new `HSCROLL` on the line it is written, so a write that misses the blank splits the
-  picture: every line above it shows the previous frame's column. Written after the
-  logic, it missed the blank in **1,204 of 1,204 frames** of the demo, and the top band
-  of the terrain shimmered on every horizontal step. So `Body` calls `ScBlank` straight
-  after `Frame`, and the camera for frame *k* + 1 is computed after the frame *k*
-  scroll is written. **IRQ is masked from the instant `Frame` sees `VBLANK` rise
-  to `ScBlank`'s last scroll store** (FIRQ is left alone), because the OS's VBL and clock
-  service occupies lines 489–516 of the blank, ~28 lines of it, and was enough on its own
-  to push the write 2–6 lines into the picture in a third of the frames. The poll is
-  bounded by `Polls`, so the mask cannot outlast one walk. ⛔ **And the PS/2 devices are
-  inhibited for exactly as long** — §8.5 says why. **0 late frames in 1,200 of the
-  recorded demo with the pointer moving throughout**, and no line in any recorded frame
-  shows a stale scroll, where there used to be 45,285.
-- **The walk runs while the CPU waits for it.** The walk that draws frame *k* was armed
-  during frame *k* − 1 and starts on line 480 exactly, whatever the CPU is doing;
-  `ScBlank` finds it running or done. `Move` computes the new camera and `TSMove`
-  applies it after the walk, so a column the camera crossed is streamed the frame it is
-  crossed.
-- **The scroll registers take effect with the walk that drew for them.** `VSCROLL`
+- ⭐ **The CPU is never in the blank.** The walk that draws frame *k* was armed during
+  frame *k* − 1 and starts on line 480 exactly, whatever the CPU is doing; the program
+  arrives at `ScBlank` after its logic and finds it running or done. `Move` computes the
+  new camera and `TSMove` applies it after the walk, so a column the camera crossed is
+  streamed the frame it is crossed, as before.
+- ⭐ **The scroll registers are written after the walk, for the next frame.** `VSCROLL`
   loads only in the blank, so the pair written in `ScBlank` (from `scx`/`scy`, the camera
   `WArm` froze with the records) takes effect exactly with the walk that draws in it;
   `HSCROLL` is written in the same breath, so the picture moves as one.
@@ -403,74 +378,14 @@ draw landed on.
 
 | | walk | lines | torn |
 |---|---|---|---|
-| **m0** — 6 creatures, the hero and the pointer | 0.92 ms median, 1.33 ms worst | 480 → 509 (median), 522 (worst) | ⭐ **0 lines in 1,200 frames**, with keyed draws in the top 64 lines in 217 of them and as high as line 0 |
-| **s1** — 13 creatures, the hero and the pointer | overruns in 60 % of frames, by up to 34 lines | 480 → 532 (median), 34 of the next | ⛔ **249 lines in 44 frames — every one of them in lines 0–14** |
+| **m0** — 6 creatures and the hero | 0.76 ms median, 1.18 ms worst | 480 → 504 (median), 517 (worst) | ⭐ **0 lines in 1,201 frames**, with keyed draws in the top 64 lines in 212 of them and as high as line 0 |
+| **s1** — 13 creatures and the hero | overruns in 53 % of frames, by up to 29 lines | 480 → 527 (median), 29 of the next | ⛔ **82 lines in 18 frames — every one of them in lines 0–13** |
 
-⭐ **m0 has three lines of blank to spare in its worst frame, and sixteen at the
-median** — the pointer (§8.5) took five of each. The armed GO buys four (an unarmed GO,
-written when the CPU sees the blank, starts on 484–485), and null records the rest: a
-creature off screen no longer costs its three copies. ⚠ **So m0 has room for one more
-small actor and not much else**; the next thing drawn every frame should be measured
-here first. ⭐ And s1 is what an overrun looks like on this card: a band at the top
+⭐ **m0 has eight lines of blank to spare in its worst frame, and twenty-one at the
+median.** The armed GO buys four of them (an unarmed GO, written when the CPU sees the blank, starts on 484–485),
+and null records the rest: a creature off screen no longer costs
+its three copies. ⭐ And s1 is what an overrun looks like on this card: a band at the top
 of the picture the height of the overrun, and nothing below it — never a wrong byte in
-VRAM, because the ring gate passes on s1 too. It tore 4,916 lines in 428 frames before
-the armed GO and the null record. ⚠ The run does not separate the two changes' shares
-of that.
-⚠ **Both runs park the pointer at (320, 400)** with a `PS2_SCRIPT`: the driver's pointer
-starts at (0, 0), and a pointer on line 0 in every frame both passes m0's top-64 claim
-by itself and, in s1, puts its own draw in the band that tears (8,583 lines in 676
-frames).
-
-### 8.5 ⭐ The mouse pointer is the last walked actor
-
-**Built 2026-09-30**, as the first step towards steering the hero and choosing what
-to mine, log or hunt with the mouse (§7). The pointer is `walkcast.py`'s `POINTER`,
-the same 11 × 16 arrow as the desktop's (`vidptr3.asm`'s `PtrArt3`): shape 26,
-`ZPTRS`/`ZPTRW`/`ZPTRH` in `tilescrolldat.asm`, with its **hotspot at its top-left
-pixel**. It has the last slot, so it is drawn last and lies over every creature, and
-it costs one actor's copies — **~4,170 dots, five lines of the blank**.
-
-- **`Mouse`, at the top of `Logic`, asks `SS.Mouse` on path 1** and keeps `Pt.AcX`/`Pt.AcY`
-  when `Pt.Valid` says the window is the selected one; otherwise the pointer stays where
-  it was. It is **clamped so the whole arrow is on screen**, to 629 × 464, because a
-  record not wholly on screen is a null (§8.2) and a pointer that vanished at the
-  right-hand edge would be the wrong answer. `WRec` places it at camera + pointer, in
-  ring coordinates, like any actor. The driver's pointer starts at (0, 0).
-- ⛔ **The card's hardware sprite is switched off, not used.** Its shape is the 64 bytes
-  at `MAPBASE`·64K + `$FFC0` (`hardware/video3/docs/plan.md` §7), and this program's ring
-  is the whole 512 KB of VRAM, so every `MAPBASE` puts the shape in streamed terrain.
-  Left enabled — which is what the desktop leaves it — it showed a 16 × 16 "ladder" of
-  whatever terrain was in ring row 511, columns 960–1023, fixed on screen and flickering
-  as strips streamed through it. `Claim` clears `SPRH` b7 after setting `MAPBASE`. ⚠ The
-  driver's `DoExcl` calls `PtrOff`, which is an `rts` on video3 (`ca_ptr.asm`), so taking
-  the screen does **not** hide the sprite; a program that owns the whole of VRAM has to.
-- ⛔⛔ **THE PS/2 DEVICES ARE INHIBITED WHILE IRQ IS MASKED.** The card holds one byte
-  and has no overrun flag (`hardware/io/ps2/docs/ps2.md` §5.1), a byte takes ~1 ms, and
-  the mask lasts the walk — 0.8 to 1.4 ms. Masked and nothing else, **22 mouse bytes
-  were overwritten in 20 s** of a moving pointer, `KbdArm` dropped every packet a lost
-  byte misaligned (it holds a packet until the next header confirms it), and the
-  pointer fell 110 pixels behind the hand. Opening the mask whenever `IOSTAT.MDR` was
-  set saved the bytes and let the VBL service in with them — ~28 lines of it, which
-  put the scroll store as far down as line 543. So the program does what a PS/2
-  host is for: with the mask it writes `IOCTRL` = `IoHold` — `KCLKD`/`MCLKD` (CLK held
-  low) and `KRST`/`MRST` (both receive counters held at their preload) — and after the
-  last scroll store `IoRun`, `KbdArm`'s steady `$C0`. A device that has not clocked its
-  last bit abandons the byte and sends it again after the release; the one byte already
-  in the latch, if any, waits for the IRQ. `KRST`/`MRST` are there because the host's
-  own CLK edge would otherwise count as a bit. ⚠ **`IOCTRL` is write-only and `KbdArm`
-  shadows it**, and a user program cannot read the shadow, so `IoRun` is a copy of the
-  driver's steady value; if the driver ever leaves another bit set, this has to follow.
-- **Measured on the recorded demo** (`video/run-video.sh`, which drives the pointer
-  with `bench/mkmouse.py`'s 25-second tour at 300 px/s): **one byte overwritten in the
-  whole session, at 0.05 s, during boot; 0 late scroll writes; 0 torn lines**; and the
-  arrow found in 59 sampled frames, lagging the script by at most 17 px (one or two frames
-  at that speed) and ending exactly where the script ends.
-- ⚠ **The emulator had the inhibit wrong.** `KRST`/`MRST` drive the `'193`'s `/PL`,
-  which is an asynchronous level, but `machine.c` reset the count only on a falling
-  edge seen while the bit was set. An inhibit that began while the device already held
-  CLK low saw no edge, the count stayed mid-frame, the device's resent byte landed out
-  of step, and the pointer jumped to the corner — `KbdArm`'s left-drift symptom. It holds
-  the count for as long as the bit is set now. The emulator also counts every byte the
-  card overwrote before the guest read it, prints the total at exit, and logs each to
-  `ps2.txt` as `<ps> O <port> <line> <I> <pc>`.
-
+VRAM, because the ring gate passes on s1 too. It tore 4,916 lines in 428 frames before the armed GO and the null record; now the
+walk starts on time and an off-screen creature is free, so it overruns less often and by
+less. ⚠ The run does not separate the two changes' shares of that.

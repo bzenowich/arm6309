@@ -416,9 +416,6 @@ ZSCC                equ       ZSCR0/ZBROW
 ZMXAC               equ       {ZMXAC}       the walker's sixteen slots
 ZNHERO              equ       {ZNHERO}        shapes 0..7 are the hero's
 ZKEY                equ       ${KEY:02X}
-ZPTRS               equ       {PTRS}       ⭐ the mouse pointer's shape (walkcast.py)
-ZPTRW               equ       {PTRW}       ... and its size: the hotspot is its
-ZPTRH               equ       {PTRH}       top-left pixel
 
 * ⭐ THE KINDS (walkcast.py): eight bytes each -
 *   width, height, first shape, animation speed, step (0.8), kind, 0, 0
@@ -458,7 +455,6 @@ def main(cmds):
     tiles, index = tileset()
     m, terr = world(index)
     art = art_bank()
-    import walkcast as W
     all_tiles = list(tiles) + [None] * (ZART0 - len(tiles)) + art
     b = bank(all_tiles)
     (d / "tilescroll.bnk").write_bytes(b.tobytes())
@@ -473,8 +469,7 @@ def main(cmds):
         ZSLOTS=ZSLOTS, ZVSLOT=ZVSLOT, ZTSLOT=ZTSLOT, ZBCOL=ZBCOL,
         ZBROW=ZBROW, ZNTILE=ZNTILE, ZVBAND=ZVBAND, ZWLDW=ZWLDW, ZWLDH=ZWLDH,
         ZART0=ZART0, ZNART=ZNART, ZSCR0=ZSCR0, ZMXAC=ZMXAC, ZNHERO=8,
-        KEY=KEY, ZBK0=ZTSLOT - 1, PTRS=W.PTRSHAPE,
-        PTRW=W.pointer().shape[1], PTRH=W.pointer().shape[0], NKIND=len(kinds()),
+        KEY=KEY, ZBK0=ZTSLOT - 1, NKIND=len(kinds()),
         KINDS="\n".join("                    fcb       %d,%d,%d,%d,$%02X,%d,0,0    %s"
                          % (w, h, s0, sp, st, k, n)
                          for (n, w, h, s0, sp, st, k) in kinds()),

@@ -26,11 +26,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/sys"
 python3 software/toolbox/bench/mkv3text.py "$OUT/sys" > "$OUT/mk.log" || { cat "$OUT/mk.log"; exit 1; }
 # ⚠ CMDS_EXTRA: the demos live on an SD card now (software/nitros9/mksddisk.sh);
 # this bench boots with an empty socket, so it asks for v3cpyb by name.
-# ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
-# since 2026-09-26, so a card built without this never prints the "DD:" the
-# session is gated on, and nothing is typed.
-printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
-STARTUP="$OUT/bench_startup" CMDS_EXTRA=v3cpyb sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
+CMDS_EXTRA=v3cpyb sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; echo "FAIL  the ROM did not build"; exit 1; }
 # ⛔ THE CARD IS THE SYSTEM DISK since 2026-09-22 (arm6309 docs/history.md):
 # the ROM carries the toolbox and no filesystem, so a session with an EMPTY
 # SOCKET does not reach a shell at all.  mkrom.sh writes system.img beside the
@@ -44,10 +40,7 @@ cc -O2 -Wall -I"$ROOT/hardware/audio/refplayer" -o "$OUT/emu" software/emu/machi
 # ⚠ CR, not LF (demo-report.md §15.3).  Each pass starts from the same
 # cleared screen, so the only difference can be the copies themselves.
 run() {                     # run MODE OUTFILE
-  # ⛔ /W3, NOT /W5: since 2026-09-26 (nitros9 b083508b) /W1, /W2, /W4 and /W5 are
-  # predefined 80 x 30 text consoles, and a DWSet on one answers Error #184.
-  # /W3 is the window that waits for a DWSet.
-  printf 'iniz w3\rcopy /dd/sys/v3tset /w3\rv3cpyb %d 40 24 %d >/w3\recho DONE-arm6309\r' "$N" "$1" > "$OUT/typed.txt"
+  printf 'iniz w5\rcopy /dd/sys/v3tset /w5\rv3cpyb %d 40 24 %d >/w5\recho DONE-arm6309\r' "$N" "$1" > "$OUT/typed.txt"
   STOP=$(printf '\nDONE-arm6309')
   (cd "$OUT" && SERIAL_IN=typed.txt SERIAL_GATE="DD:" SERIAL_TYPE=60 SERIAL_THINK=700 \
      SERIAL_STOP="$STOP" WILD=1 VIDEO3=1 VRAMDUMP="$2" \

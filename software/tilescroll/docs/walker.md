@@ -294,10 +294,10 @@ column reload. These are measured in `v3card_tb` and reproduced in
 | 24 × 16 | ≈ 8,050 dots ≈ 320 µs |
 | 32 × 32 | ≈ 20,800 dots ≈ 0.83 ms |
 
-`tilescroll`'s default cast (a 16×16 hero, six creatures from 8×8 to 24×16, and the
-11×16 mouse pointer) measures **480 → 509** of the 525 lines at the median and **522**
-at the worst — 0.92 ms and 1.33 ms of the 1.43 ms blank — because the armed GO starts
-it on the blank's first line and null records make an off-screen creature free.
+`tilescroll`'s default cast (a 16×16 hero and six creatures from 8×8 to 24×16)
+measures **480 → 504** of the 525 lines at the median and **517** at the worst — 0.76 ms
+and 1.18 ms of the 1.43 ms blank — because the armed GO starts it on the blank's first
+line and null records make an off-screen creature free.
 
 ### 5.2 Tearing
 
@@ -325,11 +325,9 @@ lost, but the CPU stops for as long as the walk has left.
 - **Do CPU-only work while the walk runs**: game logic, input, sound bookkeeping. Touch
   the card again only once `VSTAT` b2 has cleared, or accept the stall. ⚠ **`FCnt`
   (+`$1F`) is a card register and is held too** — read it after the walk. In
-  `tilescroll` the order is `ScBlank` (poll `VSTAT` b2 with IRQ masked, then the scroll
-  registers and `FCnt`) → movement and logic (CPU only) → streaming jobs → `WFix` →
-  `WRec` (the `TFM`) → `WArm`. ⚠ **The scroll goes first because `HSCROLL` takes effect
-  on the line it is written**, so the program has to reach it before the picture starts
-  (`scrolling.md` §8.2).
+  `tilescroll` the order is movement and logic (CPU only, while the walk runs) →
+  `ScBlank` (poll `VSTAT` b2, then the scroll registers and `FCnt`) → streaming jobs →
+  `WFix` → `WRec` (the `TFM`) → `WArm`.
 - **Interrupt handlers that touch the card stall too.** A VBL service that
   acknowledges through `VSTAT` waits out the rest of the walk, and interrupts behind it
   wait longer.

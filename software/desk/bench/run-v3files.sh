@@ -118,10 +118,7 @@ done
 # ⛔ BOOTABLE, because the ROM carries no filesystem since 2026-09-22:
 # a data card here is a machine that does not start.
 # ⭐ EVERY APPLICATION THE DESKTOP CAN LAUNCH (2026-09-22), plus v3trk.
-# ⛔ A PLAIN STARTUP: nitros9's own has run `desk /w3` since 2026-09-26, and that
-# desk would take the PS/2 script while the bench's typed one waited behind it
-printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
-STARTUP="$OUT/bench_startup" OUT="$OUT" DATA="$FD" sh software/nitros9/mksyscard.sh "$OUT/sd.img" desk v3paint monster stardew v3bbs v3art v3trk \
+OUT="$OUT" DATA="$FD" sh software/nitros9/mksyscard.sh "$OUT/sd.img" desk v3paint monster stardew v3bbs v3art v3trk \
   > "$OUT/mksddisk.log" 2>&1 || { cat "$OUT/mksddisk.log"; echo "FAIL  the card did not build"; exit 1; }
 cat "$OUT/mksddisk.log"
 
@@ -255,7 +252,7 @@ claim "⭐ AND THE SECOND CLICK OPENS THE FILE MANAGER"          test "$(field c
 claim "   and the shell listed the card: DESK-DIR /SD0"        has click 'DESK-DIR /SD0'
 
 # --- 2. the window the toolbox drew ---------------------------------------
-claim "⭐ THE CHROME IS WHERE desk.asm PUTS IT - the shadow at $FM_X,$FM_Y, the frame's border at +4, the white header bar at +10 ($(get click chrome) of $(get click frames) frames)" \
+claim "⭐ THE CHROME IS WHERE desk.asm PUTS IT - the shadow at $FM_X,$FM_Y, the frame's border at +4, the content panel at +10 ($(get click chrome) of $(get click frames) frames)" \
   test "$(get click chrome)" -ge 1000
 # ⚠ THE TAB SAYS WHICH WINDOW IS ACTIVE, and that is what is asked here.
 # tbox.asm's TWin paints the tab C.Tab when the FLAGS word's b0 is set and
@@ -263,7 +260,7 @@ claim "⭐ THE CHROME IS WHERE desk.asm PUTS IT - the shadow at $FM_X,$FM_Y, the
 # a manager drawn as an inactive window would read $PAL_ITAB here.
 claim "⭐ and the tab above it is the ACTIVE one (C.Tab $PAL_TAB, not C.ITab $PAL_ITAB; read $(field click S1 tab))" \
   test "$(field click S1 tab)" = "$PAL_TAB"
-claim "⭐ and the title in it is the directory, in the ROM's regular font, black on the tab's white" \
+claim "⭐ and the title in it is the directory, in the ROM's bold font" \
   test "$(field click S1 title)" = /SD0
 claim "the status strip counts the entries" \
   test "$(field click S1 items)" = "${NROOT}_items"

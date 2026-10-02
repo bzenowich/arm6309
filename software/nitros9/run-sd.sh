@@ -26,10 +26,7 @@ PATH="$TOOLS:$PATH"
 export PATH
 
 if [ -z "$NOBUILD" ]; then
-  # ⛔ A SHELL, NOT THE DESKTOP: mksyscard.sh's default startup has run `desk /w3`
-  # since 2026-09-26, and the shell on /Term waits behind it for ever.
-  printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
-  STARTUP="$OUT/bench_startup" sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; exit 1; }
+  sh software/nitros9/mkrom.sh "$OUT" > "$OUT/mkrom.log" 2>&1 || { tail -20 "$OUT/mkrom.log"; exit 1; }
 fi
 ROM="$OUT/arm6309_rom.bin"
 # ⛔ THE CARD IS THE SYSTEM DISK and the ROM is a video3 ROM, both since
@@ -60,8 +57,7 @@ rm -f "$IMG"
 SD="$OUT/carddata"
 rm -rf "$SD"; mkdir -p "$SD"
 printf 'the storage card works\n' > "$SD/HELLO.TXT"
-printf 'chx /dd/cmds\r' > "$OUT/bench_startup"
-STARTUP="$OUT/bench_startup" OUT="$OUT" DATA="$SD" NAME="arm6309 SD" \
+OUT="$OUT" DATA="$SD" NAME="arm6309 SD" \
   sh software/nitros9/mksyscard.sh "$IMG" > "$OUT/format.log" 2>&1 || {
     cat "$OUT/format.log"; echo "FAIL  the system card did not build"; exit 1; }
 

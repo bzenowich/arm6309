@@ -243,8 +243,7 @@ def main():
              S["FM.ROWS"], S["FM.ROWH"]))
 
     TITY = tbox_equ("TitY")
-    TITX = tbox_equ("TabFA") + tbox_equ("TabF") + tbox_equ("TabP")
-    print("title row: TitY=%d, column %d" % (TITY, TITX))
+    print("title row: TitY=%d" % TITY)
     reg = font(False)
     bld = font(True)
     rWhite, rSel, rPanel, rTab = (ramp565("white"), ramp565("sel"),
@@ -273,27 +272,25 @@ def main():
         # every claim that needed the window reported "0 frames", which reads
         # like a machine that drew nothing rather than a bench that moved.
         ok = (w[19, 0] == C["shadow"] and w[19 + 4, WW // 4] == C["frame"]
-              and w[19 + 10, WW // 2] == C["white"])
-        # ⚠ the title is REGULAR and R.White on the white between the tab's two
-        # fades (tbox.asm TWin, since 2026-09-30), and its row and column come
-        # from tbox.asm's own TitY and TabFA/TabF/TabP rather than being
-        # repeated here - a hard-coded 18 once failed 8 claims.
-        ty, tx = 19 - TITY, TITX
-        title = match(w[ty:ty + reg[1], tx:tx + WW - tx - 2], cands + PATHS, *reg, rWhite)
-        sy = S["FM.SY"] - TOP                   # WBar: the text on the bar's top row
+              and w[19 + 10, WW // 2] == C["panel"])
+        # ⚠ the title is BOLD and in the tab's ramp (tbox.asm TWin), and its
+        # row comes from tbox.asm's own TitY rather than being repeated here -
+        # it moved from 18 to 17 when the tab went flat and the title dropped
+        # below C.Pale's highlight row, and a hard-coded 18 failed 8 claims.
+        ty, tx = 19 - TITY, 26
+        title = match(w[ty:ty + bld[1], tx:tx + WW - tx - 2], cands + PATHS, *bld, rTab)
+        sy = S["FM.SY"] - TOP + 1
         sx = S["FM.CX"] - WX + 6
-        items = match(w[sy:sy + reg[1], sx:sx + 90], COUNTS, *reg, rWhite)
+        items = match(w[sy:sy + reg[1], sx:sx + 90], COUNTS, *reg, rPanel)
         rows, sel = [], "-"
         for i in range(S["FM.ROWS"]):
             y = S["FM.LY"] - TOP + i * S["FM.ROWH"] + ROW_DY
             x = S["FM.LX"] - WX + S["FM.TX"]
             band = w[y:y + reg[1], x:x + S["FM.LW"] - S["FM.TX"] - 2]
             n = match(band, cands, *reg, rWhite)
-            # ⭐ the selected row is R.Sel - white on the C.Sel row, as
-            # tracker lights its menus - so it reads in that ramp or not at all
             if n == "" or n == "?":
                 m = match(band, cands, *reg, rSel)
-                if m not in ("", "?") and w[y + reg[1] // 2, x - 2] == C["sel"]:
+                if m not in ("", "?"):
                     n, sel = m, str(i)
             if n:
                 rows.append(n)
@@ -337,14 +334,11 @@ def main():
             continue
         w = sub(px)
         chrome = (w[19, 0] == C["shadow"] and w[19 + 4, 100] == C["frame"]
-                  and w[19 + 10, WW // 2] == C["white"])
+                  and w[19 + 10, 300] == C["panel"])
         if chrome:
             nchrome += 1
         # the menu bar, as run-v3desk.sh reads it: the desktop is itself again
-        # ⚠ grey OR white: desk.asm's DrawBar has filled it C.White since
-        # 2026-09-27, and checkdesk.py already takes both
-        bcol = px[S["GEO.BARH"] // 2, 250:600]
-        bar = (((bcol == C["itab"]).all() or (bcol == C["white"]).all())
+        bar = ((px[S["GEO.BARH"] // 2, 250:600] == C["itab"]).all()
                and (px[S["GEO.RULEY"], 250:600] == C["frame"]).all())
         if bar:
             desk_t.append(t)
@@ -408,10 +402,6 @@ def main():
         cur.append(t)
     if cur:
         runs.append(cur)
-    # ⚠ and a blip is not a second picture: Paint's own first frame is its
-    # window drawn over the desktop's list, which is white enough to count,
-    # and then its grey canvas, which is not - three frames, then the page
-    runs = [r for r in runs if len(r) >= 10] or runs
     best = max(runs, key=len) if runs else []
     p0 = best[0] if best else -1
     p1 = best[-1] if best else -1

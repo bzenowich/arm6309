@@ -11,9 +11,6 @@
 # blank in about half its frames and tears lines 0-13 in a few -> tilescroll-tear.mp4).  Every actor is drawn by the
 # card's sprite walker, one store a frame (docs/scrolling.md §8).
 #
-# ⭐ AND THE MOUSE MOVES: bench/mkmouse.py writes a PS2_SCRIPT that tours the
-# pointer round the screen while the camera roams (scrolling.md §8.5).
-#
 # ⭐ SHEET FIRST, ALWAYS.  A demo is reviewed from its contact sheet and the
 # video is made only once the sheet is approved - so `sheet` keeps the
 # recording, and `video` encodes exactly the run the sheet was made from
@@ -40,9 +37,6 @@ OUT=${OUT:-$H/build/video}; [ "$NAME" != tilescroll-tear ] || OUT=$OUT-tear
 MP4=${MP4:-$_here/${NAME}.mp4}
 CLIP="--scene \"tilescroll 0 1200 $ACTORS\""
 if [ -n "$SHEET" ] || [ -n "$FRESH" ] || [ ! -f "$OUT/frames.bin" ] || [ ! -f "$OUT/sheet.png" ]; then
-  mkdir -p "$OUT"
-  python3 "$H/bench/mkmouse.py" > "$OUT/tsmouse.ps2"
-  PS2FILE="$OUT/tsmouse.ps2" PS2_GATE=tilescroll \
   CARD_DATA="$H/bench/tilescroll.bnk" CARD_DEMOS=tilescroll LINES="chx /sd0/cmds\\riniz w5\\rtilescroll 0 1200 $ACTORS >/w5\\recho DONE-arm6309\\r" SECS=150 \
     sh "$V/record.sh" "$OUT"
 else

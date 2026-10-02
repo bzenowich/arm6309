@@ -1,9 +1,8 @@
 # desktrk.ps2 - the Tracker icon: select, open, play, stop, `q`, and the
 # desktop back.
 #
-# ⭐ desk.asm's IcTab forks `tracker` with a bare CR (2026-09-29): on /W3,
-# with no time bound, and with nothing loaded.  File > Open... is its Load
-# dialog on /DD/DATA with Guitar-Slinger.mod selected, so Enter opens it.
+# ⭐ desk.asm's IcTab forks `tracker` with a bare CR (2026-09-29), which the
+# tracker takes as /DD/DATA/Guitar-Slinger.mod on /W3 with no time bound.
 # Until then the icon under this label opened the FILE MANAGER - Haiku's
 # "Tracker" - and nothing on the desktop started the ProTracker editor.
 #
@@ -23,20 +22,8 @@ at 2.000    move to 48 226
 +0.500      move to 632 470
 at 12.000   move to 48 226
 +0.700      click left      # C1: ⭐ forks tracker
-# ⛔ and the pointer is NOT parked here: the tracker's screen is up ~0.6 s
-# after this click and its PutGC would race the move (see origin below)
++0.500      move to 632 470
 
-# ⛔ THE TRACKER PUTS THE POINTER AT ITS OWN ORIGIN when its screen comes up
-# (tracker.asm ScrStr, PutGC at GEO.ORGX/ORGY), so from here the machine's
-# pointer starts at 320,240 whatever this script moved it to before.  Without
-# this the File click lands wherever the launch's timing left it - inside the
-# bar on one build and a row under it on the next (2026-09-30)
-origin 320 240
-at 20.000   move to 25 10
-+0.500      click left      # the File menu
-+0.800      move to 60 33
-+0.500      click left      # Open...: the Load dialog
-at 24.000   key tap enter   # Guitar-Slinger, ~20 s to load
 at 60.000   type " "        # play
 at 70.000   type " "        # stop
 at 74.000   type "q"        # the tracker: quit

@@ -256,12 +256,10 @@ put-character.
 Two titles — **Desk** (About, Quit) and **Applications** (Paint, Monsterland, Stardew,
 BBS, ANSI Art, Explore, Pinball and Tracker) — in an 18-pixel bar of `C.ITab` with one row of `C.Frame` under it.
 A pull-down is a `tbox` bevel; an item is highlighted by repainting its rectangle in
-`C.Sel` and its label in `R.Sel` — white on the selection's blue, as `tracker` lights its
-menus — and unhighlighted by repainting it in white and its label in `R.White` (§3.8).
+`C.Sel` and its label in the `sel` ramp, and unhighlighted by repainting it in `C.Panel`.
 
 ⭐ **A greyed item is refused the highlight as well as the action**, so hovering it says so
-— ⚠ and since 2026-09-30 that is the only thing that says so, because there is no grey
-ramp any more (§3.8) — the mechanism is `A.Dis` and it is what carried `Stardew` while it was specified and
+too — the mechanism is `A.Dis` and it is what carried `Stardew` while it was specified and
 not built. ⭐ **All four items are live since 2026-09-21**, when
 [`software/stardew/docs/stardew.md`](../../stardew/docs/stardew.md)'s farm was built; `history.md` has
 what the greyed entry was for.
@@ -338,19 +336,14 @@ art — `monster`, `farm`, `world`, `pcs` — was **appended** to `mktbox.py`'s
 icon after it with its neighbour's picture, silently. ⚠ Art number 16 is `pinball`'s,
 whose program was retired; it stays in `ICON_NAMES` so that nothing after it is renumbered.
 
-⭐ **Every application wears one picture since 2026-09-30**: Haiku's generic application
-icon (`applications-other.svg`, `software/toolbox/reference/haiku/`, drawn by `mkshow.py`'s
-`icon_app`), art number 22 — `IC.App` in `desk.asm`, for all eight `A.Run` icons. It is
-what lets the icon cache hold every icon in both states in the room two strikes leave (§3.8).
-The programs' own pictures stay in `ICON_NAMES`, unused by the desktop.
-
 ⚠ **The column's pitch is 72 and not 80**, which is what makes six of them fit. An
 icon's cell is `GEO.ICONY+14` = 48 tall (the 32 × 32 art and its label), so a sixth at
 80 would start at 434 and end at **482** — two rows past `GEO.SCRH`. At 72 the column
 runs 34..441 and clears the bottom by 39.
 
 ⭐ **Pinball is `pcs`** (`software/pcs/docs/pcs.md`), Bill Budge's Pinball
-Construction Set. `A.Run` forks it with an empty command line, and
+Construction Set, and its art (`mkshow.py`'s `icon_pcs`, number 20) is a small table
+with the editor's hammer across it. `A.Run` forks it with an empty command line, and
 **`pcs` with no arguments is the editor for a person**: `demo2.pbt` off the card (the
 built-in table if the card has none), no frame budget, and `q` to come back here.
 
@@ -383,15 +376,14 @@ is not done.
 ### 3.5 What is left
 
 3. **The file manager (built 2026-09-21; §3.6).**
-4. **Windows that move (built 2026-09-22; §3.7) and close (2026-09-30).** Closing puts
-   back only what the window covered, one copy out of §3.7's store (§3.8's close box). The second window is
-   not built. Two windows with no clipping is whichever was drawn last (`v3show.py`'s
-   `stream_cmds` says so), which is why the move had to come first. Rename, copy and delete
-   after.
-   ⭐ **And §3.7's store is what unblocks the second window**: `SB` holds whatever
-   background is behind the manager, so another window under it is restored like anything
-   else. ⚠ What is *not* solved is the second window being dragged — one region is kept,
-   and it is the manager's.
+4. **Windows that move (built 2026-09-22; §3.7) and close.** The move is done; **closing
+   is not**, and neither is the second window it was blocking. Two windows with no
+   clipping is whichever was drawn last (`v3show.py`'s `stream_cmds` says so), which is
+   why the move had to come first. Rename, copy and delete after.
+   ⭐ **And §3.7's store is what unblocks the second window**, which is why the move came
+   first: `SB` holds whatever background is behind the manager, so another window under it
+   is restored like anything else. ⚠ What is *not* solved is the second window being
+   dragged — one region is kept, and it is the manager's.
 
 ### 3.6 The file manager — built
 
@@ -430,20 +422,6 @@ disagrees with it.
 so does select-look-open, and **neither needs the loop to measure time** — which it cannot
 do honestly, because a pass is `F$Sleep 1` plus whatever drawing the last event asked for.
 The same rule governs the desktop icons (§5 item 6).
-
-⭐ **A scroll arrow is one copy and one row.** The eleven rows that stay are already on the
-card, one row out of place, so `FScrUp`/`FScrDn` move them with a single `SS.Copy`
-(`FM.LW` × 11 rows = 330 × 198) and compose only the row the copy exposes, then the scroll
-bar. The selection moves with its row, because `fsel` is an entry, not a row, and the count
-does not change, so the status strip is not redrawn. ⚠ Scrolling up moves the rows *down*
-the screen onto themselves, so `vidcpy3.asm` stages that copy through rows 480–510; it is
-still one call. Measured: the list is finished **115 ms** after the press going down and
-**152 ms** going up (staged), and the scroll bar at **~180 ms**; the full `DrawList` it
-replaced is 2.09 s. ⭐ The bar is quick because CoArm's `FillRect` (`ca_scr.asm`, the
-toolbox's `TV.Rect`) sets the span writer up once for each strip up to 256 wide and then
-costs one `VDATA` store a row, with `WADV` 01 taking it to the next row. The bar is tall
-and narrow, so it was almost all set-up when the setup was paid per row. The rows after three scrolls down and one up are, pixel for pixel, the
-first listing's rows shifted by two.
 
 ⚠ **A click that lands while the manager is redrawing is lost.** The loop samples the
 button once a pass and a pass that repaints twelve rows is **2.09 s**, so a 120 ms click
@@ -567,8 +545,7 @@ data when the symptom is a wrong answer of the right shape.**
 
 #### The notch, and the tab's width
 
-⛔ **`tbox.asm`'s `TWin` makes the tab only `TextW(title) + TabXW` wide** (`TabXW` = 100,
-§3.8), so the window
+⛔ **`tbox.asm`'s `TWin` makes the tab only `TextW(title, bold) + 52` wide**, so the window
 is an **L** and the rectangle around it has a notch at the top right — background, not
 window. One copy of the bounding box carries that background to the new place, and ⛔
 **`DVac` cannot put it back**, because the notch at the *new* position is inside the new
@@ -577,9 +554,8 @@ box and `DVac` only restores old-minus-new.
 ⛔ **AND NOTHING HANDS THE TAB'S WIDTH BACK.** The toolbox escape interface is one-way and
 call 10's `TB.TW` lives in the toolbox's own RAM, so `desk` cannot ask how wide the tab it
 just requested came out. ⭐ **So it lays the title out itself**: `desk.asm` carries the
-regular face's 95 advance widths, generated by `mktbox.py --widths` from the same font the
-ROM is built with, and `TabWide` is `StrW`'s sum (the toolbox's `TextW`) plus `TabXW`.
-⭐ The same `StrW` sizes an icon label's selection ring. ⚠ The fallback is `Glyph`'s —
+bold face's 95 advance widths, generated by `mktbox.py --widths` from the same font the ROM
+is built with, and `TabWide` is `TextW`'s own sum plus 52. ⚠ The fallback is `Glyph`'s —
 a code outside 32–126 is *drawn* as `?` and so is *measured* as `?` — and it stops at 55
 characters because `DrawFiles` does. ⭐ Generated and pasted, exactly as `v3drag` carries
 `mklegs.py`'s table, and `checkmove.py` recomputes it from the font and fails if the two
@@ -645,78 +621,7 @@ of the run against the last one before the grab compares a picture with the poin
 against one without — it failed on a perfectly good drag, and the CRC differed by exactly
 those six rows.
 
-### 3.8 Two strikes, the tab, and the icon cache — built 2026-09-30
-
-⭐ **Every string on the desktop is black on white, `R.White`, opaque — and what is LIT is
-white on blue, `R.Sel`**, the way `tracker` lights its menus: two glyph strikes, which
-`Warm` builds before the first paint. The menu bar, the pull-downs, the icon labels, the
-tab's title, the list, the column header and the status strip are all one or the other:
-
-| | unselected | selected |
-|---|---|---|
-| a menu title or item | `R.White` on `C.White` | `R.Sel` on a `C.Sel` swatch |
-| a list row | `R.White` on `C.White` | `R.Sel` on a `C.Sel` row |
-| an icon label | `R.White` on its white box; a ring of `C.Desk` (i.e. none) | the same label, and a one-pixel `C.Black` ring, `StrW` wide + 2 |
-
-⚠ `R.Sel`'s paper is exactly `C.Sel`'s colour, so an opaque lit string is its swatch to the
-pixel. ⚠ The menus open on a **click**: while the button is held `Track` does nothing but
-drag the window, so a press-and-drag over a pull-down lights nothing.
-
-**The tab** (`tbox.asm` `TWin`; x from the tab's left edge, `TW` the title's width in the
-regular face):
-
-| columns | |
-|---|---|
-| 7–18 | the close box, as before |
-| 19–38 | solid `C.Tab` (`TabS` = 20) |
-| 39–54 | a fade to white: eight 2-column steps of `C.TabG` (`lerp(tab, white, (i+1)/9)`) |
-| 55 … TW + 62 | white, the title at 59 (`TabFA + TabF + TabP`), four columns of paper either side |
-| TW + 63 … TW + 78 | the same fade reversed |
-| TW + 79 … TW + 98 | solid `C.Tab` |
-| TW + 99 | the outline |
-
-So the tab is `TW + TabXW` wide, `TabXW` = 100, and `desk.asm`'s `TabWide` is the same sum
-(§3.7). An inactive tab uses the grey ramp (`C.GreyG`) for the fades. ⭐ **There is no zoom
-box**, and ⭐ **the close box closes**: `PressBody` asks `CloseHit` before `TabHit`, and a
-press inside `FM.X + 7`, `FM.Y − 15`, 12 × 12 (the drag offset applied) is `ActShut`, which
-prints `DESK-SHUT`. ⭐ **Closing is one copy**: the window's bounding box, `FM.W` ×
-`FM.TABH + FM.H`, comes back out of the backing store `SB` (§3.7), and nothing else on the
-desktop is drawn. The store always holds what is under the window: `PhotoB` takes it before
-the window is first drawn, and every drag step keeps the window inside the region and the
-region current. The desktop beside the tab is inside the box and in the store too, so the
-L needs no second rectangle. `Go > Close` is the same action. Measured on a scripted
-session: **51 ms** from the press to `DESK-SHUT`, and 55 ms after a drag; both times the
-screen matched the desktop before the window was opened, pixel for pixel, apart from the
-pointer.
-
-⭐ **Selecting an icon is copies, not a redraw** — the icon cache. Every icon's art is kept
-in the margin **twice**, unselected and selected, **keyed by art**: the eight applications
-share one picture (§3.4.1), so eleven icons are four arts and eight slots.
-
-| what | where (VRAM) | filled |
-|---|---|---|
-| art, slot k = 2 × j + selected, j the art's place in `iart` (`IC.NA` = 6 of them) | columns 640 + 32·k, rows 422–453; 32 × 32 | unselected: captured off the screen by the first paint (`IcPaint`). ⭐ Selected: drawn **straight into its slot** by `IcFill`, one art per pass of the event loop while nothing is held, pulled down or dragged |
-
-⭐ `IcFill` copies the unselected art's slot over the selected one and then asks the
-toolbox for the dark variant **keyed, at raw VRAM coordinates** (`Icon`'s `SEL` bit 1,
-`tbox.asm` `TIcon`): the two variants have the same transparent pixels, so what is left is
-exactly the dark art on the desktop's blue — what a capture off the screen would have held,
-without drawing it there first. A click then repaints only the old and the new selection
-(`PBIcon`): the art out of its slot, a `Rect` for the ring, and the label out of the
-`R.White` strike. Closing a pull-down (`IcDrop`) repaints only the icons its rectangle met.
-⚠ **An icon the file manager's window overlaps is drawn the old way and not kept**
-(`IcOver`), because what is under the art's transparent pixels there is window.
-
-⚠ **The cache lives in rows 422–453, in strike slot 2** (`proportional-font.md` §4.2):
-`desk` asks the toolbox for **two** slots (`SkLim 2`, toolbox call 15) and gives all three
-back before it forks a program and when it quits, and `DrawIcons` forgets the cache whenever
-the desktop is repainted after one. The labels are not kept: slot 2's other 19 rows hold
-six of the eleven, and a label out of the strike is a copy a glyph.
-
-Measured on a scripted session (the click's `ps2.txt` time to its `DESK-ICON` on the serial
-line): **62 ms** for the first click on `arm6309`, **94 ms** on `Paint`, **98 ms** on
-`Monster` and **101 ms** back on `arm6309` — against ~1.8 s before the cache. A pull-down's
-item lights as the pointer reaches it, and a list row's selection is one row repainted.
+---
 
 ## 4. What this costs the ROM, and the division of labour
 
@@ -812,10 +717,6 @@ Everything in §3 is an application and belongs on the card.
    would mean a repaint under ~150 ms, which is **fourteen times** what item 8's next
    step is worth on its own arithmetic.
 
-   ⚠ **The table was measured when an arrow repainted the whole list.** An arrow is one
-   copy and one row now (§3.6), a pass of ~0.46 s, so its threshold is lower and has not
-   been measured again; a directory change still repaints all twelve rows.
-
    ⚠ `run-v3files.sh` keeps its 4.5 s between clicks. Two seconds of margin over a
    threshold that is itself the draw time is what stops a bench failing because a row's
    name got one glyph longer.
@@ -873,14 +774,26 @@ Everything in §3 is an application and belongs on the card.
    run**. It is "pre-render the text against the background it will sit on", done in
    software — no glyph bank, no VRAM upload, no palette renumbering, no engine.
 
-   ⛔ **It is set wherever the desktop draws text**, and that is every string, all of it
-   `R.White` or, where it is lit, `R.Sel` (§3.8): the list's rows, the menus, the icon
-   labels, the tab's title and the two bars.
+   ⛔ **It is set where the background is uniform, known, AND is that ramp's paper** —
+   two call sites, the list's rows (`R.White` on `C.White`, `R.Sel` on `C.Sel`) and a
+   pull-down's items (`R.Panel`/`R.Dim` on `C.Panel`, `R.Sel` on `C.Sel`). The pixels
+   there are unchanged, because level 0 of the glyph now writes the byte the `Rect`
+   underneath had already written.
 
-   ⭐ **The four call sites that used to be left transparent are opaque now.** The icon
-   labels sit on their own white box on the wallpaper; the column header and the status
-   strip are drawn by `WBar`, which puts the text's 17-row box on the bar's top row and
-   then redraws the bar's two edges over it; the menu bar's titles are on white boxes.
+   ⚠ **Four call sites are deliberately left transparent, and three of them for one
+   pixel.** The font is **17 rows** and `tbox` paints the whole line box, so an opaque
+   line needs 17 rows of its own to land in:
+
+   | | why not |
+   |---|---|
+   | the desktop icons' labels | they sit on the **wallpaper**, and a selected one is drawn in the selection ramp over it. This is the case the flag would be visible in |
+   | the manager's column header | `FM.HH` is 17, so a box at `+1` runs to row 17 of a bevel whose rows are 0–16: it would take the bevel's own bottom shadow and bleed a row into the list |
+   | its status strip | `FM.SH` is 17. The same pixel |
+   | the menu bar's titles | `GEO.TITY` is 2, so the box ends on row 18 — which is `GEO.RULEY`, the `C.Frame` rule under the bar |
+
+   Together they are four calls against the list's twelve, so the cost of refusing them is
+   small; giving the header and the strip one more row each would recover it, and that is
+   a geometry change the benches read, not a flag.
 
    ⛔ **IT DID NOT CLOSE ITEM 7 — see the table there.** The threshold for a click
    surviving moved from 2.6 s to 2.2 s, which is exactly `DrawList`. **What is left is not
@@ -988,8 +901,11 @@ Everything in §3 is an application and belongs on the card.
    2. ⭐ **The icons are next**, because they are now 27 % of the repaint and they are the
       engine's own shape. Deciding it means deciding the palette question above (renumber
       to key on 0, or give the engine its own blobs in VRAM).
-   3. ⭐ **The window tab** — DONE: the title is `R.White` on a white band between two
-      fades (§3.8), so the most-drawn text in the GUI is out of the one strike.
+   3. ⭐ **Flatten the window tab** — gradient for two or three rows at each edge, a flat
+      band behind the text. `RPaper`'s `255` becomes a palette index, `F.Opaq` starts
+      working on the most-drawn text in the GUI, and the only case that wanted a colour
+      key for text goes away — and with it the palette renumber above.
+      [`proportional-font.md`](../../toolbox/docs/proportional-font.md) §4.4.
    4. ⭐⭐ ~~Then the three-way `TextAt` measurement, and one glyph blitted out of a
       strike~~ — **DONE 2026-09-22, and the strike is what shipped.** `Text` (call 0)
       takes it when the call is opaque and every glyph is inside the clip, and composes

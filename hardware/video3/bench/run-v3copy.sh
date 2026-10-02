@@ -12,7 +12,6 @@ cd "$(dirname "$0")/../../.."
 ROOT=$(pwd)
 SECS=${1:-4}   # the fill alone is ~1.2 s of machine time
 OUT=${OUT:-$(cd "$_here/.." && pwd)/build/v3copy}
-B=$OUT      # its assembly goes beside its output, in build/
 mkdir -p "$B" "$OUT"
 sh software/tools/fetch-a09.sh > /dev/null
 A09="${A09_DIR:-$(cd "$_here/../../.." && pwd)/.tools/a09}/a09"

@@ -481,7 +481,6 @@ def ui_model(gestures, db, mag=None, disk=None, world=None):
             if k is not None:
                 op = [mkpcs.PE_DRAGP, obj, k, rwx, rwy]
                 recs.append([tool, px, py, rx, ry] + op + [_op(db, op)])
-    mag['tool'] = tool
     return recs
 
 
@@ -708,25 +707,6 @@ def ui_session(vram, script, base=None, magnify=False, card=None, start=None,
     # time and is not in VRAM.
     fb, w, h = mkpcs.render_table(db.pak, db.objs, layer=mag['layer'])
     table = bytes(fb)
-    # ⭐ THE VERTEX DOTS (pcsui.inc PtSync): with the pointer, the scissors or
-    # the hammer the tool and no panel up, every POLYGON and B-POLYGON vertex
-    # carries a 6 x 6 PCC.Dot square, its corner one world unit up-left and
-    # kept on the table - the first 1,023 of them, in object order.
-    nd = 0
-    if (mag.get('tool') in (ED_PTR, ED_CUT, ED_HAM) and not mag['up']
-            and not disk.up and not wp.up):
-        for o in db.objs:
-            if o.objid not in (K.POLY, K.BPOLY):
-                continue
-            for vx, vy in zip(o.x, o.y):
-                if nd >= 1023:
-                    break
-                cx = 2 * max(0, min(mkpcs.TW - 3, vx - 1))
-                cy = 2 * max(0, min(mkpcs.TH - 3, vy - 1))
-                for yy in range(cy, cy + 6):
-                    fb[yy * w + cx:yy * w + cx + 6] = bytes([pcspal.UI_DOT]) * 6
-                nd += 1
-        print('ok    the model puts %d vertex dots over the table' % nd)
     if mag['up']:
         # ⭐ Still up: its frame is on the table and the fat bits are in the kit
         pcsmag.frame(fb, w, *mag['box'])
