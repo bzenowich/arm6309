@@ -255,3 +255,23 @@ The discipline the other three scenes keep, and ⭐ **two claims they could not 
    that asks for the demo by name gets it; a call with no names still builds a card
    without it. The two lists are deliberately not derived from one another
    (`mksddisk.sh`'s own note), so this is a one-word change somebody has to make.
+
+---
+
+## 7. Ground tiles — grass and dirt paths in eight directions
+
+⭐ **Started 2026-10-02, and not yet used by the scene.** The farm in §3 is one
+continuous-tone picture dithered to the palette; a world assembled from tiles is the
+step after it. `bench/mktiles.py` draws the first set, **32 × 32**, into
+`bench/tiles/` — `ground.png` (indexed), `ground.json`, and `ground-demo.png`, a
+20 × 12 field built from the sheet with paths in all eight directions.
+
+| | |
+|---|---|
+| **How a tile is chosen** | by its **four corners**, not its neighbours. Terrain is assigned to the grid's *vertices*; code = `TL + 2·TR + 4·BL + 8·BR` (1 = dirt). A path is a run of dirt vertices and the map picks every tile from that alone |
+| ⭐ **Two of every code, picked at random** | sheet tiles `2·code` and `2·code + 1` have the same corners and so the same edges, and differ inside: their own texture, decorations, and path **outline** in the middle of the tile. The map places either at random — ⚠ by a hash of the cell, so a tile does not change when its screen is redrawn. `ground.json`'s `variants` gives the pair for each code |
+| **Eight directions** | a run along a grid line gives a straight path **28 px** wide, centred on the line; a run along a diagonal crosses saddle tiles (codes 6 and 9), drawn as a connected 45° strip **≈ 20 px** wide. Bends are 45° chamfers. ⚠ The √2 is not a tuning choice: every shape must cross a tile edge at the same distance from its dirt corner, so a 45° strip's half-width is fixed at that distance ÷ √2, and a round vertex makes a bead at every vertex (both were drawn) |
+| **The sheet, 41 tiles** | the 16 codes × 2; the two saddles drawn as separate blobs (`c09a/b-split`, `c06a/b-split`, for two paths that only touch) × 2; and five **accents** — grass with tufts, flowers or stones, dirt with pebbles or cracks — for placing by hand, which the random pick never chooses |
+| ⛔ **Seamless by gate, not by eye** | `mktiles.py --check`. For **every pair of tiles, variants included, that can be neighbours in all eight directions**, tile A's field carried across the shared edge must be tile B's own, over the pixels the edge shading reads; every variant's texture must *be* the shared texture on the edge pixel; no decoration may enter the 4-px ring; and the two variants of a code must differ in ≥ 40 % of their interior. ⛔ Its first form compared assembled maps against a "global" render that used each tile's own formula — **it passed four mutations that broke the seam**. The present gate fails all six tried (a vertex reach past the tile, no edge clamp, a saddle term that does not vanish at the edge, decorations on the ring, a variant outline reaching the edge, two identical variants) |
+| ⚠ **Outline and texture are shared differently** | the dirt/grass **outline** is shared within 4 px of an edge, because a neighbour's shading reads it across the edge. The **texture** is shared only on the edge pixel itself and becomes the variant's own within 3 px, because no neighbour reads a pixel's colour. A 4-px shared texture ring drew the grid: first as a motif repeating every 32 px, then, toned down, as flat lanes. Both textures are weighted to fine noise for the same reason: with two variants, any large shape in one becomes a motif |
+| ⚠ **The palette** | 19 visible entries (grass ×7, dirt ×6, stone ×3, flowers ×3) in 8-bit RGB, flat pixel-art ramps, **not yet placed in the LUT**: §2's 1..200 are the dithered farm's. Where they go is decided when the world is built from tiles. No tile uses entry 0, the key |
