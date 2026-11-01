@@ -23,9 +23,9 @@
 * WHAT IT DOES, in order:
 *   1.  writes a map, leaves boot mode, and then USES that map -- the stack and
 *       the variables through block 6, the card's VRAM window through block 1
-*   2a. ⭐ eight palette entries with PIDX left to auto-increment, written at
-*       the TOP OF THE ACTIVE AREA so the commit takes v3host's HLOAD path and
-*       not its VBLANK one -- which is the difference that matters (see below)
+*   2a. ⭐ eight palette entries written at the TOP OF THE ACTIVE AREA, so the
+*       commit takes v3host's HLOAD path and not its VBLANK one -- which is the
+*       difference that matters (see below)
 *   2b. 256 palette entries through PIDX/PDATL/PDATH, entry i = $(~i)(i), so a
 *       displayed pixel names the index it came from
 *   3.  eight direct VDATA writes, and eight post-incrementing VDATA reads back
@@ -41,7 +41,10 @@
 * the whole 640 x 200 picture: what this ROM did not draw is the background the
 * bench put in VRAM before reset, and what it drew is below.
 *
-* ⛔ WHAT IT FOUND, 2026-09-19, and why 2b writes PIDX for every entry.
+* ⭐ PIDX DOES NOT COUNT, since 2026-10-05 (plan 10): both bytes are '574s, so
+* every entry here writes its own index.
+*
+* ⛔ WHAT IT FOUND, 2026-09-19, while PIDX still auto-incremented.
 * Outside VBLANK the posted palette commit fires on EVERY DOT of HLOAD rather
 * than once: v3host holds PPEND with `PPEND & ~PS0`, so PS0 is set again on
 * HLOAD's second dot, the LUT is written twice one dot apart and PIDXCE steps
@@ -49,7 +52,7 @@
 * writes 479 entries at every other address, wraps, and comes back over the
 * ones it got right. 2a asks that question once, deliberately and in one
 * place; 2b writes the index itself so that the picture does not depend on the
-* answer.
+* answer. The double commit is fixed, and the counter has since gone.
 *
 * ⚠ THE POLLING LOOPS HERE ARE UNBOUNDED, and deliberately: this is the
 * machine's software, and software polls a status bit.  The BENCH is what
@@ -84,7 +87,7 @@ WPTR2   EQU     VBASE+$0A       A18..A16
 WADV    EQU     VBASE+$0B       00 continue, 01 next row same column, b2 step by two
 VDATA   EQU     VBASE+$0C       the VRAM byte at WPTR, either way, post-increment
 VSTAT   EQU     VBASE+$0D       b7 SPANBUSY b6 VBLANK b5 HBLANK b4 CBUSY b1 PBUSY b0 IRQ
-PIDXL   EQU     VBASE+$0E       palette index, 16 bits, ++ after PDATH
+PIDXL   EQU     VBASE+$0E       palette index, 16 bits; does not count
 PIDXH   EQU     VBASE+$0F
 PDATL   EQU     VBASE+$10       GGGBBBBB
 PDATH   EQU     VBASE+$11       RRRRRGGG -- the write posts the commit
@@ -202,12 +205,12 @@ mapl    lda     ,u+
         sta     SIMPORT
 
 *==============================================================================
-* 2a. ⭐ THE AUTO-INCREMENT, ON PURPOSE AND OUT OF VBLANK.
+* 2a. ⭐ THE POSTED COMMIT, ON PURPOSE AND OUT OF VBLANK.
 *
-*     plan 10: "PIDX is 16 bits -- the whole LUT.  Auto-increments after PDATH",
-*     and 13.1's commit is posted to the next HLOAD with PBUSY covering it.  So
-*     eight entries written back to back, with PIDX set ONCE, must land at eight
-*     consecutive LUT addresses.
+*     plan 10: "PIDX is 16 bits -- the whole LUT", and 13.1's commit is posted
+*     to the next HLOAD with PBUSY covering it.  So eight entries written back
+*     to back, each with its own index, must land at eight LUT addresses and
+*     nowhere else -- a commit that fires twice writes one twice.
 *
 *     ⚠ THE TIMING IS THE EXPERIMENT.  The commit has two paths (v3host):
 *     PDGO & VBLANK commits immediately, and PPEND waits for HLOAD.  A short
@@ -224,16 +227,15 @@ mapl    lda     ,u+
         jsr     wvbloff         ... and for it to end: the active area starts
         lda     #$01
         sta     PIDXH
-        clra
-        sta     PIDXL
         clrb
-inclp   lda     #$A0
+inclp   stb     PIDXL           the index, every entry: PIDX does not count
+        lda     #$A0
         pshs    b
         adda    ,s
         sta     PDATL
         lda     #$B0
         adda    ,s+
-        sta     PDATH           the write posts the commit, and PIDX steps
+        sta     PDATH           the write posts the commit
         jsr     wpal
         incb
         cmpb    #8
@@ -249,11 +251,7 @@ inclp   lda     #$A0
 *     high byte says the entry was not something else's.  The bench checks all
 *     256 out of the LUT array as well, which is a path the ROM cannot see.
 *
-*     ⚠ AND PIDX IS WRITTEN FOR EVERY ENTRY rather than left to step itself.
-*     Software that meant to use the auto-increment would write two registers
-*     an entry instead of four; this writes four, so that 2a's question is
-*     asked once, in one place, and the picture below does not depend on the
-*     answer.
+*     PIDX is written for every entry: it does not count (plan 10).
 *==============================================================================
         clra
         sta     PIDXH

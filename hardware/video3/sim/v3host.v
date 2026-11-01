@@ -46,11 +46,9 @@ module v3host (
     output wire PS0,
     output wire PS1,
     output wire PS2,
-    output wire PS3,
     output wire PALTURN,
     output wire PBUSY,
     output wire LUTWE,
-    output wire PIDXCE,
     output wire VDSEL,
     output wire VPORT,
     output wire WSTBV,
@@ -111,7 +109,6 @@ module v3host (
   reg  r_PS0;
   reg  r_PS1;
   reg  r_PS2;
-  reg  r_PS3;
   reg  r_WPQ;
   reg  r_RDVALID;
   reg  r_RPQ;
@@ -127,7 +124,6 @@ module v3host (
   assign PS0 = r_PS0;
   assign PS1 = r_PS1;
   assign PS2 = r_PS2;
-  assign PS3 = r_PS3;
   assign WPQ = r_WPQ;
   assign RDVALID = r_RDVALID;
   assign RPQ = r_RPQ;
@@ -172,14 +168,10 @@ module v3host (
          (PPEND)
          | (PS0)
          | (PS1)
-         | (PS2)
-         | (PS3);
+         | (PS2);
   // EXTERNAL
   assign LUTWE =
          (PS1);
-  // EXTERNAL
-  assign PIDXCE =
-         (PS3);
   // buried
   assign VDSEL =
          (IOSEL & A6 & A5 & ~A4 & A3 & A2 & ~A1 & ~A0);
@@ -271,7 +263,7 @@ module v3host (
   // EXTERNAL
   assign CWLOAD =
          (CROWADV)
-         | (~CBUSY);
+         | (~CBUSY & ~SPANBUSY);
   // EXTERNAL
   assign CDONE =
          (CROWADV & CHLAST);
@@ -372,8 +364,6 @@ module v3host (
          (PS0);
       r_PS2 <=
          (PS1);
-      r_PS3 <=
-         (PS2);
       r_WPQ <=
          (WSTBV);
       r_RDVALID <=

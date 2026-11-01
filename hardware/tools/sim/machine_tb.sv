@@ -126,7 +126,7 @@ module machine_tb;
   wire [24:0] pa;
   wire n_iosel, n_iopage_bp, wait_asserted, card_drives;
   wire bus_conflict, pa_conflict;
-  wire FBA_FIGHT, DBUS_FIGHT, LUTA_FIGHT, IDB_FIGHT, IDB_FLOAT, LANE_FLOAT, RANK_FIGHT, BCAST_FIGHT;
+  wire FBA_FIGHT, DBUS_FIGHT, LUTA_FIGHT, IDB_FIGHT, IDB_FLOAT, LANE_FLOAT, BCAST_FIGHT;
 
   // SERIAL: the TL16C550C console at $FF38. Only +scenario=nitros9 addresses
   // it; boot.asm never does, so the seven boot runs are the machine they were.
@@ -177,7 +177,7 @@ module machine_tb;
   // ⭐ AND THE SEVEN THE CARD REPORTS ITSELF, which no single part of it can
   // see (video3_card.v). machine.v's card had one of these; this one has
   // seven, so they are counted rather than latched.
-  int n_fba = 0, n_dbus = 0, n_luta = 0, n_idbf = 0, n_idbz = 0, n_lane = 0, n_rank = 0, n_bcast = 0;
+  int n_fba = 0, n_dbus = 0, n_luta = 0, n_idbf = 0, n_idbz = 0, n_lane = 0, n_bcast = 0;
   always @(posedge CLK25) begin
     if (bus_conflict)      saw_bus_conflict = 1;
     if (pa_conflict)       saw_pa_conflict  = 1;
@@ -188,9 +188,20 @@ module machine_tb;
       if (IDB_FIGHT)  n_idbf++;
       if (IDB_FLOAT)  n_idbz++;
       if (LANE_FLOAT) n_lane++;
-      if (RANK_FIGHT) n_rank++;
       if (BCAST_FIGHT) n_bcast++;
     end
+  end
+
+  // ⭐ EVERY LINE IS 800 DOTS, HSYNC TO HSYNC, outside VSYNC. v3dot's window
+  // shift moves HSYNC by the fine scroll and takes a new scroll only on line
+  // 1, so the one line allowed another period is inside VSYNC.
+  int n_hper = 0, hs_dots = 0; bit hs_prev = 0, hs_seen = 0;
+  always @(posedge CLK25) if (n_reset) begin
+    hs_prev <= HSYNC;
+    if (HSYNC && !hs_prev) begin
+      if (hs_seen && hs_dots + 1 != 800 && !VSYNC) n_hper <= n_hper + 1;
+      hs_seen <= 1; hs_dots <= 0;
+    end else hs_dots <= hs_dots + 1;
   end
 
   // How much of the run the card spent holding the CPU. graphics.md 7.4's
@@ -1423,13 +1434,10 @@ module machine_tb;
       bad = 0;
       for (i = 0; i < 256; i++)
         if (m.card.peek_lut(i) !== {i[7:0], i[7:0]}) bad++;
-      /* ⛔ THE INDEX IS WRITTEN FOR EVERY ENTRY, and boot.asm's section 3
-       * says why: outside VBLANK v3host's posted commit fires on every dot of
-       * HLOAD, so PIDX steps twice and a load that leans on the
-       * auto-increment lands at every other address. v3machine_tb section 2a
-       * is where that question is asked on purpose; this ROM does not depend
-       * on the answer, and the claim here is that sub-palette 0 is the
-       * identity map the picture below is read through. */
+      /* ⛔ THE INDEX IS WRITTEN FOR EVERY ENTRY: PIDX is two '574s and
+       * does not count (plan §10, since 2026-10-05). v3machine_tb section 2a
+       * asks the posted commit's question on purpose; the claim here is that
+       * sub-palette 0 is the identity map the picture below is read through. */
       ok(bad == 0,
          $sformatf("every entry of sub-palette 0 holds what was written (%0d wrong)", bad));
       ok(m.card.peek_lut('h100) === 16'h0000 && m.card.peek_lut('h1FF) === 16'h0000,
@@ -1849,7 +1857,7 @@ module machine_tb;
     ok(n_idbf == 0, $sformatf("never two drivers on the card's internal data bus (%0d dots)", n_idbf));
     ok(n_idbz == 0, $sformatf("and nothing ever sampled it undriven (%0d dots)", n_idbz));
     ok(n_lane == 0, $sformatf("no byte was written from a lane nothing drives (%0d dots)", n_lane));
-    ok(n_rank == 0, $sformatf("each chip's two fetch ranks: exactly one on, always (%0d dots)", n_rank));
+    ok(n_hper == 0, $sformatf("every line outside VSYNC is 800 dots, HSYNC to HSYNC (%0d are not)", n_hper));
     ok(n_bcast == 0, $sformatf("the broadcast: exactly one of v3host and v3walk on each net, always (%0d dots)", n_bcast));
     ok(omr_mismatch == 0,
        $sformatf("⭐ and the dot that shows is exactly the connector's BLANK two dots late, for the whole run - which is what makes the capture above a function of the four signals that leave the card (%0d dots disagree)",

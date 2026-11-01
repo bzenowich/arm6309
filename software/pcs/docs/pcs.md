@@ -129,7 +129,7 @@ this is a port slip in the *original*; it is reproduced, written as one constant
 | ⭐⭐ **The original's 1bpp art renders VERBATIM, in colour** | `WM.Mask` takes the CPU's written byte *as a bitmap* and expands it to 8 pixels choosing `WFG`/`WBG`; `WM.Sprite` writes **nothing** for a 0 bit. So `DRAWBITS`, `XOFFDRAW` and `MASKS` collapse into one span write — **8 pixels a store, with transparency, in any colour** |
 | ⭐⭐ **A third of the 6502 does not port at all** | `HDIV8`/`HMOD8`, `LEFTMASK`/`RIGHTMASK`, `XOFFDRAW`'s shifter and the 6,144-byte `GPAK.OBJ` table of x÷8, x mod 8 and row addresses. **Chunky 8 bpp has no shift**: `WPTR` is a byte address *is* a pixel address, and a row is `(y << 10) + x`. The port carries ONE `px` where the Atari had `HDIV8` and `HMOD8` |
 | ⭐ **The screen is not in our address space** | the Atari spent 7.5 KB of 48 on the framebuffer and had to overlay `EDIT`/`WIRE`/`DISK`. **We have the whole 64 KB, and no overlays** |
-| ⭐ **The margin is 196 KB of free VRAM** | columns 640–1023 × 512 rows. The editor composes its repaints there, and a dragged part and what is under it (§8) |
+| ⭐ **The margin is 196 KB of free VRAM** | columns 640–1023 × 512 rows. The editor composes its repaints there, and a dragged part and what is under it (§8). ⭐ **During a game all of rows 0–479 is the game's**: the table without its parts (the *plate*, columns 640–959), and in columns 960–1023 every flipper frame at 8 bpp (rows 0–399, the *flipper cache*) and the strip a band is composed in (rows 400–479) — `pcsplate.inc`, §8. The score strip is at row 482 |
 | ⛔ **No XOR** | §2 |
 | ⚠ **A click can be missed** | a polled loop that repaints or scan-converts cannot see the button while it works, so the editor **queues** it: the left button's changes are sampled once a frame inside `PCWait` and once a scanline inside the scan converter, and `UIPoll` hands them out before it looks at the live mouse (§8) |
 | ⭐ **The margin below row 320 is ours as well** | the ROM toolbox's glyph strike (column 640, rows 320–472) belongs to the screen it was built for and is dropped whenever the display screen changes. `pcs` `DWSet`s a screen of its own and writes no window text through the toolbox, so no strike is ever built there — and the kit's cache (`KitBin`, §8) lives at columns 640–1023, rows 320–481 |
@@ -340,7 +340,10 @@ down to 1, so ⭐ every score is a multiple of ten, exactly as on the machine it
 
 **Sound** is one POKEY channel: seven effect sequences of warbling note pairs, 108 bytes of
 effects plus 96 of notes. They port as square tones on one channel of the audio card,
-keeping the wiring kit's eight-way assignment.
+keeping the wiring kit's eight-way assignment. ⚠ **A game plays them silent since
+2026-10-02** (`PGGame` leaves `sndon` clear): the player heard static, seconds late, that
+followed the game, and `SNSlice` busy-waits every note inside the tick. `PBSound` still
+keeps `series`/`slic`, which is what the `m4` gate compares.
 
 ⛔ **There is no tilt and no nudge in the Atari version** — none anywhere in the sources. So
 the mouse has nothing to do during play, and the keyboard carries flippers and plunger.
@@ -417,7 +420,8 @@ and `m4` proves the physics frame for frame, so the same play costs the same cyc
 and past `PG.MaxV` the game slows.
 
 ⭐ **The ball is the card's sprite during a game, and it moves every VBL** (2026-10-01).
-The Apple drew the ball every tick. The port repaints the table ~15 times a second, and a
+The Apple drew the ball every tick. The port repaints the table once a pass, every 2–5
+frames while the flippers are mashed (§8), and a
 fast ball (47/32 px a tick, ~280 ticks a second) moves ~27 world pixels, 54 on the screen,
 between two repaints, so the ball is not drawn by the repaint at all:
 
@@ -431,22 +435,20 @@ between two repaints, so the ball is not drawn by the repaint at all:
   `(X1, Y1)` each time the ticks it has charged cross another `PG.Vbl`, stamped with
   `pglf` less the VBLs `pgbud` still owes (`SQQue`, 16 entries).
 - `SQPoll` runs whenever the game waits: on the card (`PCWait`), for a VBL (`PGPace`), and
-  after each queued position. It shows the newest entry that is **`SQ.Lat` = 8 VBLs** old.
+  after each queued position. It shows the newest entry that is **`SQ.Lat` = 5 VBLs** old.
 - The ticks arrive a pass at a time, all at once, and are wanted one a frame. So the
-  sprite runs 8 frames (133 ms) behind the simulation. A pass shorter than that never
+  sprite runs 5 frames (83 ms) behind the simulation. A pass shorter than that never
   stalls the ball, and a longer one makes it jump rather than lag further.
 
-⚠ **Measured on the host emulator** (2026-10-01, `demo2`, mode 20, a script that mashes
-both flippers): the sprite is written ~45 times a second, and 88 % of the intervals are
-one frame. The rest are mostly 2–4 frames, with a few of 12–14 when a flipper repaint
-outlasts the 8. Before the queue, the ball moved ~11 times a second. With `SQ.Lat` = 6 the
-1-frame share was 83 %, and with 12 it was 87 %.
-With the ball in play and the flippers left alone, 99 % of the intervals are one frame.
+⚠ **Measured on the host emulator** (2026-10-02, `demo2`, mode 20, a script that mashes
+both flippers, with the plate repaint and the flipper cache of §8): 96 % of the sprite's
+intervals are one frame, and the rest are mostly 2. With the flippers left alone it is
+99 %. `SQ.Lat` = 4 gave 88 % while mashing, and 6 gave 97 %.
 ⭐ **Moving the mouse costs the game nothing measurable.** A script that moves it every
 frame for 24 s gave 28.8 ball moves a second, and the same play with the mouse still gave
 28.6, with the same gap histogram. The PS/2 mouse sends at most one 3-byte packet a frame.
 
-⚠ **The ball runs 8 frames behind the flippers.** A flipper is drawn by the repaint at the
+⚠ **The ball runs 5 frames behind the flippers.** A flipper is drawn by the repaint at the
 pass's end, so its picture is the simulation's present. ⚠ During a game the mouse has no
 pointer, because the sprite is the ball.
 
@@ -587,25 +589,46 @@ the answer.
   is compared at the repaint, and a part that differs damages where it **was drawn** and
   where it **is**. `PBPlay2` takes the record for the table as keyed. One tick a repaint
   (the bench's `Play`) finds exactly the damage the tick made.
-  ⭐ **The damage is four rectangles, and each is composed in the margin.** A part's
+  ⭐ **The damage is four rectangles, and each is put back from a PLATE.** A part's
   rectangle is its top row down the height of **the tallest frame of its own template**,
   and its left column across **the widest**, plus a column either side (`PBDmP`, off
   `PCPIdx`/`PCFrm`) — the ball's is seven rows by ten columns. A rectangle widens a band
-  whose rows it touches, else takes an empty one, else widens the last (`PBDmR`). Each band
-  is composed off-screen at columns 640..1023 in chunks of at most 160 world rows
-  (`PBRepB`), then copied onto the table by the copy engine in one rectangle, so a
-  repaint never shows a wiped band. ⭐ **Only the band's columns** (`pcxl`..`pcxr`): the
-  wipe, the spans (`PCSpn` clips), the pictures (`PBArt` skips one outside) and the copy
-  back all stop at the window. A picture half in it is blitted whole, and what lands
-  outside is margin that is never copied.
+  whose rows it touches, else takes an empty one, else widens the last (`PBDmR`).
+  ⭐⭐ **The table under the parts never changes during a game**, so it is painted once,
+  when the game starts (`PLMake`, from `PGZero`): wiped and painted, every span and the
+  free-hand layer, with no pictures, into the margin at (640, 0) — the *plate*. A band
+  (`PBPnt` → `PLBand`, `pcsplate.inc`, library 3) is then composed in the 64-column strip
+  at (960, its own rows), a chunk of at most 64 card columns at a time: the plate's chunk
+  copied into the strip, every picture that reaches it drawn over it, and the strip
+  copied onto the table — two copies of the engine and the pictures, and never a wiped
+  band on the screen. ⚠ The strip is 64 × 80 at (960, 400), so a band taller than 80
+  rows is composed in row chunks as well.
+  ⭐⭐ **A flipper is one copy of the engine** (`PLHit`): `PLCache` draws every frame of
+  the four flipper templates (32 frames, 19,136 bytes) at 8 bpp into columns 960–1023,
+  rows 0–399, with `WM.Mask` and `WBG` = 0, in the colour the table's first flipper of
+  that template is drawn in. A flipper is then copied out of it with `WM.Sprite`, which
+  skips index 0 exactly as the 1 bpp blit skips a 0 bit, clipped to the chunk by the
+  copy's rectangle. A flipper in another colour, or a frame that did not fit, goes
+  through `PLBlit`. The other parts' frames are not cached: they rarely change, and all
+  98 frames are 56,480 bytes, which the margin does not have beside the plate. ⭐ **The strip's columns are clipped to the pixel** (`PLBlit`): a
+  byte-column half in the chunk is masked, because `WM.Sprite` writes nothing for a 0 bit,
+  and a write past column 1023 would wrap into column 0 of the same row — the screen.
+  ⭐ **The pictures are found once a band, not once a chunk** (`PLCand`): the band's
+  candidates go in a 32-slot list, and a part whose top row and left column put it
+  further from the band than the biggest frame there is (`PC.FrmH`, `PC.FrmW`, emitted by
+  `mkpcs.py`) is never resolved at all. More than 32 and every chunk walks every part.
+  ⚠ **The plate overwrites the kit bin's cache**, so `PLMake` clears `kcok` and the
+  editor draws the bin again when the game ends. The bench's `Play` (mode 4), which has
+  no `PGZero`, gets a plate from its first `PBPnt` (`plok`).
   ⭐ **`PCBlit` works down the columns**: it culls a picture wholly outside
   `pcclo`/`pcchi` before touching the card, clips the top and bottom by arithmetic, and
   sends each byte-column as one pointer and `bh` `VDATA` stores under `WADV` 01 (next
   row, same column). ⭐ `PCIsB` reads the part's kind out of `objkind`, a table
   `PKColrs` fills when a table is keyed, instead of walking the object area per picture.
-  ⭐ Together (2026-09-25, `demo2`): a ball-only repaint ~8–27 ms and a flipper repaint
-  118–142 ms. After a whole ball of play the table is bit-identical to the table at rest,
-  but for the mouse pointer.
+  ⭐ **Measured** (2026-10-02, `demo2`, mode 20, both flippers mashed): a repaint is
+  3–36 ms, median 23, and a pass runs every 2–5 frames, mostly 3. Finding the pictures
+  (`PLCand`, `PBCur`, `PBArtI`) is now the biggest part of a repaint, ~10 % of the
+  game's time; the simulation is about half of the rest.
 - ⛔ **Every exit puts the card's write state back** (`Bye`): `WADV` 00 and `CTRL`'s
   WMODE bits as `Claim` found them, before the claim is released. PLAY ends on `WADV`
   01, and the toolbox and CoArm assume 00 - a desk repainting over it drew its whole
@@ -622,12 +645,10 @@ the answer.
 - ⚠ **Whether a VRAM pointer's auto-increment carries out of a row** is an open question
   about the card or the emulator's model of it. The bench's streams reposition at every row
   boundary, so they do not depend on the answer — but `graphics.md` §19 should settle it.
-- ⚠ **The flippers still move ~15 times a second** (§5b): the ball is the sprite and
-  moves every VBL, but a flipper is a repaint. Only a faster repaint closes it, and that
-  would also shorten the ball's 8-frame lag. A flipper repaint is 118–142 ms, of which the span walk
-  (`PCRow`, `PCSpn`, `PCIsB`, `PCFill`) is ~30 % — it walks every record on a row whatever
-  the window — and resolving every part's picture per band before rejecting it (`PBArtI`,
-  `PBCur`, `PBArt`) ~20 %.
+- ⚠ **A flipper still moves once a pass, every 2–5 frames while both are mashed** (§5b):
+  the ball is the sprite and moves every VBL, but a flipper is a repaint. What is left is
+  the simulation (about half the time) and finding the pictures (`PLCand` walks the whole
+  run chain for each band, through `PBCur`).
 - ⭐⭐ **The editor's database operations agree with the model** (`m6`, in the default
   bench). The twelve-edit session (two parts out of the bin, a drag, a vertex moved, one
   pasted and cut again, three paints, a delete, and two edits that must be refused)
@@ -713,7 +734,7 @@ the answer.
   script for it begins `origin 0 0`.
   ⭐⭐ **PLAY, and back to the editor with the table intact** (`EdPlay`). The kit is
   cleared and `PGPanel`'s score strip (BONUS X / BONUS / BALL) drawn where it was — each
-  number composed on a blank strip in the margin and copied over the last (`PGNums`) — as
+  number composed on a blank strip at row 482, below the picture, and copied over the last (`PGNums`) — as
   the original blanked its bin, with the table's title above it (§5); the game is `pcs 20`'s, mouse and all (`status.md`
   §4); `q` or the fifth ball ends it. ⭐ **The table comes back as it was left, not as
   the game left it**: a game borrows every part's `L[8]` and runs every INIT proc, and

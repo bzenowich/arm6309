@@ -16,7 +16,6 @@ import { toCupl, type Merged } from "../../tools/gal/jedec/cupl"
 import type { Cell } from "../../tools/gal/jedec/assemble"
 import { BROADCAST, decodeCells, type RegName } from "./regmap"
 import { counterTerms, loadable } from "../../tools/gal/jedec/counter"
-import { sop } from "../../tools/gal/jedec/truth"
 
 /* ⭐ The sprite's shift registers are four '165, two cascaded a plane
  * (partition.md §8's escape, which §5 risk 3 made a requirement): with them in
@@ -57,8 +56,8 @@ const vcount: Cell[] = [
 
 /* -- CTRL, and the two bits of HSCROLL this part duplicates ---------------
  *
- * signals.md §3.4: HSCROLL[1:0]'s consumers - the fetch-rank enables and the
- * dot phase - are here, while the register lives on v3scan.  Both parts are on
+ * signals.md §3.4: HSCROLL[1:0]'s consumer - the window shift, below - is
+ * here, while the register lives on v3scan.  Both parts are on
  * the register bus, so one CPU store writes both copies: two macrocells and no
  * pins.  graphics.md §8.2 went the same way for a harder reason. */
 const ctrl: Cell[] = [
@@ -73,6 +72,18 @@ const ctrl: Cell[] = [
     return reg(n, [`LDCTRL & D${b}`, `${n} & !LDCTRL`])
   }),
   ...[0, 1].map((b) => reg(`HS${b}`, [`LDHSL & D${b}`, `HS${b} & !LDHSL`])),
+  /* ⭐ AND THEIR SHADOW, which is what the window shift reads. The shift
+   * moves HSYNC, so a fine scroll that changed mid-line would hand the monitor
+   * one line up to three dots short or long - and one that changed between a
+   * window's set and its clear could miss an edge altogether. So HSL takes HS
+   * once a frame, on the first dot of line 1 (HSLD), where every window of
+   * the line before has closed and every one of this line is still to come -
+   * so the one line whose period moves is line 1's, inside VSYNC.
+   * ⚠ The coarse scroll is v3scan's and is taken every line: a scroll
+   * written outside vertical blanking tears for one frame, by up to three
+   * pixels. Write HSCROLL in the blank - which a tear-free scroll does anyway. */
+  reg("HSLD", ["LINETICK & VSYNC & !VC0"]),
+  ...[0, 1].map((b) => reg(`HSL${b}`, [`HSLD & HS${b}`, `HSL${b} & !HSLD`])),
   /* ⭐ AND HSCROLL[2], for tile mode's cell phase (graphics.md §6.4.9: the map
    * access runs a slot earlier when the column counter's cells start half a
    * cell into a slot pair). One more duplicate, for the same reason as the two
@@ -156,35 +167,57 @@ const sprite: Cell[] = [
  *   VSYNC    `VC1 # VC2 # VC3` in the 525-line family, which is not a range
  *            at all - it is high for most of the frame
  *
- * HC counts SLOTS of four dots, 0..199 (HLAST is 199), so the line is:
- *   HC   0.. 23   HSYNC          96 dots
- *   HC  24.. 35   back porch     48
- *   HC  36..195   ACTIVE        640
- *   HC 196..199   front porch    16   = 800
+ * HC counts SLOTS of four dots, 0..199 (HLAST is 199): 800 dots, of which
+ * HSYNC is 96, the back porch 48, ACTIVE 640 and the front porch 16 - placed
+ * at dot resolution by the window shift, below.
  *
- * ⭐ ACTIVE IS A REGISTER, set on the tick that ends slot 35 and cleared on
- * the one that ends slot 195. As a decode it was `HC >= 36 AND NOT HC >= 196`,
+ * ⭐ ACTIVE IS A REGISTER. As a slot decode it was `HC >= 36 AND NOT HC >= 196`,
  * and CUPL substitutes an intermediate into every product that reads it - so
  * ACTIVE, HBLANK, BLANK and the sprite counter's enable each carried the
  * comparators' whole sum, and one term more in HC >= 36 (HC 40..43, 0010 10xx,
  * matched none of the old four: every line blanked sixteen pixels in, which
  * v3card_tb's first frame showed and v3dot_tb alone did not) was enough for
  * the fitter to refuse the part. A register costs one cell and makes every
- * reader one literal.
- *   The clear needs no exact 195: `HC7 & HC6 & HC1 & HC0` is 195 or 199 below
- * HLAST, and at 199 ACTIVE is already clear. */
-const ACTSET = "SLOTTICK & !HC7 & !HC6 & HC5 & !HC4 & !HC3 & !HC2 & HC1 & HC0"  // HC = 35
-const ACTCLR = ["SLOTTICK", "HC7", "HC6", "HC1", "HC0"]                         // HC = 195
-/* the fine scroll, as the rank select and the '153 phase see it: zero in
- * character mode, which has no horizontal scroll (plan §2.5) */
-const FINE = ["DP1", "DP0", "HS1", "HS0", "MODE0"]
-const p = (v: Record<string, boolean>) => v.MODE0 ? 0 : (v.HS1 ? 2 : 0) + (v.HS0 ? 1 : 0)
-const dp = (v: Record<string, boolean>) => (v.DP1 ? 2 : 0) + (v.DP0 ? 1 : 0)
+ * reader one literal - and HSYNC is one now for the same reason. */
+/* ⭐ THE WINDOW SHIFT, since 2026-10-05: ONE FETCH RANK, AND THE FINE
+ * SCROLL MOVES THE RASTER RATHER THAN THE PIXELS. A fetch group is four
+ * pixels, so a scroll p = HSCROLL[1:0] that is not a multiple of four needs
+ * pixels from two groups at once - which the second rank of four '574s used to
+ * hold. Instead the picture starts p dots late: the '153 shows byte DP of the
+ * one rank, the first dot that is not blanked is byte p of group 0, and HSYNC
+ * moves by the same p so the monitor sees the window where it always was. Both
+ * edges of both windows are at dot resolution, offset by p, and p is zero in
+ * character mode, which has no horizontal scroll (plan §2.5). The last p dots
+ * of the line are group 160's - the 161st fetch, which the scan counter makes
+ * anyway.
+ *
+ * ⭐ AND THE WHOLE RASTER IS ONE SLOT EARLIER THAN IT WAS, because the group
+ * fetched in slot n is shown in slot n+1 now, not n+2. Dot D = 4*HC + DP:
+ *
+ *   HSYNC   D = 796+p .. 91+p     96 dots (wrapping through HLAST)
+ *   ACTIVE  D = 140+p .. 779+p    640
+ *
+ * so the porches are VGA's 48 and 16 whatever p is. Each edge is a register
+ * set or cleared on the tick that ENDS the dot before; a clear that would be
+ * a sum of four products in a hold term is a one-dot pulse register (ACLR,
+ * HSCLR) instead, loaded a dot earlier still, so the hold is one literal. */
+const at = (d: number) => {
+  const hc = Math.floor(d / 4) % 200, dp = d % 4
+  return [...SLOT.map((n, i) => (hc >> i) & 1 ? n : `!${n}`),
+          dp & 2 ? "DP1" : "!DP1", dp & 1 ? "DP0" : "!DP0"].join(" & ")
+}
+/* p = k, as HSL sees it: zero in character mode */
+const pIs = (k: number) => k === 0 ? ["!HSL1 & !HSL0", "MODE0"]
+  : [`!MODE0 & ${k & 2 ? "HSL1" : "!HSL1"} & ${k & 1 ? "HSL0" : "!HSL0"}`]
+/* the event that ends dot `d0 + p`, for every p */
+const shifted = (d0: number) =>
+  [0, 1, 2, 3].flatMap((k) => pIs(k).map((q) => `${at(d0 + k)} & ${q}`))
 const dotPath: Cell[] = [
   comb("SLOTTICK", ["DP1 & DP0"]),
   comb("HBLANK", ["!ACTIVE"]),
-  /* HC < 24: 96 dots */
-  comb("HSYNC", ["!HC7 & !HC6 & !HC5 & !HC4", "!HC7 & !HC6 & !HC5 & !HC3"]),
+  /* 96 dots from D = 796 + p (the window shift, above) */
+  reg("HSYNC", [...shifted(795), "HSYNC & !HSCLR"]),
+  reg("HSCLR", shifted(90)),
   /* VC < 2: two lines, in BOTH families.  640x400 at 70 Hz and 640x480 at
    * 60 Hz both take a two-line VSYNC; what differs between them is the
    * POLARITY, and that is not this term's business. */
@@ -200,10 +233,10 @@ const dotPath: Cell[] = [
   comb("SPARE", ["!DP1"]),
   /* ⭐ HC 30-33: every counter that starts a line loads here. The scan column
    * counter counts every slot (v3scan steps on DP1 & DP0) and the load wins,
-   * so it holds HSCROLL through slot 33 and names group 0 in slot 34, two
-   * slots before the picture - rank A, then rank B. The map column loads on
+   * so it holds HSCROLL through slot 33 and names group 0 in slot 34, the
+   * slot before the picture (the window shift, above). The map column loads on
    * this window's FIRST dot (v3scan's HLQ), which is what lets the first map
-   * access be as early as slot 31. Always blank: ACTIVE starts at 36. */
+   * access be as early as slot 31. Always blank: ACTIVE starts in slot 35. */
   comb("HLOAD", ["!HC7 & !HC6 & HC5 & !HC4 & !HC3 & !HC2 & !HC1",
                  "!HC7 & !HC6 & !HC5 & HC4 & HC3 & HC2 & HC1"]),
   comb("VLOAD", ["VBLANK"]),
@@ -250,11 +283,9 @@ const dotPath: Cell[] = [
     "MRQ & !DP1", "MRQ & !DP0",
   ]),
   comb("MAPREQ", ["MRQ"]),
-  /* the dot-path clocks and enables */
-  /* ⭐ THE '153 PHASE IS THE DOT PLUS HSCROLL[1:0] (graphics.md §8.2): at fine
-   * scroll p the leftmost pixel of a slot is byte p of the group. */
-  comb("MUXSEL0", sop(FINE, (v) => ((dp(v) + p(v)) & 1) === 1)),
-  comb("MUXSEL1", sop(FINE, (v) => ((dp(v) + p(v)) & 2) === 2)),
+  /* the dot-path enables. ⭐ The '153's select is DP1:DP0 itself, off the
+   * two pins the other parts already take: with the window shift the byte a
+   * dot shows is the dot's own phase, whatever the scroll. */
   comb("PIXOE", ["!PALTURN"]),
   /* ⭐ v3scan's ATO drives LUT A15..A8 in character mode and nowhere else:
    * the sprite drives A9..A8 itself (SPRA), and tile mode's ATTR is zero,
@@ -271,19 +302,6 @@ const dotPath: Cell[] = [
    * the pixel may show. */
   reg("BD1", ["BLANK"]),
   reg("OMR", ["!BD1"]),
-  /* ⭐ THE RANK SELECT IS PER CHIP (graphics.md §8.2): at fine scroll p, chip c
-   * shows the NEXT group exactly when c < p. Chip 3 is always rank B, so its
-   * pair is strapped on the board. ⛔ It was one pair for all four chips, and
-   * the '153 phase was the bare dot - so a scroll that was not a multiple of
-   * four showed the wrong rank on some chips and the wrong byte on all. Each
-   * pair is a complement in silicon: a '574 has one /OE and the board has no
-   * inverter. */
-  comb("OEA0", sop(["HS1", "HS0", "MODE0"], (v) => p(v) > 0)),
-  comb("OEB0", sop(["HS1", "HS0", "MODE0"], (v) => !(p(v) > 0))),
-  comb("OEA1", sop(["HS1", "HS0", "MODE0"], (v) => p(v) > 1)),
-  comb("OEB1", sop(["HS1", "HS0", "MODE0"], (v) => !(p(v) > 1))),
-  comb("OEA2", sop(["HS1", "HS0", "MODE0"], (v) => p(v) > 2)),
-  comb("OEB2", sop(["HS1", "HS0", "MODE0"], (v) => !(p(v) > 2))),
   /* the sprite: from SPRX to the end of the line, because the '165 chains shift
    * in zeros behind the shape - so the window needs no counter of its own */
   comb("SPRACT", ["SPREN & !MODE1 & !MODE0 & SPRROW & SPRHIT & ACTIVE"]),
@@ -306,7 +324,9 @@ const dotPath: Cell[] = [
    * is a decode of this part's own counters: importing them spent five pins on
    * signals nothing else produces. */
   comb("HLAST", ["HC7 & HC6 & HC2 & HC1 & HC0"]),
-  reg("ACTIVE", [ACTSET, ...ACTCLR.map((t) => `ACTIVE & !${t}`)]),
+  /* 640 dots from D = 140 + p (the window shift, above) */
+  reg("ACTIVE", [...shifted(139), "ACTIVE & !ACLR"]),
+  reg("ACLR", shifted(778)),
   comb("VACTIVE", ["!VBLANKRAW"]),
   /* ⛔ THE 449-LINE FAMILY'S BOTTOM BLANKING NEVER FIRED.  `VC9 & VC8` needs
    * VC >= 768 and that frame is 449 lines, so the picture ran to the last
@@ -337,14 +357,15 @@ const dotPath: Cell[] = [
   comb("WM1", ["CT5"]),
 ]
 
-const LOW = new Set(["OEA0", "OEA1", "OEA2", "OEB0", "OEB1", "OEB2", "PIXOE", "PIDXOE",
+const LOW = new Set(["PIXOE", "PIDXOE",
   "SPRLD", "SPRSH", "LDPIDXL", "LDPIDXH"])
 
 /* the offsets this part answers to */
 const MY_REGS: RegName[] = [
   "LDCTRL", "LDHSL", "LDSPRX", "LDSPRY", "LDSPRH",
   /* ⭐ the palette's four load strobes, for the discrete latches (plan §13.1):
-   * PIDX low ('163 /LD), PIDX high ('574 clock), PDATL and PDATH ('573 LE).
+   * PIDX low and high ('574 clocks - PIDX does not count since 2026-10-05),
+ * PDATL and PDATH ('573 LE).
    * Nothing made them - v3host decodes PDATH for its own commit and nothing
    * else - and a '138 cannot: +$0E/+$0F and +$10/+$11 differ in all of
    * RA4..RA1, which is four enables' worth of condition on a part with three.
@@ -381,11 +402,11 @@ export const v3dot: Merged = {
   external: new Set([
     "HSYNC", "VSYNC", "BLANK", "HBLANK", "VBLANK", "OMR",
     /* the dot path */
-    "MUXSEL0", "MUXSEL1", "PIXOE", "ATOE", "PIDXOE",
-    "OEA0", "OEB0", "OEA1", "OEB1", "OEA2", "OEB2",
+    "PIXOE", "ATOE", "PIDXOE",
     "SPRLD", "SPRSH", "SPRA0", "SPRA1", "FBA2", "FBA3", "FBA4", "FBA5",
     /* the cadence: the dot phase itself, the request, and the line loads -
-     * v3scan, v3ptr and v3host make their own ticks from these */
+     * v3scan, v3ptr and v3host make their own ticks from these, and DP1:DP0
+     * are the pixel '153's select */
     "DP0", "DP1", "SPARE", "MRQ", "HLOAD", "ROWADV",
     "GRD", "GCPY", "GSPN", "FBOEPTR",
     "MODE0", "MODE1",

@@ -126,20 +126,21 @@ start   orcc    #$50
 
 * --- ⭐ EVERY sub-palette is the marker, then sub-palette 0 is the identity.
 *     Tile mode drives ATTR to zero (plan 3), so nothing green may appear.
-        clr     <PIDXL
-        clr     <PIDXH
         ldx     #0
-pm1     lda     #${MARK & 0xFF:02X}
+pm1     tfr     x,d             PIDX does not count (plan 10): write it
+        stb     <PIDXL
+        sta     <PIDXH
+        lda     #${MARK & 0xFF:02X}
         sta     <PDATL
         lda     #${MARK >> 8:02X}
         sta     <PDATH
         leax    1,x
         cmpx    #0
         bne     pm1
-        clr     <PIDXL
         clr     <PIDXH
         clrb
-p01     stb     <PDATL
+p01     stb     <PIDXL
+        stb     <PDATL
         stb     <PDATH
         incb
         bne     p01

@@ -1051,6 +1051,10 @@ def emit(path):
     w('* read-modify-write needs pictures (pcsparts.py says how).')
     w('PC.NPart            equ       %d' % len(parts))
     w('PC.NFrame           equ       %d' % len(frames))
+    w('PC.FrmH             equ       %d        the tallest frame, card rows'
+      % max(f[1] for f in frames))
+    w('PC.FrmW             equ       %d        the widest, byte-columns (pcsplate.inc)'
+      % max(f[2] for f in frames))
     w('')
     w('* One (first frame, count) a part, in the parts-bin order.')
     w('PCPIdx              equ       *')

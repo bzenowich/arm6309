@@ -35,7 +35,7 @@ module v3card_tb;
   wire  DOE, WAIT_OE, IRQ_OE;
   wire  [15:0] RGB;
   wire  HSYNC, VSYNC, BLANK, FBA_FIGHT, DBUS_FIGHT, LUTA_FIGHT;
-  wire  IDB_FIGHT, IDB_FLOAT, LANE_FLOAT, RANK_FIGHT, BCAST_FIGHT;
+  wire  IDB_FIGHT, IDB_FLOAT, LANE_FLOAT, BCAST_FIGHT;
 
   video3_card dut (.*);
 
@@ -46,9 +46,30 @@ module v3card_tb;
     else   begin fails++;  $display("FAIL  %s", what); end
   endtask
 
+  // ---- the window shift: v3dot moves HSYNC and ACTIVE by the fine scroll ---
+  // ⭐ Two things have to hold at EVERY scroll, or the picture moved instead
+  // of its contents: every line outside VSYNC is 800 dots, HSYNC to HSYNC,
+  // and the first shown dot is the same distance after HSYNC's edge.
+  int n_hper = 0, hs_dots = 0, hs2px_min = 1 << 30, hs2px_max = -1;
+  bit hs_prev = 0, hs_seen = 0, omr_prev = 0, on_at_hs = 0, px_seen = 0;
+  always @(posedge CLK25) if (!RESET) begin
+    hs_prev <= HSYNC;
+    if (HSYNC && !hs_prev) begin
+      if (hs_seen && hs_dots + 1 != 800 && !VSYNC) n_hper <= n_hper + 1;
+      hs_seen <= 1; hs_dots <= 0; on_at_hs <= dut.u_dot.CT7; px_seen <= 0;
+    end else hs_dots <= hs_dots + 1;
+    omr_prev <= dut.OMR;
+    // the line's FIRST shown dot, on a line the display did not come on in
+    if (dut.OMR && !omr_prev && hs_seen && on_at_hs && !px_seen) begin
+      px_seen <= 1;
+      if (hs_dots + 1 < hs2px_min) hs2px_min <= hs_dots + 1;
+      if (hs_dots + 1 > hs2px_max) hs2px_max <= hs_dots + 1;
+    end
+  end
+
   // ---- fights: counted every dot, from reset to the end -------------------
   int fba_fights = 0, dbus_fights = 0, luta_fights = 0;
-  int idb_fights = 0, idb_floats = 0, lane_floats = 0, rank_fights = 0, bcast_fights = 0;
+  int idb_fights = 0, idb_floats = 0, lane_floats = 0, bcast_fights = 0;
   always @(posedge CLK25) if (!RESET) begin
     if (FBA_FIGHT)  fba_fights  <= fba_fights + 1;
     if (DBUS_FIGHT) dbus_fights <= dbus_fights + 1;
@@ -56,7 +77,6 @@ module v3card_tb;
     if (IDB_FIGHT)  idb_fights  <= idb_fights + 1;
     if (IDB_FLOAT)  idb_floats  <= idb_floats + 1;
     if (LANE_FLOAT) lane_floats <= lane_floats + 1;
-    if (RANK_FIGHT) rank_fights <= rank_fights + 1;
     if (BCAST_FIGHT) bcast_fights <= bcast_fights + 1;
   end
 
@@ -276,26 +296,29 @@ module v3card_tb;
 
     if (run_group("palette")) begin
     // ================================================================ palette
-    // plan §10: PIDX is sixteen bits (+$0E low, +$0F high) and auto-increments
-    // after PDATH; a CPU commit posts to the next HLOAD and PBUSY covers it.
-    wr(PIDXL, 8'h00); wr(PIDXH, 8'h00);
+    // plan §10: PIDX is sixteen bits (+$0E low, +$0F high), two '574s, and
+    // it does NOT count (since 2026-10-05): software writes the index for
+    // every entry. A CPU commit posts to the next HLOAD and PBUSY covers it.
+    // ⭐ A sub-palette other than 0, so the high '574 is on the LUT's bus.
+    wr(PIDXH, 8'h12);
     for (int i = 0; i < 4; i++) begin
+      wr(PIDXL, 8'h00 + i);
       wr(PDATL, 8'h10 + i);
       wr(PDATH, 8'hA0 + i);
       wait_clear(1, $sformatf("PBUSY after palette entry %0d", i));
     end
     bad = 0;
     for (int i = 0; i < 4; i++)
-      if (dut.peek_lut(i) !== {8'hA0 + i[7:0], 8'h10 + i[7:0]}) bad++;
-    ok(bad == 0, $sformatf("four palette writes land at LUT 0..3 and PIDX walks (%0d wrong)", bad));
-    if (bad) for (int i = 0; i < 6; i++) $display("      LUT[%0d] = %04h", i, dut.peek_lut(i));
+      if (dut.peek_lut(16'h1200 + i) !== {8'hA0 + i[7:0], 8'h10 + i[7:0]}) bad++;
+    ok(bad == 0, $sformatf("four palette writes land at LUT $1200..$1203, each where PIDX said (%0d wrong)", bad));
+    if (bad) for (int i = 0; i < 6; i++) $display("      LUT[%04h] = %04h", 16'h1200 + i, dut.peek_lut(16'h1200 + i));
 
     // ⭐ AND ONE WITH THE PICTURE RUNNING, which is where the commit is a
     // different path: in vertical blanking PDGO commits at once, outside it
     // the write is POSTED to the next HLOAD. ⛔ HLOAD is a sixteen-dot level
     // and PPEND cleared a dot after PS0 set, so an active-display write
-    // landed twice and PIDX stepped twice - 479 writes for a 256-entry load.
-    // v3machine_tb found it; this is the claim that keeps it fixed.
+    // landed twice - and, while PIDX counted, stepped it twice: 479 writes
+    // for a 256-entry load. v3machine_tb found it; these keep it fixed.
     wr(CTRL, 8'h83);                                   // display on, VMODE 11
     @(negedge dut.VBLANK);                             // out of the blank
     wr(PIDXL, 8'h40); wr(PIDXH, 8'h00);
@@ -304,12 +327,13 @@ module v3card_tb;
     ok(dut.peek_lut(16'h0040) === 16'hE75C && dut.peek_lut(16'h0041) === 16'h0000,
        $sformatf("a palette write outside the blank lands in ONE entry (%04h, and %04h after it)",
                  dut.peek_lut(16'h0040), dut.peek_lut(16'h0041)));
-    /* and PIDX stepped exactly once: the next write lands at +1, not +2 */
+    /* and PIDX did not move: a second commit with no index write lands on
+     * the same entry, not the next */
     wr(PDATL, 8'h11); wr(PDATH, 8'h22);
     wait_clear(1, "PBUSY after the second");
-    ok(dut.peek_lut(16'h0041) === 16'h2211 && dut.peek_lut(16'h0042) === 16'h0000,
-       $sformatf("and PIDX stepped ONCE, so the next lands at +1 (%04h at +1, %04h at +2)",
-                 dut.peek_lut(16'h0041), dut.peek_lut(16'h0042)));
+    ok(dut.peek_lut(16'h0040) === 16'h2211 && dut.peek_lut(16'h0041) === 16'h0000,
+       $sformatf("and PIDX does not count, so the next commit lands on the same entry (%04h there, %04h at +1)",
+                 dut.peek_lut(16'h0040), dut.peek_lut(16'h0041)));
     wr(CTRL, 8'h00);
     end
     if (run_group("direct")) begin
@@ -804,9 +828,9 @@ module v3card_tb;
     // ---------------------------------------------- bitmap, at every scroll
     // Bitmap, VMODE 11: 640 x 480, one VRAM row a line. pixel(y, x) is the
     // byte at ((VSCROLL + y) mod 512, (HSCROLL + x) mod 1024), through
-    // sub-palette 0. HSCROLL 0 first; then fine scrolls 1, 2 and 3 - the '153
-    // phase and the per-chip rank select (graphics.md §8.2), which nothing on
-    // this card had ever displayed - and a wrap of both axes.
+    // sub-palette 0. HSCROLL 0 first; then fine scrolls 1, 2 and 3 - v3dot's
+    // window shift, which moves the raster by the scroll - and a wrap of both
+    // axes.
     wr(CTRL, 8'h83);
     begin
       int hs_list [5] = '{0, 5, 2, 7, 1021};
@@ -1022,7 +1046,9 @@ module v3card_tb;
     ok(idb_fights == 0, $sformatf("never two drivers on the internal data bus (%0d dots)", idb_fights));
     ok(idb_floats == 0, $sformatf("and nothing ever samples it undriven (%0d dots)", idb_floats));
     ok(lane_floats == 0, $sformatf("no byte is written from a lane nothing drives (%0d dots)", lane_floats));
-    ok(rank_fights == 0, $sformatf("each chip's two fetch ranks: exactly one on, always (%0d dots)", rank_fights));
+    ok(n_hper == 0, $sformatf("every line outside VSYNC is 800 dots, HSYNC to HSYNC (%0d are not)", n_hper));
+    ok(hs2px_min == hs2px_max && hs2px_max > 0,
+       $sformatf("the first shown dot is the same distance after HSYNC at every scroll and mode (%0d..%0d dots)", hs2px_min, hs2px_max));
     ok(bcast_fights == 0, $sformatf("the broadcast: exactly one of v3host and v3walk on each net, always (%0d dots)", bcast_fights));
     ok(max_wait < 4000, $sformatf("/WAIT always released (longest %0d dots)", max_wait));
     $display("\n%0d claims, %0d failed", passes + fails, fails);

@@ -10,7 +10,7 @@ plumbing, derived block by block from plan §3–§10 and §13.
 > row below names the part that produces the line where the partition has settled it.
 > What this document is for is the question plan §14 item 4 could not answer without it:
 > **how many programmable parts, and what goes in each** — and plan §13.5 prices the answer
-> in board length: five PLCC-84s make the card 30 cm, the longest card length there is.
+> in board length: five PLCC-84s and 32 discrete packages place on 24 cm.
 
 ---
 
@@ -22,9 +22,8 @@ Everything here runs at 39.72 ns and is the card's tightest timing (§14 item 1)
 
 | | n | Drives | A function of |
 |---|---|---|---|
-| `SPARE` | 1 | the fetch ranks' clock, both ranks | `v3dot`: `!DP1`, so its rising edge ends the display access, when the group is on the lanes |
-| `OEA0..2`, `OEB0..2` | 6 | the ranks' `/OE`, **per chip** — chip 3's pair is strapped to rank B | ⭐ `v3dot`, **constant for a whole line** — `graphics.md` §8.2: chip *c* shows the next group when *c* < `HSCROLL[1:0]`, which is why the rank select is an output enable and not a mux. The second rank is what buys **one-pixel** `HSCROLL` |
-| `MUXSEL[1:0]` | 2 | the four `'153` | `v3dot`: the dot phase within the slot **plus `HSCROLL[1:0]`** — zero scroll in character mode |
+| `SPARE` | 1 | the fetch rank's clock | `v3dot`: `!DP1`, so its rising edge ends the display access, when the group is on the lanes |
+| `DP1:DP0` | 2 | the four `'153`'s select | `v3dot`'s dot-phase counter itself. ⭐ **No `HSCROLL` term**: one-pixel scroll moves the raster's window instead (plan §8.1), so there is one fetch rank and no rank select |
 | `IXCLK` | 1 | the index `'574` | every dot |
 | `PIXOE` | 1 | the index latch's `/OE` **and** the LUT's `/OE` | one pin, both halves — §3.1 |
 | `ATO7..ATO0` + `ATOE` | 8 + 1 | LUT `A15..A8`, **character mode only** | `v3scan`'s third attribute stage, driving the LUT itself; `ATOE` is `v3dot`'s — §3.1. Tile mode's high byte is zero through pull-downs |
@@ -36,10 +35,9 @@ Everything here runs at 39.72 ns and is the card's tightest timing (§14 item 1)
 
 | | n | |
 |---|---|---|
-| `LDPIDXL` | 1 | load the `'163` pair from the internal data bus (`+$0E`) — `v3dot`, off the broadcast |
-| `PIDXCE` | 1 | count enable — the auto-increment after `PDATH` (`v3host`) |
+| `LDPIDXL` | 1 | the `PIDX`-low `'574`'s clock, from the internal data bus (`+$0E`) — `v3dot`, off the broadcast |
 | `LDPIDXH` | 1 | the `PIDX`-high `'574`'s clock (`+$0F`) — `v3dot` |
-| `PIDXOE` | 1 | **two** `'244` onto the LUT address bus — 16 bits now, not 8 |
+| `PIDXOE` | 1 | both `PIDX` `'574`s' `/OE`, onto the LUT address bus — 16 bits |
 | `LDPDATL`, `LDPDATH` | 2 | the two `'573` (`+$10`, `+$11`) — `v3dot`. ⚠ **Not a `'138`**: +$0E/+$0F and +$10/+$11 differ in all of `RA4..RA1` |
 | `LUTWE` | 1 | the LUT's `/WE` during a commit |
 
@@ -124,7 +122,7 @@ video3 adds a copy engine.
 | `RFWE`, `RFOE`, `RFA[4:0]` | 7 | the register file — ⭐ **`RFA[0]` is the span-mask bit** (`v3ptr`), which is what makes per-pixel colour selection free; `RFA[4:1]` are `v3host`'s (`v3walk`'s during a walk, outside the reload walk), `RFOE` is `v3lane`'s. ⭐ **`RFA[13:5]` are `v3walk`'s table page** (plan §6.4) — zero, so page 0, for every access but the walker's and a `SWDAT` write; `RFA14` is tied low |
 | ⭐ `WALK`, `WKEY` | 2 | `v3walk`: the walk is running — `v3host` lets go of the broadcast and holds `/WAIT`, and `VSTAT` b2 reads it — and the draw copy is keyed (`v3lane`) |
 | `RDBKOE`, `RDBKDIR` | 2 | the read-back `'245` |
-| `HSYNC`, `VSYNC`, `BLANK` | 3 | the connector, **and the backplane** — `graphics.md` §12.2 needs both syncs at a slot pin for the CPU module's line compare |
+| `HSYNC`, `VSYNC`, `BLANK` | 3 | ⭐ `HSYNC`'s and `ACTIVE`'s edges are `HSCROLL[1:0]` dots late (plan §8.1), from `v3dot`'s `HSL1:HSL0` shadow, loaded on the first dot of line 1. To the connector, **and the backplane** — `graphics.md` §12.2 needs both syncs at a slot pin for the CPU module's line compare |
 
 **Roughly 90 control lines**, of which ~17 are the framebuffer address and ~7 the
 register file's.
@@ -155,7 +153,7 @@ that no design ever clocked. **video3 must not re-add them.**
 
 | | bits | Feeds |
 |---|---|---|
-| dot/slot counter | ~10 | `MUXSEL`, `FCLK`, `SPRHIT`, the fetch cadence, `HSYNC`, `BLANK` |
+| dot/slot counter | ~10 | the `'153` select, `FCLK`, `SPRHIT`, the fetch cadence, `HSYNC`, `BLANK` |
 | line counter | ~10 | `VSYNC`, `BLANK`, `VBL`, the row counter's load |
 | **`M0`** | 1 | ⭐ the **latched** `VMODE[0]` — the family, taken at frame end, or a mid-frame write costs 1.5 s of lost sync |
 | `CTRL` | 8 | `VMODE`, `MODE`, `WMODE`, IRQ enable, display enable — **`MODE` reaches almost everything** |
@@ -165,11 +163,11 @@ that no design ever clocked. **video3 must not re-add them.**
 | `MAP`, `MAPQ`, `MAPA`, `ATQ`, `ATO` | **40** | ⚠ **the map is a WORD**: `graphics.md` §6.4.9's two stages for the code and three for the attribute (plan §2.5) |
 | `WPTR` + its column shadow | 19 + 10 | the span writer, the CPU port, copyrect's destination |
 | `CPTR` + its shadow | 19 + 10 | copyrect's source — ⭐ **the shadow is a register-file location**, not macrocells (§7.2's trick) |
-| `SPANLEN`, the mask serialiser, the 3-bit mask counter | 19 | the span writer |
+| the mask serialiser and its marker bit `MS8` | 9 | the span writer. ⭐ `SPANLEN` counts in the copy's width counter `CWN` (`v3ptr`) — a span and a copy never run together |
 | `CWIDTH`, `CHEIGHT`, `CCTRL` | 22 | the copy engine |
 | `SPRX`, `SPRY`, `SPRH`, the two position counters, `SHQ`/`SVQ`, the row `SR` | ~46 | the sprite — the shift registers are the four `'165` |
 | `TILEBASE`, `MAPBASE` | 8 | the cell address concatenation |
-| `PIDX`, `PPEND`, `PS0`–`PS3` | 22 | the palette commit and `PBUSY` |
+| `PIDX`, `PPEND`, `PS0`–`PS2` | 20 | the palette commit and `PBUSY` |
 | `RDVALID` | 1 | the prefetch |
 | the four lanes | 32 | the framebuffer's data — the fetch ranks, `v3scan`'s map word (lanes 0 and 2, the two parts' low bytes), the sprite `'165`s, and the internal bus through the lane `'245`s |
 
@@ -190,8 +188,8 @@ never have two masters"*. video3 has:
 
 | Half | Masters |
 |---|---|
-| `A7..A0` | the index latch; `PIDX`'s low `'244` |
-| `A15..A8` | `v3scan`'s `ATO` (character mode); `v3dot`'s `SPRA` on `A9..A8` (bitmap mode); `PIDX`'s high `'244`; pull-downs when none of them drives (tile mode) |
+| `A7..A0` | the index latch; `PIDX`'s low `'574` |
+| `A15..A8` | `v3scan`'s `ATO` (character mode); `v3dot`'s `SPRA` on `A9..A8` (bitmap mode); `PIDX`'s high `'574`; pull-downs when none of them drives (tile mode) |
 
 ⛔ **A palette commit must take all sixteen at once**, so the turnaround is wider and
 there are more ways to get it half-turned. §13.1's discipline has to be *extended*, not

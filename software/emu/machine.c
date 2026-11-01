@@ -638,7 +638,8 @@ static void v3_video_write(uint8_t r, uint8_t v)
     case 0x0E: m->pidx3 = (uint16_t)((m->pidx3 & 0xFF00) | v); break;
     case 0x0F: m->pidx3 = (uint16_t)((m->pidx3 & 0x00FF) | ((uint16_t)v << 8)); break;
     case 0x10: m->pdatl = v; break;
-    case 0x11: m->pal3[m->pidx3++] = (uint16_t)((v << 8) | m->pdatl); break;
+    /* PIDX does not count (plan 10, since 2026-10-05): two '574s */
+    case 0x11: m->pal3[m->pidx3] = (uint16_t)((v << 8) | m->pdatl); break;
     case 0x12: m->cptr = (m->cptr & ~(uint32_t)0xFF) | v; break;
     case 0x13: m->cptr = (m->cptr & ~(uint32_t)0xFF00) | ((uint32_t)v << 8); break;
     case 0x14: m->cptr = (m->cptr & 0xFFFF) | ((uint32_t)(v & 7) << 16); break;

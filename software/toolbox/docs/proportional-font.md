@@ -451,10 +451,10 @@ makes the 6309 worth anything in this loop.
 pins, no wider bus. But it is a **spec change** reaching `regmap.ts`, `plan.md`
 §10, `boot.asm`'s POST, `machine.c`, `vidcpy3.asm`, `v3card_tb.sv`, `mkv3copy.py`
 and every `.cpld.ts` that decodes an offset — and the decodes it moves are
-`v3ptr`'s, which is at **124/128 cells, 133 % Nodes+FB, seven of eight LABs at
-39 of 40 inputs**. A re-assignment should not add product terms, but "should not"
+`v3ptr`'s, which is at **118/128 cells, 124 % Nodes+FB, its LABs at 36 and 37
+of 40 inputs**. A re-assignment should not add product terms, but "should not"
 is not a result: **it needs a fit, read out of the new `.fit` against `v3ptr`'s
-existing 3 cascades**, and CLAUDE.md's ninth trap applies — a refusal is not a
+existing 5 cascades**, and CLAUDE.md's ninth trap applies — a refusal is not a
 result until a second file name refuses it too.
 
 ### 5.5 ⛔ The 32-byte window has no free byte — the two this section found are the sprite walker's
@@ -496,10 +496,10 @@ is no offset left to put it at.
 
 ⚠ **The cost is one CELL, not one term, and on this part that matters.**
 `decodeCells()` makes each strobe an internal node — a macrocell with a single
-product term — so `LDCWGO` would take one of `v3ptr`'s four spare cells, and
-`GOQ`'s term list gains it. `v3ptr` is **124/128 with 3 cascades**, and its
-Nodes+FB is over 130 % with seven of eight LABs at 39 of 40 inputs: a part that
-refuses additions on grouping before it runs out of cells. **That is a fit and
+product term — so `LDCWGO` would take one of `v3ptr`'s ten spare cells, and
+`GOQ`'s term list gains it. `v3ptr` is **118/128 with 5 cascades**, and its
+Nodes+FB is 124 % with its LABs at 36 and 37 of 40 inputs: a part that has
+refused additions on grouping before it ran out of cells. **That is a fit and
 not an assumption**, read out of the new `.fit` against those numbers, and
 CLAUDE.md's ninth trap applies — a refusal is not a result until a second file
 name refuses it too.
@@ -907,11 +907,11 @@ The budget, which decides what is askable (`optimizations.md`, `keyed-copy.md`
 
 | part | cells | I/O pins | cascades |
 |---|---|---|---|
-| `v3dot` | 121/128 | 63/64 | 5 |
+| `v3dot` | 121/128 | 55/64 | 5 |
 | `v3scan` | 112/128 | 63/64 | 3 |
-| `v3ptr` | ⛔ **124/128** | 58/64 | 3, **133 % Nodes+FB** |
-| `v3host` | ⭐ **52/128 — 76 spare** | ⛔ **61/64 — three** | 0 |
-| `v3walk` | 111/128 | 55/64 | 10 — the sprite walker and the VBL interrupt (`plan.md` §6.4) |
+| `v3ptr` | **118/128** | 58/64 | 5, **124 % Nodes+FB** |
+| `v3host` | ⭐ **51/128 — 77 spare** | **60/64 — four** | 0 |
+| `v3walk` | 112/128 | 56/64 | 10 — the sprite walker and the VBL interrupt (`plan.md` §6.4) |
 
 ⭐ **Every item below is decode and sequencing, so every one of them needs zero
 new pins** — which is the constraint that killed the programmable key and the

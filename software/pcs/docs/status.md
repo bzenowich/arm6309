@@ -342,6 +342,12 @@ The tick rate left the repaint as the limit: 113–150 ticks/s with the flippers
 - Measured in mode 20 on `demo2`: 229–341 ticks/s through the launch and the flippers
   (mostly ~290; was 113–150), flipper repaints 118–142 ms, the median repaint 27 ms.
   Diffing alone gave 188–300.
+- ⭐ 2026-10-02, the plate (`pcs.md` §8): the table without its parts is painted once into
+  the margin, and a band is two copies of the copy engine and the pictures. Flipper
+  repaints were then 11–64 ms (median 31) with both flippers mashed.
+- ⭐ 2026-10-02, the flipper cache (`pcs.md` §8): every flipper frame at 8 bpp in VRAM, and
+  a flipper is one keyed copy. Repaints 3–36 ms (median 23), a pass every 2–5 frames,
+  `SQ.Lat` 5. The game's sound is off.
 - ⚠ Checked by eye as well as by bench: the frame after a whole ball, against the frame
   at rest, differs only where the mouse pointer is.
 

@@ -53,8 +53,8 @@ start   orcc    #$50
         lda     #2
         sta     <MAPBAS
 
-* --- 256 sub-palettes, entries 0 and 1.  PIDX is 16 bits and increments
-*     after PDATH, so one index write covers a pair.
+* --- 256 sub-palettes, entries 0 and 1.  PIDX is 16 bits and does NOT
+*     count (plan 10), so each entry writes its own index.
         ldx     #paltab
         clrb
 pal1    stb     <PIDXH
@@ -63,6 +63,8 @@ pal1    stb     <PIDXH
         sta     <PDATL
         lda     ,x+
         sta     <PDATH
+        lda     #1
+        sta     <PIDXL
         lda     ,x+
         sta     <PDATL
         lda     ,x+

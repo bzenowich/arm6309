@@ -50,9 +50,9 @@ start   orcc    #$50
 
 * --- sub-palette 0: entry i = i * $0101, so a pixel's value is recoverable
         clr     <PIDXH
-        clr     <PIDXL
         clrb
-pal1    stb     <PDATL
+pal1    stb     <PIDXL          PIDX does not count (plan 10)
+        stb     <PDATL
         stb     <PDATH
         incb
         bne     pal1

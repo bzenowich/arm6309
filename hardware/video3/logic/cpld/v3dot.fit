@@ -1,4 +1,4 @@
-Atmel ATF1508AS Fitter Version 1.8.7.8 ,running Sat Sep 19 12:55:49 2026
+Atmel ATF1508AS Fitter Version 1.8.7.8 ,running Mon Oct 05 23:53:46 2026
 
 
 fit1508 v3dot.tt2 -device P1508C84 -preassign ignore -JTAG off
@@ -74,227 +74,227 @@ CLK25 assigned to pin  83
 
 Attempt to place floating signals ...
 ------------------------------------
-VC0 is placed at feedback node 601 (MC 1)
-VC3 is placed at feedback node 602 (MC 2)
-RA1 is placed at pin 12 (MC 3)
+VC9 is placed at feedback node 601 (MC 1)
+XXL_591 is placed at foldback expander node 301 (MC 1)
+VC6 is placed at feedback node 602 (MC 2)
+XXL_558 is placed at foldback expander node 302 (MC 2)
+RA4 is placed at pin 12 (MC 3)
 HC3 is placed at feedback node 603 (MC 3)
-VC4 is placed at feedback node 604 (MC 4)
-RA2 is placed at pin 11 (MC 5)
+XXL_557 is placed at foldback expander node 303 (MC 3)
+HC4 is placed at feedback node 604 (MC 4)
+XXL_555 is placed at foldback expander node 304 (MC 4)
+REGWR is placed at pin 11 (MC 5)
 MWIN is placed at feedback node 605 (MC 5)
-RA3 is placed at pin 10 (MC 6)
-HC7 is placed at feedback node 606 (MC 6)
-XXL_544 is placed at foldback expander node 306 (MC 6)
-HC4 is placed at feedback node 607 (MC 7)
-XXL_540 is placed at foldback expander node 307 (MC 7)
-RA4 is placed at pin 9 (MC 8)
-HC6 is placed at feedback node 608 (MC 8)
-XXL_535 is placed at foldback expander node 308 (MC 8)
-XXL_534 is placed at foldback expander node 309 (MC 9)
-VC2 is placed at feedback node 610 (MC 10)
-XXL_528 is placed at foldback expander node 310 (MC 10)
-SPRLD is placed at pin 8 (MC 11)
-XXL_526 is placed at foldback expander node 311 (MC 11)
-VC1 is placed at feedback node 612 (MC 12)
-HLOAD is placed at pin 6 (MC 13)
-XXL_469 is placed at foldback expander node 313 (MC 13)
-HBLANK is placed at pin 5 (MC 14)
-XXL_467 is placed at foldback expander node 314 (MC 14)
-HC5 is placed at feedback node 615 (MC 15)
+XXL_551 is placed at foldback expander node 305 (MC 5)
+D7 is placed at pin 10 (MC 6)
+HC6 is placed at feedback node 606 (MC 6)
+XXL_550 is placed at foldback expander node 306 (MC 6)
+VC1 is placed at feedback node 607 (MC 7)
+D3 is placed at pin 9 (MC 8)
+HC7 is placed at feedback node 608 (MC 8)
+XXL_549 is placed at foldback expander node 308 (MC 8)
+VC7 is placed at feedback node 609 (MC 9)
+VC5 is placed at feedback node 610 (MC 10)
+D5 is placed at pin 8 (MC 11)
+VC3 is placed at feedback node 611 (MC 11)
+XXL_544 is placed at foldback expander node 311 (MC 11)
+HC5 is placed at feedback node 612 (MC 12)
+D4 is placed at pin 6 (MC 13)
+VC4 is placed at feedback node 613 (MC 13)
+XXL_543 is placed at foldback expander node 313 (MC 13)
+XXL_490 is placed at foldback expander node 314 (MC 14)
+VC8 is placed at feedback node 615 (MC 15)
+XXL_488 is placed at foldback expander node 315 (MC 15)
 MRQ is placed at pin 4 (MC 16)
-REGWR is placed at pin 22 (MC 17)
-HC0 is placed at feedback node 617 (MC 17)
-XXL_439 is placed at feedback node 618 (MC 18)
-D3 is placed at pin 21 (MC 19)
-HC1 is placed at feedback node 619 (MC 19)
-XXL_585 is placed at foldback expander node 319 (MC 19)
-VC9 is placed at feedback node 620 (MC 20)
-XXL_584 is placed at foldback expander node 320 (MC 20)
-D7 is placed at pin 20 (MC 21)
-HC2 is placed at feedback node 621 (MC 21)
-XXL_546 is placed at foldback expander node 321 (MC 21)
-VC6 is placed at feedback node 622 (MC 22)
-XXL_545 is placed at foldback expander node 322 (MC 22)
-VC5 is placed at feedback node 623 (MC 23)
-PALTURN is placed at pin 18 (MC 24)
-DBLHOLD is placed at feedback node 624 (MC 24)
-XXL_544 is placed at foldback expander node 324 (MC 24)
-D2 is placed at pin 17 (MC 25)
-XXL_540 is placed at foldback expander node 325 (MC 25)
-VC8 is placed at feedback node 626 (MC 26)
-XXL_533 is placed at foldback expander node 326 (MC 26)
-VSYNC is placed at pin 16 (MC 27)
-XXL_526 is placed at foldback expander node 327 (MC 27)
-VC7 is placed at feedback node 628 (MC 28)
+D0 is placed at pin 22 (MC 17)
+HSCLR is placed at feedback node 617 (MC 17)
+HC2 is placed at feedback node 618 (MC 18)
+D1 is placed at pin 21 (MC 19)
+ACLR is placed at feedback node 619 (MC 19)
+XXL_460 is placed at feedback node 620 (MC 20)
+SQ1 is placed at pin 20 (MC 21)
+HSLD is placed at feedback node 621 (MC 21)
+VC2 is placed at feedback node 623 (MC 23)
+VSYNC is placed at pin 18 (MC 24)
+HLOAD is placed at pin 17 (MC 25)
+DBLHOLD is placed at feedback node 626 (MC 26)
+XXL_560 is placed at foldback expander node 326 (MC 26)
+HSYNC is placed at pin 16 (MC 27)
+XXL_558 is placed at foldback expander node 327 (MC 27)
+VC0 is placed at feedback node 628 (MC 28)
+XXL_557 is placed at foldback expander node 328 (MC 28)
 VBLANK is placed at pin 15 (MC 29)
-XXL_467 is placed at foldback expander node 329 (MC 29)
-XXL_462 is placed at foldback expander node 330 (MC 30)
+XXL_543 is placed at foldback expander node 329 (MC 29)
+XXL_483 is placed at foldback expander node 330 (MC 30)
 M0 is placed at feedback node 631 (MC 31)
-XXL_460 is placed at foldback expander node 331 (MC 31)
+XXL_481 is placed at foldback expander node 331 (MC 31)
 ROWADV is placed at pin 14 (MC 32)
 SHC2 is placed at feedback node 633 (MC 33)
 SHC5 is placed at feedback node 634 (MC 34)
-D1 is placed at pin 31 (MC 35)
-XXL_424 is placed at feedback node 635 (MC 35)
+SQ0 is placed at pin 31 (MC 35)
+SHQ is placed at feedback node 635 (MC 35)
 SHC8 is placed at feedback node 636 (MC 36)
-D4 is placed at pin 30 (MC 37)
-SHC0 is placed at feedback node 637 (MC 37)
-D5 is placed at pin 29 (MC 38)
+D2 is placed at pin 30 (MC 37)
+XXL_439 is placed at feedback node 637 (MC 37)
+D6 is placed at pin 29 (MC 38)
 SHC1 is placed at feedback node 638 (MC 38)
 SHC3 is placed at feedback node 639 (MC 39)
-PIDXOE is placed at pin 28 (MC 40)
+RCPY is placed at pin 28 (MC 40)
+SHC0 is placed at feedback node 640 (MC 40)
 SHC6 is placed at feedback node 641 (MC 41)
 SHC9 is placed at feedback node 642 (MC 42)
-PIXOE is placed at pin 27 (MC 43)
-XXL_548 is placed at foldback expander node 343 (MC 43)
+PIDXOE is placed at pin 27 (MC 43)
+XXL_562 is placed at foldback expander node 343 (MC 43)
 SHC4 is placed at feedback node 644 (MC 44)
 ATOE is placed at pin 25 (MC 45)
-XXL_539 is placed at foldback expander node 345 (MC 45)
+XXL_554 is placed at foldback expander node 345 (MC 45)
 SPRSH is placed at pin 24 (MC 46)
-XXL_466 is placed at foldback expander node 346 (MC 46)
+XXL_487 is placed at foldback expander node 346 (MC 46)
 SHC7 is placed at feedback node 647 (MC 47)
-SPRA0 is placed at pin 23 (MC 48)
-XXL_431 is placed at foldback expander node 348 (MC 48)
-D6 is placed at pin 41 (MC 49)
-SVQ is placed at feedback node 649 (MC 49)
-SVC5 is placed at feedback node 650 (MC 50)
-SQ0 is placed at pin 40 (MC 51)
-SVC1 is placed at feedback node 651 (MC 51)
-SVC3 is placed at feedback node 652 (MC 52)
-SQ1 is placed at pin 39 (MC 53)
-SVC2 is placed at feedback node 653 (MC 53)
+SPRA1 is placed at pin 23 (MC 48)
+XXL_452 is placed at foldback expander node 348 (MC 48)
+SPARE is placed at pin 41 (MC 49)
+XXL_429 is placed at feedback node 650 (MC 50)
+SPRLD is placed at pin 40 (MC 51)
+SVQ is placed at feedback node 652 (MC 52)
+DP1 is placed at pin 39 (MC 53)
 SVC8 is placed at feedback node 655 (MC 55)
-SPARE is placed at pin 37 (MC 56)
+SPRA0 is placed at pin 37 (MC 56)
 FBA2 is placed at pin 36 (MC 57)
-SVC6 is placed at feedback node 658 (MC 58)
-XXL_547 is placed at foldback expander node 358 (MC 58)
+SR4 is placed at feedback node 658 (MC 58)
 FBA3 is placed at pin 35 (MC 59)
-XXL_538 is placed at foldback expander node 359 (MC 59)
-SVC4 is placed at feedback node 660 (MC 60)
+SVC6 is placed at feedback node 660 (MC 60)
+XXL_553 is placed at foldback expander node 360 (MC 60)
 FBA4 is placed at pin 34 (MC 61)
 SVC7 is placed at feedback node 662 (MC 62)
-XXL_537 is placed at foldback expander node 363 (MC 63)
+XXL_552 is placed at foldback expander node 363 (MC 63)
 FBA5 is placed at pin 33 (MC 64)
-XXL_464 is placed at foldback expander node 364 (MC 64)
-OEB2 is placed at pin 44 (MC 65)
-SHQ is placed at feedback node 666 (MC 66)
-BLANK is placed at pin 45 (MC 67)
-HS1 is placed at feedback node 668 (MC 68)
-MUXSEL0 is placed at pin 46 (MC 69)
-CT7 is placed at feedback node 670 (MC 70)
-CT1 is placed at feedback node 671 (MC 71)
-OEA0 is placed at pin 48 (MC 72)
-MODE1 is placed at pin 49 (MC 73)
-HS2 is placed at feedback node 674 (MC 74)
-MODE0 is placed at pin 50 (MC 75)
-XXL_583 is placed at foldback expander node 375 (MC 75)
-SX9 is placed at feedback node 676 (MC 76)
-XXL_541 is placed at foldback expander node 376 (MC 76)
-SPRA1 is placed at pin 51 (MC 77)
-XXL_425 is placed at foldback expander node 377 (MC 77)
-SY8 is placed at feedback node 678 (MC 78)
-XXL_422 is placed at foldback expander node 378 (MC 78)
-SPREN is placed at feedback node 679 (MC 79)
-XXL_420 is placed at foldback expander node 379 (MC 79)
-MUXSEL1 is placed at pin 52 (MC 80)
-SX6 is placed at feedback node 681 (MC 81)
-SX3 is placed at feedback node 682 (MC 82)
-D0 is placed at pin 54 (MC 83)
-SX7 is placed at feedback node 683 (MC 83)
-SY0 is placed at feedback node 684 (MC 84)
-RCPY is placed at pin 55 (MC 85)
-SY1 is placed at feedback node 685 (MC 85)
-RDREQ is placed at pin 56 (MC 86)
-SX5 is placed at feedback node 686 (MC 86)
-SX1 is placed at feedback node 687 (MC 87)
-SX4 is placed at feedback node 688 (MC 88)
-SX8 is placed at feedback node 689 (MC 89)
-SX0 is placed at feedback node 690 (MC 90)
-SPANBUSY is placed at pin 58 (MC 91)
-SX2 is placed at feedback node 691 (MC 91)
-HS0 is placed at feedback node 692 (MC 92)
-XXL_425 is placed at foldback expander node 392 (MC 92)
-LDPIDXL is placed at pin 60 (MC 93)
-XXL_422 is placed at foldback expander node 393 (MC 93)
-WM1 is placed at pin 61 (MC 94)
-XXL_420 is placed at foldback expander node 394 (MC 94)
-CT0 is placed at feedback node 695 (MC 95)
-XXL_418 is placed at foldback expander node 395 (MC 95)
-WM0 is placed at pin 62 (MC 96)
-XXL_417 is placed at foldback expander node 396 (MC 96)
-GRD is placed at pin 63 (MC 97)
-GCPY is placed at pin 64 (MC 99)
-BD1 is placed at feedback node 700 (MC 100)
-GSPN is placed at pin 65 (MC 101)
-SY5 is placed at feedback node 702 (MC 102)
-SY7 is placed at feedback node 703 (MC 103)
-HSYNC is placed at pin 67 (MC 104)
-LDPIDXH is placed at pin 68 (MC 105)
-SY6 is placed at feedback node 706 (MC 106)
-LDPDATL is placed at pin 69 (MC 107)
-SY4 is placed at feedback node 708 (MC 108)
-LDPDATH is placed at pin 70 (MC 109)
-SY3 is placed at feedback node 710 (MC 110)
-SY2 is placed at feedback node 711 (MC 111)
-XXL_543 is placed at foldback expander node 411 (MC 111)
-DP1 is placed at pin 71 (MC 112)
-XXL_417 is placed at foldback expander node 412 (MC 112)
-RA0 is placed at pin 73 (MC 115)
-OMR is placed at pin 74 (MC 117)
-FBOEPTR is placed at pin 75 (MC 118)
-DP0 is placed at pin 76 (MC 120)
-SR4 is placed at feedback node 722 (MC 122)
-OEB1 is placed at pin 77 (MC 123)
-XXL_414 is placed at feedback node 724 (MC 124)
-OEA1 is placed at pin 79 (MC 125)
-OEA2 is placed at pin 80 (MC 126)
-SVC0 is placed at feedback node 727 (MC 127)
-OEB0 is placed at pin 81 (MC 128)
+XXL_485 is placed at foldback expander node 364 (MC 64)
+RA0 is placed at pin 44 (MC 65)
+DP0 is placed at pin 45 (MC 67)
+LDPDATH is placed at pin 46 (MC 69)
+HC0 is placed at feedback node 671 (MC 71)
+LDPIDXH is placed at pin 48 (MC 72)
+LDPIDXL is placed at pin 49 (MC 73)
+CT7 is placed at feedback node 674 (MC 74)
+LDPDATL is placed at pin 50 (MC 75)
+XXL_592 is placed at foldback expander node 375 (MC 75)
+HC1 is placed at feedback node 676 (MC 76)
+XXL_555 is placed at foldback expander node 376 (MC 76)
+BLANK is placed at pin 51 (MC 77)
+XXL_552 is placed at foldback expander node 377 (MC 77)
+SVC5 is placed at feedback node 678 (MC 78)
+XXL_485 is placed at foldback expander node 378 (MC 78)
+SVC4 is placed at feedback node 679 (MC 79)
+HBLANK is placed at pin 52 (MC 80)
+XXL_435 is placed at foldback expander node 380 (MC 80)
+SX9 is placed at feedback node 681 (MC 81)
+SPREN is placed at feedback node 682 (MC 82)
+RDREQ is placed at pin 54 (MC 83)
+SX3 is placed at feedback node 683 (MC 83)
+CT1 is placed at feedback node 684 (MC 84)
+SPANBUSY is placed at pin 55 (MC 85)
+HS1 is placed at feedback node 685 (MC 85)
+SX0 is placed at feedback node 686 (MC 86)
+SY8 is placed at feedback node 687 (MC 87)
+PALTURN is placed at pin 57 (MC 88)
+HS0 is placed at feedback node 688 (MC 88)
+CT0 is placed at feedback node 689 (MC 89)
+SY2 is placed at feedback node 690 (MC 90)
+WM0 is placed at pin 58 (MC 91)
+HS2 is placed at feedback node 692 (MC 92)
+XXL_444 is placed at foldback expander node 392 (MC 92)
+WM1 is placed at pin 60 (MC 93)
+XXL_437 is placed at foldback expander node 393 (MC 93)
+MODE1 is placed at pin 61 (MC 94)
+XXL_435 is placed at foldback expander node 394 (MC 94)
+SX2 is placed at feedback node 695 (MC 95)
+XXL_433 is placed at foldback expander node 395 (MC 95)
+MODE0 is placed at pin 62 (MC 96)
+XXL_432 is placed at foldback expander node 396 (MC 96)
+RA1 is placed at pin 63 (MC 97)
+SY4 is placed at feedback node 698 (MC 98)
+RA2 is placed at pin 64 (MC 99)
+SX5 is placed at feedback node 700 (MC 100)
+SY5 is placed at feedback node 701 (MC 101)
+SX6 is placed at feedback node 702 (MC 102)
+SX4 is placed at feedback node 703 (MC 103)
+SY7 is placed at feedback node 704 (MC 104)
+SY3 is placed at feedback node 705 (MC 105)
+SX7 is placed at feedback node 706 (MC 106)
+SY6 is placed at feedback node 707 (MC 107)
+SY1 is placed at feedback node 708 (MC 108)
+SY0 is placed at feedback node 709 (MC 109)
+SX1 is placed at feedback node 710 (MC 110)
+XXL_437 is placed at foldback expander node 410 (MC 110)
+XXL_442 is placed at feedback node 711 (MC 111)
+XXL_433 is placed at foldback expander node 411 (MC 111)
+SX8 is placed at feedback node 712 (MC 112)
+XXL_432 is placed at foldback expander node 412 (MC 112)
+HSL1 is placed at feedback node 713 (MC 113)
+HSL0 is placed at feedback node 714 (MC 114)
+RA3 is placed at pin 73 (MC 115)
+SVC0 is placed at feedback node 716 (MC 116)
+BD1 is placed at feedback node 717 (MC 117)
+PIXOE is placed at pin 75 (MC 118)
+SVC1 is placed at feedback node 719 (MC 119)
+FBOEPTR is placed at pin 76 (MC 120)
+SVC2 is placed at feedback node 721 (MC 121)
+XXL_449 is placed at feedback node 722 (MC 122)
+OMR is placed at pin 77 (MC 123)
+XXL_448 is placed at feedback node 724 (MC 124)
+GRD is placed at pin 79 (MC 125)
+GSPN is placed at pin 80 (MC 126)
+SVC3 is placed at feedback node 727 (MC 127)
+XXL_561 is placed at foldback expander node 427 (MC 127)
+GCPY is placed at pin 81 (MC 128)
+XXL_552 is placed at foldback expander node 428 (MC 128)
 
                                                                                     
                                                                                     
                                                                                     
                                                                                     
-                                                             F                      
-                                  H                          B                      
-                            S   H B          C               O                      
-                            P   L L          L   O O O   O   E                      
-                     R R  R R G O A M V      K G E E E V E D P                      
-                     A A  A L N A N R C      2 N B A A C B P T                      
-                     2 3  4 D D D K Q C      5 D 0 2 1 C 1 0 R                      
+                                                           F                        
+                                                           B                        
+                     R                       C             O P                      
+                     E                       L   G G       E I                      
+                     G        G     M V      K G C S G V O P X                      
+                     W D  D D N D   R C      2 N P P R C M T O                      
+                     R 7  3 5 D 4   Q C      5 D Y N D C R R E                      
                     -------------------------------------------                     
                    / 11   9   7   5   3   1  83  81  79  77  75 \                  
                   /    10   8   6   4   2  84  82  80  78  76    \                 
-             RA1 | 12                    (*)                   74 | OMR             
-             VCC | 13                                          73 | RA0             
+             RA4 | 12                    (*)                   74 |                 
+             VCC | 13                                          73 | RA3             
           ROWADV | 14                                          72 | GND             
-          VBLANK | 15                                          71 | DP1             
-           VSYNC | 16                                          70 | LDPDATH         
-              D2 | 17                                          69 | LDPDATL         
-         PALTURN | 18                                          68 | LDPIDXH         
-             GND | 19                                          67 | HSYNC           
-              D7 | 20                                          66 | VCC             
-              D3 | 21                                          65 | GSPN            
-           REGWR | 22                 ATF1508                  64 | GCPY            
-           SPRA0 | 23               84-Lead PLCC               63 | GRD             
-           SPRSH | 24                                          62 | WM0             
-            ATOE | 25                                          61 | WM1             
-             VCC | 26                                          60 | LDPIDXL         
-           PIXOE | 27                                          59 | GND             
-          PIDXOE | 28                                          58 | SPANBUSY        
-              D5 | 29                                          57 |                 
-              D4 | 30                                          56 | RDREQ           
-              D1 | 31                                          55 | RCPY            
-             GND | 32                                          54 | D0              
+          VBLANK | 15                                          71 |                 
+           HSYNC | 16                                          70 |                 
+           HLOAD | 17                                          69 |                 
+           VSYNC | 18                                          68 |                 
+             GND | 19                                          67 |                 
+             SQ1 | 20                                          66 | VCC             
+              D1 | 21                                          65 |                 
+              D0 | 22                 ATF1508                  64 | RA2             
+           SPRA1 | 23               84-Lead PLCC               63 | RA1             
+           SPRSH | 24                                          62 | MODE0           
+            ATOE | 25                                          61 | MODE1           
+             VCC | 26                                          60 | WM1             
+          PIDXOE | 27                                          59 | GND             
+            RCPY | 28                                          58 | WM0             
+              D6 | 29                                          57 | PALTURN         
+              D2 | 30                                          56 |                 
+             SQ0 | 31                                          55 | SPANBUSY        
+             GND | 32                                          54 | RDREQ           
                   \     34  36  38  40  42  44  46  48  50  52   /                 
                    \  33  35  37  39  41  43  45  47  49  51  53/                  
               	    --------------------------------------------                     
-                      F F F F S V S S D G V O B M G O M M S M V                     
-                      B B B B P C Q Q 6 N C E L U N E O O P U C                     
-                      A A A A A C 1 0   D C B A X D A D D R X C                     
-                      5 4 3 2 R             2 N S   0 E E A S                       
-                              E               K E     1 0 1 E                       
-                                                L           L                       
-                                                0           1                       
+                      F F F F S V D S S G V R D L G L L L B H V                     
+                      B B B B P C P P P N C A P D N D D D L B C                     
+                      A A A A R C 1 R A D C 0 0 P D P P P A L C                     
+                      5 4 3 2 A     L R         D   I I D N A                       
+                              0     D E         A   D D A K N                       
+                                                T   X X T   K                       
+                                                H   H L L                           
 
 
 
@@ -308,730 +308,735 @@ Universal-Interconnect-Multiplexer assignments
 ------------------------------------------------
 FanIn assignment for block A [29]
 {
-DP0,DP1,
-HC5,HBLANK,HS2,HC6,HC3,HC4,HC1,HC2,HC7,HC0,
-MODE1,MODE0,MRQ,M0,MWIN,
+DP1,DP0,
+HC4,HC3,HC6,HC2,HS2,HC5,HC0,HC7,HC1,
+MODE0,MRQ,MWIN,MODE1,M0,
 SR4,SPREN,
-VC0,VC9,VC1,VC8,VC7,VC4,VC6,VC2,VC3,
-XXL_414,
+VC8,VC5,VC1,VC7,VC0,VC4,VC6,VC2,VC9,VC3,
+XXL_429,
 }
 Multiplexer assignment for block A
-MODE1			(MC22	P)   : MUX 0		Ref (E73p)
-SR4			(MC28	FB)  : MUX 1		Ref (H122fb)
-VC0			(MC1	FB)  : MUX 2		Ref (A1fb)
-XXL_414			(MC29	FB)  : MUX 3		Ref (H124fb)
-VC9			(MC16	FB)  : MUX 4		Ref (B20fb)
-VC1			(MC10	FB)  : MUX 5		Ref (A12fb)
-MODE0			(MC24	P)   : MUX 6		Ref (E75p)
-HC5			(MC12	FB)  : MUX 7		Ref (A15fb)
-HBLANK			(MC11	P)   : MUX 8		Ref (A14p)
-MRQ			(MC13	P)   : MUX 10		Ref (A16p)
-VC8			(MC19	FB)  : MUX 11		Ref (B26fb)
-VC7			(MC20	FB)  : MUX 13		Ref (B28fb)
-VC4			(MC4	FB)  : MUX 14		Ref (A4fb)
-HS2			(MC23	FB)  : MUX 15		Ref (E74fb)
-HC6			(MC8	FB)  : MUX 16		Ref (A8fb)
-M0			(MC21	FB)  : MUX 17		Ref (B31fb)
-HC3			(MC3	FB)  : MUX 18		Ref (A3fb)
-HC4			(MC7	FB)  : MUX 20		Ref (A7fb)
-HC1			(MC15	FB)  : MUX 22		Ref (B19fb)
+MODE0			(MC29	P)   : MUX 0		Ref (F96p)
+SR4			(MC22	FB)  : MUX 1		Ref (D58fb)
+HC4			(MC4	FB)  : MUX 2		Ref (A4fb)
+DP1			(MC21	P)   : MUX 3		Ref (D53p)
+MRQ			(MC15	P)   : MUX 4		Ref (A16p)
+VC8			(MC14	FB)  : MUX 5		Ref (A15fb)
+HC3			(MC3	FB)  : MUX 6		Ref (A3fb)
+VC5			(MC10	FB)  : MUX 7		Ref (A10fb)
+VC1			(MC7	FB)  : MUX 8		Ref (A7fb)
+XXL_429			(MC20	FB)  : MUX 10		Ref (D50fb)
+VC7			(MC9	FB)  : MUX 11		Ref (A9fb)
+HC6			(MC6	FB)  : MUX 12		Ref (A6fb)
+VC0			(MC18	FB)  : MUX 13		Ref (B28fb)
+HC2			(MC16	FB)  : MUX 14		Ref (B18fb)
+VC4			(MC13	FB)  : MUX 15		Ref (A13fb)
+VC6			(MC2	FB)  : MUX 16		Ref (A2fb)
+HS2			(MC27	FB)  : MUX 17		Ref (F92fb)
+VC2			(MC17	FB)  : MUX 18		Ref (B23fb)
+HC5			(MC12	FB)  : MUX 21		Ref (A12fb)
 MWIN			(MC5	FB)  : MUX 24		Ref (A5fb)
-VC6			(MC18	FB)  : MUX 26		Ref (B22fb)
-DP0			(MC27	P)   : MUX 27		Ref (H120p)
-HC2			(MC17	FB)  : MUX 28		Ref (B21fb)
-VC2			(MC9	FB)  : MUX 29		Ref (A10fb)
-DP1			(MC26	P)   : MUX 32		Ref (G112p)
-SPREN			(MC25	FB)  : MUX 33		Ref (E79fb)
-HC7			(MC6	FB)  : MUX 34		Ref (A6fb)
-HC0			(MC14	FB)  : MUX 36		Ref (B17fb)
-VC3			(MC2	FB)  : MUX 38		Ref (A2fb)
+VC9			(MC1	FB)  : MUX 26		Ref (A1fb)
+VC3			(MC11	FB)  : MUX 27		Ref (A11fb)
+HC0			(MC24	FB)  : MUX 28		Ref (E71fb)
+DP0			(MC23	P)   : MUX 29		Ref (E67p)
+HC7			(MC8	FB)  : MUX 30		Ref (A8fb)
+MODE1			(MC28	P)   : MUX 34		Ref (F94p)
+HC1			(MC25	FB)  : MUX 35		Ref (E76fb)
+SPREN			(MC26	FB)  : MUX 36		Ref (F82fb)
+M0			(MC19	FB)  : MUX 39		Ref (B31fb)
 
-FanIn assignment for block B [23]
+FanIn assignment for block B [31]
 {
-CT0,CT1,
-DBLHOLD,DP1,DP0,
-HC0,HC1,HC7,HC6,HC2,
+CT1,CT0,
+DP0,DP1,DBLHOLD,
+HSYNC,HC4,HC3,HC0,HC6,HC2,HC5,HC7,HC1,HSCLR,
 M0,
-VC1,VC0,VC2,VC6,VC7,VBLANK,VC3,VC4,VC9,VC8,VC5,
-XXL_439,
+VSYNC,VC8,VC1,VC3,VC4,VC6,VC2,VC9,VC0,VC7,VBLANK,VC5,
+XXL_449,XXL_448,XXL_460,
 }
 Multiplexer assignment for block B
-VC1			(MC7	FB)  : MUX 1		Ref (A12fb)
-VC0			(MC1	FB)  : MUX 2		Ref (A1fb)
-DBLHOLD			(MC15	FB)  : MUX 4		Ref (B24fb)
-CT0			(MC21	FB)  : MUX 5		Ref (F95fb)
-VC2			(MC6	FB)  : MUX 7		Ref (A10fb)
-VC6			(MC13	FB)  : MUX 8		Ref (B22fb)
-HC0			(MC8	FB)  : MUX 10		Ref (B17fb)
-DP1			(MC22	P)   : MUX 12		Ref (G112p)
-VC7			(MC17	FB)  : MUX 13		Ref (B28fb)
-VBLANK			(MC18	P)   : MUX 14		Ref (B29p)
-VC3			(MC2	FB)  : MUX 16		Ref (A2fb)
-VC4			(MC3	FB)  : MUX 20		Ref (A4fb)
-HC1			(MC10	FB)  : MUX 22		Ref (B19fb)
-VC9			(MC11	FB)  : MUX 24		Ref (B20fb)
-HC7			(MC4	FB)  : MUX 26		Ref (A6fb)
-DP0			(MC23	P)   : MUX 27		Ref (H120p)
-CT1			(MC20	FB)  : MUX 28		Ref (E71fb)
-VC8			(MC16	FB)  : MUX 29		Ref (B26fb)
-HC6			(MC5	FB)  : MUX 30		Ref (A8fb)
-VC5			(MC14	FB)  : MUX 32		Ref (B23fb)
-XXL_439			(MC9	FB)  : MUX 34		Ref (B18fb)
-HC2			(MC12	FB)  : MUX 36		Ref (B21fb)
-M0			(MC19	FB)  : MUX 39		Ref (B31fb)
+HSYNC			(MC20	P)   : MUX 0		Ref (B27p)
+XXL_449			(MC30	FB)  : MUX 1		Ref (H122fb)
+HC4			(MC4	FB)  : MUX 2		Ref (A4fb)
+VSYNC			(MC18	P)   : MUX 3		Ref (B24p)
+CT1			(MC28	FB)  : MUX 4		Ref (F84fb)
+VC8			(MC13	FB)  : MUX 5		Ref (A15fb)
+HC3			(MC3	FB)  : MUX 6		Ref (A3fb)
+XXL_448			(MC31	FB)  : MUX 7		Ref (H124fb)
+VC1			(MC6	FB)  : MUX 8		Ref (A7fb)
+VC3			(MC10	FB)  : MUX 9		Ref (A11fb)
+HC0			(MC26	FB)  : MUX 10		Ref (E71fb)
+DP0			(MC25	P)   : MUX 11		Ref (E67p)
+HC6			(MC5	FB)  : MUX 12		Ref (A6fb)
+VC4			(MC12	FB)  : MUX 13		Ref (A13fb)
+HC2			(MC15	FB)  : MUX 14		Ref (B18fb)
+VC6			(MC2	FB)  : MUX 16		Ref (A2fb)
+DP1			(MC24	P)   : MUX 17		Ref (D53p)
+VC2			(MC17	FB)  : MUX 18		Ref (B23fb)
+HC5			(MC11	FB)  : MUX 19		Ref (A12fb)
+CT0			(MC29	FB)  : MUX 21		Ref (F89fb)
+DBLHOLD			(MC19	FB)  : MUX 23		Ref (B26fb)
+XXL_460			(MC16	FB)  : MUX 24		Ref (B20fb)
+M0			(MC23	FB)  : MUX 25		Ref (B31fb)
+VC9			(MC1	FB)  : MUX 26		Ref (A1fb)
+VC0			(MC21	FB)  : MUX 27		Ref (B28fb)
+HC7			(MC7	FB)  : MUX 30		Ref (A8fb)
+VC7			(MC8	FB)  : MUX 31		Ref (A9fb)
+VBLANK			(MC22	P)   : MUX 32		Ref (B29p)
+HC1			(MC27	FB)  : MUX 35		Ref (E76fb)
+HSCLR			(MC14	FB)  : MUX 36		Ref (B17fb)
+VC5			(MC9	FB)  : MUX 39		Ref (A10fb)
 
 FanIn assignment for block C [31]
 {
-HLOAD,HBLANK,
+HBLANK,HLOAD,
 MODE0,MODE1,
 PALTURN,
-SR4,SX6,SHQ,SHC4,SX1,SX9,SX2,SHC9,SHC0,SPREN,SHC8,SX4,SHC5,SHC1,SX5,SX3,SHC7,SX7,SQ0,SHC3,SHC6,SX0,SHC2,SX8,
-XXL_414,XXL_424,
+SR4,SX9,SHC4,SHC2,SHC9,SHQ,SX8,SX7,SQ1,SHC8,SHC0,SX1,SHC5,SX2,SHC1,SHC6,SX0,SX4,SX3,SHC3,SX5,SPREN,SHC7,SX6,
+XXL_429,XXL_439,
 }
 Multiplexer assignment for block C
-HLOAD			(MC1	P)   : MUX 0		Ref (A13p)
-SR4			(MC28	FB)  : MUX 1		Ref (H122fb)
-SX6			(MC19	FB)  : MUX 2		Ref (F81fb)
-PALTURN			(MC30	P)   : MUX 3		Ref (B24p)
-SHQ			(MC14	FB)  : MUX 4		Ref (E66fb)
+MODE0			(MC23	P)   : MUX 0		Ref (F96p)
+SR4			(MC15	FB)  : MUX 1		Ref (D58fb)
+SX9			(MC17	FB)  : MUX 2		Ref (F81fb)
+HBLANK			(MC16	P)   : MUX 4		Ref (E80p)
 SHC4			(MC12	FB)  : MUX 5		Ref (C44fb)
-MODE0			(MC16	P)   : MUX 6		Ref (E75p)
-XXL_414			(MC29	FB)  : MUX 7		Ref (H124fb)
-HBLANK			(MC2	P)   : MUX 8		Ref (A14p)
-SX1			(MC23	FB)  : MUX 10		Ref (F87fb)
-SX9			(MC17	FB)  : MUX 11		Ref (E76fb)
-XXL_424			(MC5	FB)  : MUX 12		Ref (C35fb)
-SX2			(MC27	FB)  : MUX 13		Ref (F91fb)
-MODE1			(MC15	P)   : MUX 14		Ref (E73p)
-SHC9			(MC11	FB)  : MUX 15		Ref (C42fb)
-SHC0			(MC7	FB)  : MUX 16		Ref (C37fb)
-SPREN			(MC18	FB)  : MUX 17		Ref (E79fb)
-SHC8			(MC6	FB)  : MUX 18		Ref (C36fb)
-SX4			(MC24	FB)  : MUX 20		Ref (F88fb)
-SHC5			(MC4	FB)  : MUX 22		Ref (C34fb)
-SHC1			(MC8	FB)  : MUX 24		Ref (C38fb)
-SX5			(MC22	FB)  : MUX 26		Ref (F86fb)
-SX3			(MC20	FB)  : MUX 28		Ref (F82fb)
-SHC7			(MC13	FB)  : MUX 29		Ref (C47fb)
-SX7			(MC21	FB)  : MUX 30		Ref (F83fb)
-SQ0			(MC31	P)   : MUX 31		Ref (D51p)
-SHC3			(MC9	FB)  : MUX 32		Ref (C39fb)
-SHC6			(MC10	FB)  : MUX 35		Ref (C41fb)
-SX0			(MC26	FB)  : MUX 37		Ref (F90fb)
-SHC2			(MC3	FB)  : MUX 38		Ref (C33fb)
-SX8			(MC25	FB)  : MUX 39		Ref (F89fb)
+SHC2			(MC2	FB)  : MUX 6		Ref (C33fb)
+MODE1			(MC21	P)   : MUX 8		Ref (F94p)
+SHC9			(MC11	FB)  : MUX 9		Ref (C42fb)
+XXL_429			(MC14	FB)  : MUX 10		Ref (D50fb)
+SHQ			(MC4	FB)  : MUX 12		Ref (C35fb)
+SX8			(MC29	FB)  : MUX 13		Ref (G112fb)
+HLOAD			(MC1	P)   : MUX 14		Ref (B25p)
+SX7			(MC27	FB)  : MUX 15		Ref (G106fb)
+XXL_439			(MC6	FB)  : MUX 16		Ref (C37fb)
+SQ1			(MC30	P)   : MUX 17		Ref (B21p)
+SHC8			(MC5	FB)  : MUX 18		Ref (C36fb)
+SHC0			(MC9	FB)  : MUX 20		Ref (C40fb)
+SX1			(MC28	FB)  : MUX 21		Ref (G110fb)
+SHC5			(MC3	FB)  : MUX 22		Ref (C34fb)
+SX2			(MC22	FB)  : MUX 23		Ref (F95fb)
+SHC1			(MC7	FB)  : MUX 24		Ref (C38fb)
+SHC6			(MC10	FB)  : MUX 25		Ref (C41fb)
+SX0			(MC20	FB)  : MUX 26		Ref (F86fb)
+SX4			(MC26	FB)  : MUX 28		Ref (G103fb)
+SX3			(MC19	FB)  : MUX 30		Ref (F83fb)
+SHC3			(MC8	FB)  : MUX 32		Ref (C39fb)
+SX5			(MC24	FB)  : MUX 34		Ref (G100fb)
+PALTURN			(MC31	P)   : MUX 35		Ref (F88p)
+SPREN			(MC18	FB)  : MUX 36		Ref (F82fb)
+SHC7			(MC13	FB)  : MUX 37		Ref (C47fb)
+SX6			(MC25	FB)  : MUX 38		Ref (G102fb)
 
-FanIn assignment for block D [30]
+FanIn assignment for block D [31]
 {
-DP1,
-FBA2,FBA5,FBA4,FBA3,
-MODE1,MRQ,MODE0,
+DP1,DP0,
+FBA4,FBA2,FBA3,FBA5,
+HBLANK,
+MODE0,MRQ,MODE1,
+PALTURN,
 ROWADV,
-SY6,SY7,SY2,SVQ,SVC4,SVC5,SVC0,SY4,SY8,SVC1,SVC3,SVC6,SY5,SR4,SVC7,SY3,SVC8,SVC2,SY1,
+SVC7,SVQ,SVC5,SY7,SVC2,SY8,SR4,SQ0,SVC6,SPREN,SVC3,SVC0,SY6,SVC8,SVC4,SVC1,
 VBLANK,
-XXL_414,
+XXL_439,XXL_429,
 }
 Multiplexer assignment for block D
-MODE1			(MC17	P)   : MUX 0		Ref (E73p)
-SY6			(MC23	FB)  : MUX 1		Ref (G106fb)
-SY7			(MC22	FB)  : MUX 2		Ref (G103fb)
+MODE0			(MC23	P)   : MUX 0		Ref (F96p)
+SVC7			(MC14	FB)  : MUX 1		Ref (D62fb)
+SVQ			(MC6	FB)  : MUX 2		Ref (D52fb)
+DP1			(MC7	P)   : MUX 3		Ref (D53p)
 MRQ			(MC1	P)   : MUX 4		Ref (A16p)
-FBA2			(MC10	FB)  : MUX 5		Ref (D57fb)
-MODE0			(MC18	P)   : MUX 6		Ref (E75p)
-SY2			(MC26	FB)  : MUX 7		Ref (G111fb)
-SVQ			(MC4	FB)  : MUX 8		Ref (D49fb)
-SVC4			(MC13	FB)  : MUX 9		Ref (D60fb)
-SVC5			(MC5	FB)  : MUX 10		Ref (D50fb)
-SVC0			(MC30	FB)  : MUX 11		Ref (H127fb)
-DP1			(MC27	P)   : MUX 12		Ref (G112p)
-SY4			(MC24	FB)  : MUX 13		Ref (G108fb)
-VBLANK			(MC2	P)   : MUX 14		Ref (B29p)
-SY8			(MC19	FB)  : MUX 15		Ref (E78fb)
-SVC1			(MC6	FB)  : MUX 16		Ref (D51fb)
-SVC3			(MC7	FB)  : MUX 18		Ref (D52fb)
-SVC6			(MC11	FB)  : MUX 19		Ref (D58fb)
-SY5			(MC21	FB)  : MUX 22		Ref (G102fb)
-SR4			(MC28	FB)  : MUX 23		Ref (H122fb)
-ROWADV			(MC3	P)   : MUX 24		Ref (B32p)
-SVC7			(MC15	FB)  : MUX 27		Ref (D62fb)
-FBA5			(MC16	FB)  : MUX 29		Ref (D64fb)
-SY3			(MC25	FB)  : MUX 31		Ref (G110fb)
-SVC8			(MC9	FB)  : MUX 32		Ref (D55fb)
-FBA4			(MC14	FB)  : MUX 33		Ref (D61fb)
-SVC2			(MC8	FB)  : MUX 34		Ref (D53fb)
-FBA3			(MC12	FB)  : MUX 37		Ref (D59fb)
-SY1			(MC20	FB)  : MUX 38		Ref (F85fb)
-XXL_414			(MC29	FB)  : MUX 39		Ref (H124fb)
+SVC5			(MC17	FB)  : MUX 5		Ref (E78fb)
+SY7			(MC24	FB)  : MUX 6		Ref (G104fb)
+SVC2			(MC28	FB)  : MUX 7		Ref (H121fb)
+XXL_439			(MC4	FB)  : MUX 8		Ref (C37fb)
+SY8			(MC21	FB)  : MUX 10		Ref (F87fb)
+FBA4			(MC13	FB)  : MUX 11		Ref (D61fb)
+FBA2			(MC9	FB)  : MUX 13		Ref (D57fb)
+HBLANK			(MC19	P)   : MUX 14		Ref (E80p)
+DP0			(MC16	P)   : MUX 15		Ref (E67p)
+VBLANK			(MC2	P)   : MUX 16		Ref (B29p)
+PALTURN			(MC31	P)   : MUX 17		Ref (F88p)
+XXL_429			(MC5	FB)  : MUX 18		Ref (D50fb)
+SR4			(MC10	FB)  : MUX 19		Ref (D58fb)
+FBA3			(MC11	FB)  : MUX 21		Ref (D59fb)
+SQ0			(MC30	P)   : MUX 23		Ref (C35p)
+SVC6			(MC12	FB)  : MUX 25		Ref (D60fb)
+ROWADV			(MC3	P)   : MUX 26		Ref (B32p)
+SPREN			(MC20	FB)  : MUX 28		Ref (F82fb)
+SVC3			(MC29	FB)  : MUX 29		Ref (H127fb)
+SVC0			(MC26	FB)  : MUX 30		Ref (H116fb)
+SY6			(MC25	FB)  : MUX 31		Ref (G107fb)
+SVC8			(MC8	FB)  : MUX 32		Ref (D55fb)
+SVC4			(MC18	FB)  : MUX 33		Ref (E79fb)
+MODE1			(MC22	P)   : MUX 34		Ref (F94p)
+FBA5			(MC15	FB)  : MUX 37		Ref (D64fb)
+SVC1			(MC27	FB)  : MUX 38		Ref (H119fb)
 
-FanIn assignment for block E [29]
+FanIn assignment for block E [31]
 {
-CT1,CT7,
-DP0,D3,DP1,D1,D2,D7,
-HBLANK,HS1,HS2,HS0,
-MODE1,MODE0,
-PALTURN,
-RA4,RA3,RA2,REGWR,RA0,RA1,
-SY8,SQ1,SPREN,SR4,SX9,
+ACLR,
+CT7,
+DP1,DP0,D7,
+HC2,HBLANK,HC1,HC0,HC7,HC3,HC4,HC5,HC6,
+RA2,ROWADV,RA1,RA4,RA3,REGWR,RA0,
+SY4,SVC4,SVC5,SVC2,SVC3,SVC0,SY5,SVC1,
 VBLANK,
-XXL_424,XXL_414,
+XXL_448,
 }
 Multiplexer assignment for block E
-DP0			(MC15	P)   : MUX 1		Ref (H120p)
-XXL_424			(MC3	FB)  : MUX 2		Ref (C35fb)
-PALTURN			(MC25	P)   : MUX 3		Ref (B24p)
-SY8			(MC11	FB)  : MUX 5		Ref (E78fb)
-RA4			(MC21	P)   : MUX 7		Ref (A8p)
-HBLANK			(MC1	P)   : MUX 8		Ref (A14p)
-RA3			(MC20	P)   : MUX 9		Ref (A6p)
-CT1			(MC6	FB)  : MUX 10		Ref (E71fb)
-D3			(MC23	P)   : MUX 11		Ref (B19p)
-DP1			(MC14	P)   : MUX 12		Ref (G112p)
-RA2			(MC19	P)   : MUX 13		Ref (A5p)
-MODE1			(MC7	P)   : MUX 14		Ref (E73p)
-REGWR			(MC22	P)   : MUX 15		Ref (B17p)
-VBLANK			(MC2	P)   : MUX 16		Ref (B29p)
-SQ1			(MC28	P)   : MUX 17		Ref (D53p)
-SPREN			(MC12	FB)  : MUX 19		Ref (E79fb)
-SR4			(MC16	FB)  : MUX 21		Ref (H122fb)
-D1			(MC27	P)   : MUX 23		Ref (C35p)
-HS1			(MC4	FB)  : MUX 24		Ref (E68fb)
-SX9			(MC10	FB)  : MUX 25		Ref (E76fb)
-RA0			(MC29	P)   : MUX 27		Ref (H115p)
-RA1			(MC18	P)   : MUX 29		Ref (A3p)
-D2			(MC26	P)   : MUX 30		Ref (B25p)
-MODE0			(MC9	P)   : MUX 32		Ref (E75p)
-D7			(MC24	P)   : MUX 33		Ref (B21p)
-HS2			(MC8	FB)  : MUX 35		Ref (E74fb)
-CT7			(MC5	FB)  : MUX 36		Ref (E70fb)
-HS0			(MC13	FB)  : MUX 37		Ref (F92fb)
-XXL_414			(MC17	FB)  : MUX 39		Ref (H124fb)
+HC2			(MC6	FB)  : MUX 0		Ref (B18fb)
+RA2			(MC30	P)   : MUX 1		Ref (G99p)
+SY4			(MC18	FB)  : MUX 2		Ref (G98fb)
+DP1			(MC10	P)   : MUX 3		Ref (D53p)
+HBLANK			(MC17	P)   : MUX 4		Ref (E80p)
+SVC4			(MC16	FB)  : MUX 5		Ref (E79fb)
+ROWADV			(MC9	P)   : MUX 6		Ref (B32p)
+HC1			(MC14	FB)  : MUX 7		Ref (E76fb)
+RA1			(MC29	P)   : MUX 9		Ref (G97p)
+HC0			(MC12	FB)  : MUX 10		Ref (E71fb)
+DP0			(MC11	P)   : MUX 11		Ref (E67p)
+VBLANK			(MC8	P)   : MUX 14		Ref (B29p)
+SVC5			(MC15	FB)  : MUX 15		Ref (E78fb)
+HC7			(MC4	FB)  : MUX 16		Ref (A8fb)
+RA4			(MC25	P)   : MUX 17		Ref (A3p)
+HC3			(MC1	FB)  : MUX 18		Ref (A3fb)
+SVC2			(MC22	FB)  : MUX 19		Ref (H121fb)
+HC4			(MC2	FB)  : MUX 20		Ref (A4fb)
+HC5			(MC5	FB)  : MUX 21		Ref (A12fb)
+ACLR			(MC7	FB)  : MUX 22		Ref (B19fb)
+RA3			(MC31	P)   : MUX 23		Ref (H115p)
+XXL_448			(MC23	FB)  : MUX 25		Ref (H124fb)
+D7			(MC27	P)   : MUX 27		Ref (A6p)
+SVC3			(MC24	FB)  : MUX 29		Ref (H127fb)
+REGWR			(MC26	P)   : MUX 31		Ref (A5p)
+SVC0			(MC20	FB)  : MUX 32		Ref (H116fb)
+CT7			(MC13	FB)  : MUX 33		Ref (E74fb)
+HC6			(MC3	FB)  : MUX 34		Ref (A6fb)
+SY5			(MC19	FB)  : MUX 36		Ref (G101fb)
+SVC1			(MC21	FB)  : MUX 38		Ref (H119fb)
+RA0			(MC28	P)   : MUX 39		Ref (E65p)
 
 FanIn assignment for block F [29]
 {
-CT0,
-D4,D3,D0,D7,D1,D5,D2,D6,
-HS0,
-RA4,RA1,RA3,REGWR,RA2,RA0,
-SY0,SX6,SX1,SX4,SX8,SX5,SY1,SX0,SX3,SX7,SX2,
-WM1,WM0,
+CT1,CT0,
+D3,D5,D1,D7,D2,D4,D0,
+HS0,HS2,HS1,
+MODE1,MODE0,
+REGWR,RA2,RA4,RA1,RA3,RA0,
+SX9,SX3,SX0,SY8,SY2,SPREN,SX2,
+WM0,WM1,
 }
 Multiplexer assignment for block F
-SY0			(MC4	FB)  : MUX 0		Ref (F84fb)
-D4			(MC25	P)   : MUX 1		Ref (C37p)
-SX6			(MC1	FB)  : MUX 2		Ref (F81fb)
-RA4			(MC19	P)   : MUX 3		Ref (A8p)
-RA1			(MC16	P)   : MUX 7		Ref (A3p)
-WM1			(MC13	P)   : MUX 8		Ref (F94p)
-RA3			(MC18	P)   : MUX 9		Ref (A6p)
-SX1			(MC7	FB)  : MUX 10		Ref (F87fb)
-D3			(MC21	P)   : MUX 11		Ref (B19p)
-D0			(MC28	P)   : MUX 13		Ref (F83p)
-SX4			(MC8	FB)  : MUX 14		Ref (F88fb)
-REGWR			(MC20	P)   : MUX 15		Ref (B17p)
-D7			(MC22	P)   : MUX 17		Ref (B21p)
-RA2			(MC17	P)   : MUX 19		Ref (A5p)
-WM0			(MC15	P)   : MUX 20		Ref (F96p)
-SX8			(MC9	FB)  : MUX 21		Ref (F89fb)
-D1			(MC24	P)   : MUX 23		Ref (C35p)
-D5			(MC26	P)   : MUX 25		Ref (C38p)
-SX5			(MC6	FB)  : MUX 26		Ref (F86fb)
-RA0			(MC29	P)   : MUX 27		Ref (H115p)
-SY1			(MC5	FB)  : MUX 28		Ref (F85fb)
-CT0			(MC14	FB)  : MUX 29		Ref (F95fb)
-D2			(MC23	P)   : MUX 30		Ref (B25p)
-D6			(MC27	P)   : MUX 33		Ref (D49p)
-SX0			(MC10	FB)  : MUX 35		Ref (F90fb)
-SX3			(MC2	FB)  : MUX 36		Ref (F82fb)
-HS0			(MC12	FB)  : MUX 37		Ref (F92fb)
-SX7			(MC3	FB)  : MUX 38		Ref (F83fb)
-SX2			(MC11	FB)  : MUX 39		Ref (F91fb)
+CT1			(MC4	FB)  : MUX 0		Ref (F84fb)
+REGWR			(MC18	P)   : MUX 1		Ref (A5p)
+SX9			(MC1	FB)  : MUX 2		Ref (F81fb)
+D3			(MC20	P)   : MUX 3		Ref (A8p)
+RA2			(MC28	P)   : MUX 5		Ref (G99p)
+WM0			(MC11	P)   : MUX 6		Ref (F91p)
+RA4			(MC17	P)   : MUX 7		Ref (A3p)
+MODE1			(MC14	P)   : MUX 8		Ref (F94p)
+RA1			(MC27	P)   : MUX 9		Ref (G97p)
+D5			(MC21	P)   : MUX 10		Ref (A11p)
+D1			(MC24	P)   : MUX 11		Ref (B19p)
+HS0			(MC8	FB)  : MUX 14		Ref (F88fb)
+D7			(MC19	P)   : MUX 15		Ref (A6p)
+HS2			(MC12	FB)  : MUX 17		Ref (F92fb)
+MODE0			(MC16	P)   : MUX 20		Ref (F96p)
+D2			(MC25	P)   : MUX 21		Ref (C37p)
+RA3			(MC29	P)   : MUX 23		Ref (H115p)
+SX3			(MC3	FB)  : MUX 24		Ref (F83fb)
+WM1			(MC13	P)   : MUX 26		Ref (F93p)
+D4			(MC22	P)   : MUX 28		Ref (A13p)
+CT0			(MC9	FB)  : MUX 29		Ref (F89fb)
+SX0			(MC6	FB)  : MUX 30		Ref (F86fb)
+D0			(MC23	P)   : MUX 31		Ref (B17p)
+SY8			(MC7	FB)  : MUX 32		Ref (F87fb)
+SY2			(MC10	FB)  : MUX 35		Ref (F90fb)
+SPREN			(MC2	FB)  : MUX 36		Ref (F82fb)
+SX2			(MC15	FB)  : MUX 37		Ref (F95fb)
+HS1			(MC5	FB)  : MUX 38		Ref (F85fb)
+RA0			(MC26	P)   : MUX 39		Ref (E65p)
 
-FanIn assignment for block G [30]
+FanIn assignment for block G [31]
 {
-BLANK,
-DP0,D4,D3,DP1,D2,D6,D5,D7,
-HC4,HC6,HC7,HC3,HC5,
-MRQ,
-RCPY,RA1,RA2,RDREQ,RA4,RA0,RA3,REGWR,
-SY3,SY7,SPANBUSY,SY4,SY5,SY2,SY6,
+D4,DP1,D3,D5,D1,D0,D6,D7,
+HSL1,HSL0,HC0,
+MODE0,
+REGWR,RA1,RA4,RA2,RA3,RA0,
+SY0,SX5,SY5,SY3,SX6,SY7,SX4,SX1,SY4,SX8,SY6,SY1,SX7,
 }
 Multiplexer assignment for block G
-HC4			(MC3	FB)  : MUX 0		Ref (A7fb)
-DP0			(MC15	P)   : MUX 1		Ref (H120p)
-D4			(MC24	P)   : MUX 3		Ref (C37p)
-RCPY			(MC27	P)   : MUX 5		Ref (F85p)
-HC6			(MC4	FB)  : MUX 6		Ref (A8fb)
-RA1			(MC16	P)   : MUX 7		Ref (A3p)
-D3			(MC21	P)   : MUX 9		Ref (B19p)
-BLANK			(MC7	P)   : MUX 11		Ref (E67p)
-DP1			(MC14	P)   : MUX 12		Ref (G112p)
-RA2			(MC17	P)   : MUX 13		Ref (A5p)
-D2			(MC23	P)   : MUX 14		Ref (B25p)
-D6			(MC26	P)   : MUX 15		Ref (D49p)
-SY3			(MC12	FB)  : MUX 17		Ref (G110fb)
-MRQ			(MC6	P)   : MUX 18		Ref (A16p)
-RDREQ			(MC28	P)   : MUX 19		Ref (F86p)
-SY7			(MC9	FB)  : MUX 20		Ref (G103fb)
-RA4			(MC19	P)   : MUX 21		Ref (A8p)
-RA0			(MC30	P)   : MUX 23		Ref (H115p)
-SPANBUSY		(MC29	P)   : MUX 24		Ref (F91p)
-D5			(MC25	P)   : MUX 25		Ref (C38p)
-HC7			(MC2	FB)  : MUX 26		Ref (A6fb)
-RA3			(MC18	P)   : MUX 27		Ref (A6p)
-SY4			(MC11	FB)  : MUX 29		Ref (G108fb)
-REGWR			(MC20	P)   : MUX 31		Ref (B17p)
-SY5			(MC8	FB)  : MUX 32		Ref (G102fb)
-D7			(MC22	P)   : MUX 33		Ref (B21p)
-SY2			(MC13	FB)  : MUX 35		Ref (G111fb)
-HC3			(MC1	FB)  : MUX 36		Ref (A3fb)
-HC5			(MC5	FB)  : MUX 37		Ref (A15fb)
-SY6			(MC10	FB)  : MUX 39		Ref (G106fb)
+D4			(MC24	P)   : MUX 0		Ref (A13p)
+REGWR			(MC20	P)   : MUX 1		Ref (A5p)
+DP1			(MC1	P)   : MUX 3		Ref (D53p)
+MODE0			(MC3	P)   : MUX 4		Ref (F96p)
+SY0			(MC14	FB)  : MUX 5		Ref (G109fb)
+D3			(MC22	P)   : MUX 7		Ref (A8p)
+SX5			(MC5	FB)  : MUX 8		Ref (G100fb)
+RA1			(MC29	P)   : MUX 9		Ref (G97p)
+D5			(MC23	P)   : MUX 10		Ref (A11p)
+D1			(MC26	P)   : MUX 11		Ref (B19p)
+SY5			(MC6	FB)  : MUX 12		Ref (G101fb)
+SY3			(MC10	FB)  : MUX 13		Ref (G105fb)
+SX6			(MC7	FB)  : MUX 14		Ref (G102fb)
+D0			(MC25	P)   : MUX 15		Ref (B17p)
+SY7			(MC9	FB)  : MUX 16		Ref (G104fb)
+RA4			(MC19	P)   : MUX 17		Ref (A3p)
+HSL1			(MC17	FB)  : MUX 18		Ref (H113fb)
+RA2			(MC30	P)   : MUX 19		Ref (G99p)
+SX4			(MC8	FB)  : MUX 20		Ref (G103fb)
+SX1			(MC15	FB)  : MUX 21		Ref (G110fb)
+RA3			(MC31	P)   : MUX 23		Ref (H115p)
+D6			(MC27	P)   : MUX 25		Ref (C38p)
+D7			(MC21	P)   : MUX 27		Ref (A6p)
+SY4			(MC4	FB)  : MUX 30		Ref (G98fb)
+RA0			(MC28	P)   : MUX 31		Ref (E65p)
+SX8			(MC16	FB)  : MUX 33		Ref (G112fb)
+SY6			(MC12	FB)  : MUX 35		Ref (G107fb)
+HSL0			(MC18	FB)  : MUX 36		Ref (H114fb)
+SY1			(MC13	FB)  : MUX 37		Ref (G108fb)
+HC0			(MC2	FB)  : MUX 38		Ref (E71fb)
+SX7			(MC11	FB)  : MUX 39		Ref (G106fb)
 
-FanIn assignment for block H [27]
+FanIn assignment for block H [30]
 {
-BD1,
-DP0,
-FBA2,FBA5,FBA4,FBA3,
-GCPY,GRD,GSPN,
-HS1,HS0,
-MODE0,
-ROWADV,
-SY0,SR4,SVC5,SVC6,SVQ,SVC0,SVC3,SVC2,SVC4,SVC7,SVC1,SVC8,
+BLANK,BD1,
+DP0,DP1,
+GRD,GCPY,GSPN,
+HSL1,HC0,HSL0,HS1,HS0,HSLD,
+MODE0,MRQ,
+PALTURN,
+ROWADV,RCPY,RDREQ,
+SY3,SVC2,SVC1,SY0,SPANBUSY,SVC0,SY2,SY1,SVC3,
 VBLANK,
-XXL_414,
+XXL_442,
 }
 Multiplexer assignment for block H
-SY0			(MC18	FB)  : MUX 0		Ref (F84fb)
-SR4			(MC25	FB)  : MUX 1		Ref (H122fb)
-HS1			(MC16	FB)  : MUX 2		Ref (E68fb)
-XXL_414			(MC26	FB)  : MUX 3		Ref (H124fb)
-SVC5			(MC4	FB)  : MUX 4		Ref (D50fb)
-GCPY			(MC21	P)   : MUX 5		Ref (G99p)
-MODE0			(MC17	P)   : MUX 6		Ref (E75p)
-GRD			(MC20	P)   : MUX 7		Ref (G97p)
-BD1			(MC22	FB)  : MUX 8		Ref (G100fb)
-GSPN			(MC23	P)   : MUX 9		Ref (G101p)
-SVC6			(MC10	FB)  : MUX 11		Ref (D58fb)
-SVQ			(MC3	FB)  : MUX 12		Ref (D49fb)
-FBA2			(MC9	FB)  : MUX 13		Ref (D57fb)
-VBLANK			(MC1	P)   : MUX 14		Ref (B29p)
-SVC0			(MC27	FB)  : MUX 17		Ref (H127fb)
-DP0			(MC24	P)   : MUX 19		Ref (H120p)
-SVC3			(MC6	FB)  : MUX 20		Ref (D52fb)
-FBA5			(MC15	FB)  : MUX 23		Ref (D64fb)
-SVC2			(MC7	FB)  : MUX 24		Ref (D53fb)
-SVC4			(MC12	FB)  : MUX 25		Ref (D60fb)
-ROWADV			(MC2	P)   : MUX 26		Ref (B32p)
-SVC7			(MC14	FB)  : MUX 27		Ref (D62fb)
-SVC1			(MC5	FB)  : MUX 30		Ref (D51fb)
-HS0			(MC19	FB)  : MUX 31		Ref (F92fb)
-FBA4			(MC13	FB)  : MUX 33		Ref (D61fb)
-FBA3			(MC11	FB)  : MUX 37		Ref (D59fb)
-SVC8			(MC8	FB)  : MUX 38		Ref (D55fb)
+MODE0			(MC12	P)   : MUX 0		Ref (F96p)
+XXL_442			(MC16	FB)  : MUX 1		Ref (G111fb)
+HSL1			(MC17	FB)  : MUX 2		Ref (H113fb)
+SY3			(MC13	FB)  : MUX 3		Ref (G105fb)
+MRQ			(MC1	P)   : MUX 4		Ref (A16p)
+ROWADV			(MC4	P)   : MUX 6		Ref (B32p)
+SVC2			(MC22	FB)  : MUX 7		Ref (H121fb)
+GRD			(MC23	P)   : MUX 8		Ref (H125p)
+HC0			(MC7	FB)  : MUX 10		Ref (E71fb)
+RCPY			(MC27	P)   : MUX 11		Ref (C40p)
+SVC1			(MC21	FB)  : MUX 12		Ref (H119fb)
+VBLANK			(MC3	P)   : MUX 14		Ref (B29p)
+DP0			(MC6	P)   : MUX 15		Ref (E67p)
+BLANK			(MC8	P)   : MUX 16		Ref (E77p)
+PALTURN			(MC30	P)   : MUX 17		Ref (F88p)
+BD1			(MC20	FB)  : MUX 18		Ref (H117fb)
+SY0			(MC15	FB)  : MUX 19		Ref (G109fb)
+GCPY			(MC26	P)   : MUX 20		Ref (H128p)
+HSL0			(MC18	FB)  : MUX 22		Ref (H114fb)
+DP1			(MC5	P)   : MUX 25		Ref (D53p)
+RDREQ			(MC28	P)   : MUX 27		Ref (F83p)
+HS1			(MC9	FB)  : MUX 28		Ref (F85fb)
+GSPN			(MC24	P)   : MUX 30		Ref (H126p)
+SPANBUSY		(MC29	P)   : MUX 31		Ref (F85p)
+SVC0			(MC19	FB)  : MUX 32		Ref (H116fb)
+HS0			(MC10	FB)  : MUX 34		Ref (F88fb)
+SY2			(MC11	FB)  : MUX 35		Ref (F90fb)
+HSLD			(MC2	FB)  : MUX 36		Ref (B21fb)
+SY1			(MC14	FB)  : MUX 37		Ref (G108fb)
+SVC3			(MC25	FB)  : MUX 39		Ref (H127fb)
 
 Creating JEDEC file v3dot.jed ...
 
 PLCC84 programmed logic:
 -----------------------------------
-!HBLANK.D = ((HC1.Q & !HC2.Q & !HC3.Q & !HC4.Q & HC5.Q & !HC6.Q & !HC7.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (!HBLANK.Q & !HC1.Q)
-	# (!HBLANK.Q & XXL_544));
-
 CT0.D = ((D0 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (CT0.Q & XXL_420));
-
-CT1.D = ((D1 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (CT1.Q & XXL_420));
-
-MODE1.D = ((D3 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (MODE1.Q & XXL_420));
+	# (CT0.Q & XXL_435));
 
 MODE0.D = ((D2 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (MODE0.Q & XXL_420));
+	# (MODE0.Q & XXL_435));
 
-WM1.D = ((D5 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (WM1.Q & XXL_420));
+CT1.D = ((D1 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
+	# (CT1.Q & XXL_435));
+
+MODE1.D = ((D3 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
+	# (MODE1.Q & XXL_435));
 
 WM0.D = ((D4 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (WM0.Q & XXL_420));
+	# (WM0.Q & XXL_435));
+
+WM1.D = ((D5 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
+	# (WM1.Q & XXL_435));
 
 CT7.D = ((D7 & !RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (CT7.Q & XXL_420));
+	# (CT7.Q & XXL_435));
 
 DP0.D = !DP0.Q;
 
 DP1.D = ((DP0.Q & !DP1.Q)
 	# (!DP0.Q & DP1.Q));
 
-HC0.D = ((HC0.Q & XXL_540)
+HC0.D = ((HC0.Q & XXL_555)
 	# (!HC0.Q & DP0.Q & DP1.Q));
 
-HC1.D = ((HC1.Q & XXL_585)
+HC1.D = ((HC1.Q & XXL_592)
 	# (!HC1.Q & HC0.Q & DP0.Q & DP1.Q));
 
-HC3.D = ((HC3.Q & XXL_534)
-	# (!HC3.Q & HC2.Q & XXL_528 & HC1.Q & HC0.Q & DP0.Q & DP1.Q));
-
 HC2.D = ((!HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (HC2.Q & XXL_546));
+	# (HC2.Q & XXL_560));
 
-!HC4.D = ((HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q & HC4.Q & HC3.Q)
-	# (!HC4.Q & !HC3.Q)
-	# (!HC4.Q & XXL_534)
-	# (HC2.Q & HC6.Q & HC7.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q));
-
-!HC5.D = ((HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q & HC5.Q & HC3.Q & HC4.Q)
+!HC5.D = ((HC2.Q & HC6.Q & HC7.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (HC5.Q & HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q & HC3.Q & HC4.Q)
 	# (!HC5.Q & !HC4.Q)
 	# (!HC5.Q & !HC3.Q)
-	# (!HC5.Q & XXL_534)
-	# (HC2.Q & HC6.Q & HC7.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q));
+	# (!HC5.Q & XXL_550));
 
-HC7.D = ((HC7.Q & XXL_534)
-	# (!HC7.Q & HC6.Q & HC2.Q & HC5.Q & HC3.Q & HC4.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (HC7.Q & !HC6.Q));
+HC3.D = ((HC3.Q & XXL_550)
+	# (!HC3.Q & HC2.Q & XXL_544 & HC1.Q & HC0.Q & DP0.Q & DP1.Q));
 
-HC6.D = ((!HC6.Q & HC2.Q & HC5.Q & HC3.Q & HC4.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (HC6.Q & !HC7.Q & XXL_535)
-	# (HC6.Q & XXL_534));
+!HC4.D = ((HC4.Q & HC3.Q & HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q & HC6.Q & HC7.Q)
+	# (!HC4.Q & !HC3.Q)
+	# (!HC4.Q & XXL_550));
 
-HLOAD = ((!HC6.Q & !HC7.Q & HC1.Q & HC2.Q & !HC5.Q & HC3.Q & HC4.Q)
-	# (!HC6.Q & !HC7.Q & !HC1.Q & !HC2.Q & HC5.Q & !HC3.Q & !HC4.Q));
+HC6.D = ((HC6.Q & XXL_550)
+	# (!HC6.Q & HC2.Q & HC3.Q & HC4.Q & HC5.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (HC6.Q & !HC7.Q & XXL_551));
+
+HC7.D = ((HC7.Q & !HC6.Q)
+	# (HC7.Q & XXL_550)
+	# (!HC7.Q & HC6.Q & HC2.Q & HC3.Q & HC4.Q & HC5.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q));
+
+HLOAD = ((!HC6.Q & !HC7.Q & HC1.Q & HC2.Q & HC3.Q & HC4.Q & !HC5.Q)
+	# (!HC6.Q & !HC7.Q & !HC1.Q & !HC2.Q & !HC3.Q & !HC4.Q & HC5.Q));
 
 HS0.D = ((D0 & RA0 & RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (HS0.Q & XXL_425));
-
-HS2.D = ((D2 & RA0 & RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (HS2.Q & XXL_425));
+	# (HS0.Q & XXL_444));
 
 HS1.D = ((D1 & RA0 & RA1 & !RA2 & !RA3 & !RA4 & REGWR)
-	# (HS1.Q & XXL_425));
+	# (HS1.Q & XXL_444));
 
-LDPDATL = (!RA0 & !RA1 & !RA2 & !RA3 & RA4 & REGWR);
+HS2.D = ((D2 & RA0 & RA1 & !RA2 & !RA3 & !RA4 & REGWR)
+	# (HS2.Q & XXL_444));
 
-HSYNC = (!HC5.Q & !HC6.Q & !HC7.Q & XXL_543);
+HSL0.D = ((!HSLD.Q & HSL0.Q)
+	# (HS0.Q & HSLD.Q));
+
+HSL1.D = ((!HSLD.Q & HSL1.Q)
+	# (HS1.Q & HSLD.Q));
 
 LDPDATH = (RA0 & !RA1 & !RA2 & !RA3 & RA4 & REGWR);
+
+LDPDATL = (!RA0 & !RA1 & !RA2 & !RA3 & RA4 & REGWR);
 
 !LDPIDXH = (RA0 & RA1 & RA2 & RA3 & !RA4 & REGWR);
 
 !LDPIDXL = (!RA0 & RA1 & RA2 & RA3 & !RA4 & REGWR);
 
 M0.D = ((M0.Q & !VC9.Q)
-	# (M0.Q & XXL_544)
-	# (M0.Q & XXL_545)
+	# (M0.Q & XXL_557)
+	# (M0.Q & XXL_558)
 	# (HC2.Q & HC1.Q & CT0.Q & VC6.Q & VC7.Q & VC8.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q)
 	# (M0.Q & CT0.Q)
 	# (M0.Q & !HC1.Q)
 	# (M0.Q & !HC2.Q));
 
-OMR.D = !BD1.Q;
+MWIN.D = ((!HC1.Q & HC2.Q & HC3.Q & HC4.Q & !HC5.Q & !HC6.Q & !HC7.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (MWIN.Q & XXL_558));
 
-MWIN.D = ((MWIN.Q & XXL_544)
-	# (!HC1.Q & HC2.Q & !HC5.Q & !HC6.Q & !HC7.Q & HC3.Q & HC4.Q & HC0.Q & DP0.Q & DP1.Q));
+OMR.D = !BD1.Q;
 
 PIDXOE = !PALTURN;
 
-PIXOE = PALTURN;
-
-ROWADV = ((!DBLHOLD.Q & HC1.Q & HC2.Q & !VC9.Q & !VC8.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & XXL_462)
-	# (!DBLHOLD.Q & HC1.Q & HC2.Q & VC9.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & XXL_439)
-	# (!DBLHOLD.Q & HC1.Q & HC2.Q & !VC9.Q & VC8.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !VC6.Q & XXL_460)
+ROWADV = ((!DBLHOLD.Q & HC1.Q & HC2.Q & !VC9.Q & !VC8.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & XXL_483)
+	# (!DBLHOLD.Q & HC1.Q & HC2.Q & VC9.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & XXL_460)
+	# (!DBLHOLD.Q & HC1.Q & HC2.Q & !VC9.Q & VC8.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !VC6.Q & XXL_481)
 	# (!DBLHOLD.Q & HC1.Q & HC2.Q & !VC9.Q & VC8.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q)
 	# (!DBLHOLD.Q & HC1.Q & HC2.Q & !VC9.Q & VC8.Q & HC6.Q & HC7.Q & !VC7.Q & HC0.Q & DP0.Q & DP1.Q));
 
-SHQ.D = (!HBLANK.Q & XXL_424);
+PIXOE = PALTURN;
 
 SPARE = !DP1.Q;
 
-SPREN.D = ((D7 & !RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR)
-	# (SPREN.Q & XXL_422));
+SHQ.D = (!HBLANK.Q & XXL_439);
 
-SX1.D = ((D1 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX1.Q & XXL_418));
+SPREN.D = ((D7 & !RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR)
+	# (SPREN.Q & XXL_437));
 
 SX0.D = ((D0 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX0.Q & XXL_418));
+	# (SX0.Q & XXL_433));
 
 SX2.D = ((D2 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX2.Q & XXL_418));
+	# (SX2.Q & XXL_433));
+
+SX1.D = ((D1 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
+	# (SX1.Q & XXL_433));
 
 SX3.D = ((D3 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX3.Q & XXL_418));
+	# (SX3.Q & XXL_433));
 
 SX4.D = ((D4 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX4.Q & XXL_418));
-
-SX6.D = ((D6 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX6.Q & XXL_418));
+	# (SX4.Q & XXL_433));
 
 SX5.D = ((D5 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX5.Q & XXL_418));
+	# (SX5.Q & XXL_433));
 
 SX7.D = ((D7 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SX7.Q & XXL_418));
+	# (SX7.Q & XXL_433));
+
+SX6.D = ((D6 & !RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
+	# (SX6.Q & XXL_433));
 
 SX8.D = ((D0 & !RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR)
-	# (SX8.Q & XXL_422));
+	# (SX8.Q & XXL_437));
 
 SX9.D = ((D1 & !RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR)
-	# (SX9.Q & XXL_422));
+	# (SX9.Q & XXL_437));
 
 SY0.D = ((D0 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY0.Q & XXL_417));
+	# (SY0.Q & XXL_432));
 
 SY1.D = ((D1 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY1.Q & XXL_417));
-
-SY3.D = ((D3 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY3.Q & XXL_417));
+	# (SY1.Q & XXL_432));
 
 SY2.D = ((D2 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY2.Q & XXL_417));
+	# (SY2.Q & XXL_432));
 
-SY4.D = ((D4 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY4.Q & XXL_417));
+SY3.D = ((D3 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
+	# (SY3.Q & XXL_432));
 
 SY5.D = ((D5 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY5.Q & XXL_417));
+	# (SY5.Q & XXL_432));
 
-SY6.D = ((D6 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY6.Q & XXL_417));
+SY4.D = ((D4 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
+	# (SY4.Q & XXL_432));
 
 SY7.D = ((D7 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
-	# (SY7.Q & XXL_417));
+	# (SY7.Q & XXL_432));
+
+SY6.D = ((D6 & RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR)
+	# (SY6.Q & XXL_432));
 
 SY8.D = ((D2 & !RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR)
-	# (SY8.Q & XXL_422));
-
-!VC0.D = ((!VC0.Q & M0.Q & VC9.Q & VC2.Q & VC3.Q)
-	# (!VC0.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
-	# (!VC0.Q & XXL_526)
-	# (VC0.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q));
+	# (SY8.Q & XXL_437));
 
 VBLANK = ((M0.Q & VC9.Q)
 	# (!VC9.Q & !VC8.Q & !VC5.Q & !VC6.Q & !VC7.Q)
-	# (!M0.Q & !XXL_439));
+	# (!M0.Q & !XXL_460));
 
-!VC1.D = ((HC1.Q & HC2.Q & HC6.Q & HC7.Q & M0.Q & VC9.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & !M0.Q & HC0.Q & DP0.Q & DP1.Q & VC6.Q & VC7.Q & VC8.Q)
-	# (VC1.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC0.Q)
-	# (!VC1.Q & !VC0.Q)
-	# (!VC1.Q & XXL_526));
-
-!VC3.D = ((VC3.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC2.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
-	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
-	# (!VC3.Q & XXL_469)
-	# (VC3.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC0.Q & VC1.Q & VC2.Q & HC0.Q & DP0.Q & DP1.Q));
+!VC0.D = ((!VC0.Q & M0.Q & VC9.Q & VC2.Q & VC3.Q)
+	# (!VC0.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
+	# (!VC0.Q & XXL_543)
+	# (VC0.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q));
 
 !VC2.D = ((!VC2.Q & !VC0.Q)
-	# (!VC2.Q & XXL_526)
+	# (!VC2.Q & XXL_543)
 	# (HC1.Q & HC2.Q & !M0.Q & HC6.Q & HC7.Q & VC6.Q & VC7.Q & VC8.Q & HC0.Q & DP0.Q & DP1.Q)
 	# (VC2.Q & VC1.Q & VC0.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q)
 	# (VC2.Q & HC1.Q & HC2.Q & M0.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC3.Q & VC9.Q)
 	# (!VC2.Q & !VC1.Q));
 
-!VC4.D = ((HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
-	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
-	# (!VC4.Q & XXL_467)
-	# (VC4.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC0.Q & VC1.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q));
+!VC1.D = ((HC1.Q & HC2.Q & M0.Q & VC9.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (HC1.Q & HC2.Q & !M0.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC6.Q & VC7.Q & VC8.Q)
+	# (VC1.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC0.Q)
+	# (!VC1.Q & !VC0.Q)
+	# (!VC1.Q & XXL_543));
 
-!VC5.D = ((HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
+!VC3.D = ((VC3.Q & HC1.Q & HC2.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
 	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
-	# (!VC5.Q & !VC4.Q)
-	# (!VC5.Q & XXL_467)
-	# (VC5.Q & VC4.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q));
+	# (!VC3.Q & XXL_490)
+	# (VC3.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q));
 
-!VC6.D = ((HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
-	# (VC6.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC7.Q & VC8.Q)
-	# (!VC6.Q & XXL_584)
-	# (VC6.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q));
+!VC4.D = ((HC1.Q & HC2.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
+	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
+	# (!VC4.Q & XXL_488)
+	# (VC4.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q));
 
 !VC7.D = ((!VC7.Q & !VC6.Q)
-	# (!VC7.Q & XXL_584)
+	# (!VC7.Q & XXL_591)
 	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & M0.Q & HC0.Q & DP0.Q & DP1.Q & VC2.Q & VC3.Q & VC9.Q)
-	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC7.Q & VC6.Q & HC0.Q & DP0.Q & DP1.Q & VC2.Q & VC3.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q)
-	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC7.Q & VC6.Q & !M0.Q & VC8.Q & HC0.Q & DP0.Q & DP1.Q));
+	# (HC1.Q & HC2.Q & VC7.Q & VC6.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC2.Q & VC3.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q)
+	# (HC1.Q & HC2.Q & VC7.Q & VC6.Q & HC6.Q & HC7.Q & !M0.Q & VC8.Q & HC0.Q & DP0.Q & DP1.Q));
 
-!VC8.D = ((HC1.Q & HC2.Q & M0.Q & VC9.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (VC8.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q & VC6.Q & VC7.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q)
+!VC5.D = ((HC1.Q & HC2.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
+	# (HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC6.Q & VC7.Q & VC8.Q)
+	# (!VC5.Q & !VC4.Q)
+	# (!VC5.Q & XXL_488)
+	# (VC5.Q & VC4.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q));
+
+!VC6.D = ((HC1.Q & HC2.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & M0.Q & VC9.Q)
+	# (VC6.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & !M0.Q & VC7.Q & VC8.Q)
+	# (!VC6.Q & XXL_591)
+	# (VC6.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q));
+
+!VC8.D = ((HC1.Q & HC2.Q & M0.Q & VC9.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (VC8.Q & HC1.Q & HC2.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC6.Q & VC7.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q)
 	# (VC8.Q & HC1.Q & HC2.Q & !M0.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q & VC6.Q & VC7.Q)
 	# (!VC8.Q & !VC7.Q)
 	# (!VC8.Q & !VC6.Q)
-	# (!VC8.Q & XXL_584));
+	# (!VC8.Q & XXL_591));
+
+VC9.D = ((VC9.Q & !M0.Q & XXL_549)
+	# (VC9.Q & XXL_543)
+	# (!VC9.Q & M0.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q & VC6.Q & VC7.Q & VC8.Q & VC2.Q & VC3.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q)
+	# (VC9.Q & M0.Q & XXL_557));
 
 VSYNC = (!VC1.Q & !VC2.Q & !VC3.Q & !VC4.Q & !VC8.Q & !VC9.Q & !VC5.Q & !VC6.Q & !VC7.Q);
 
-VC9.D = ((VC9.Q & XXL_526)
-	# (!VC9.Q & M0.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC4.Q & VC5.Q & VC6.Q & VC7.Q & VC8.Q & HC6.Q & HC7.Q & VC2.Q & VC3.Q & HC0.Q & DP0.Q & DP1.Q)
-	# (VC9.Q & M0.Q & XXL_545)
-	# (VC9.Q & !M0.Q & XXL_533));
+ACLR.D = (HC1.Q & !HC2.Q & !HC3.Q & !HC4.Q & !HC5.Q & XXL_449 & HC6.Q & HC7.Q);
+
+!HBLANK.D = ((!ACLR.Q & !HBLANK.Q)
+	# (HC1.Q & !HC2.Q & !HC3.Q & !HC4.Q & HC5.Q & !HC6.Q & !HC7.Q & XXL_448));
 
 ATOE = (MODE0.Q & !PALTURN);
 
 GCPY = (!DP1.Q & !MRQ.Q & RCPY & !RDREQ);
 
-MRQ.D = ((MWIN.Q & !HC0.Q & DP0.Q & DP1.Q & MODE1.Q & HS2.Q)
-	# (HC0.Q & DP0.Q & DP1.Q & !MODE0.Q & !MODE1.Q & HC2.Q & !HC3.Q & !HC4.Q & !HC5.Q & !HC6.Q & !HC7.Q & SPREN.Q & !SR4.Q & XXL_414 & HC1.Q)
-	# (MRQ.Q & XXL_540)
-	# (MWIN.Q & HC0.Q & DP0.Q & DP1.Q & MODE1.Q & !HS2.Q)
-	# (MWIN.Q & HC0.Q & DP0.Q & DP1.Q & MODE0.Q));
-
 GRD = (!DP1.Q & !MRQ.Q & RDREQ);
 
 GSPN = (!DP1.Q & !MRQ.Q & !RCPY & !RDREQ & SPANBUSY);
 
-MUXSEL0 = ((DP0.Q & XXL_583)
-	# (!DP0.Q & !MODE0.Q & HS0.Q));
+HSCLR.D = (HC1.Q & HC2.Q & !HC3.Q & HC4.Q & !HC5.Q & !HC6.Q & !HC7.Q & XXL_449);
 
-MUXSEL1 = ((!DP1.Q & !MODE0.Q & !HS1.Q & DP0.Q & HS0.Q)
-	# (DP1.Q & HS1.Q & DP0.Q & HS0.Q)
-	# (DP1.Q & !HS1.Q & XXL_541)
-	# (DP1.Q & MODE0.Q)
-	# (!DP1.Q & !MODE0.Q & HS1.Q & XXL_541));
+HSYNC.D = ((HC1.Q & HC2.Q & !HC3.Q & !HC4.Q & !HC5.Q & XXL_448 & HC6.Q & HC7.Q)
+	# (!HSCLR.Q & HSYNC.Q));
 
-!OEA1 = (!MODE0.Q & HS1.Q);
+MRQ.D = ((MWIN.Q & !HC0.Q & DP0.Q & DP1.Q & MODE1.Q & HS2.Q)
+	# (HC0.Q & DP0.Q & DP1.Q & !MODE0.Q & !MODE1.Q & HC2.Q & !HC3.Q & !HC4.Q & !HC5.Q & !HC6.Q & !HC7.Q & SPREN.Q & !SR4.Q & XXL_429 & HC1.Q)
+	# (MRQ.Q & XXL_555)
+	# (MWIN.Q & HC0.Q & DP0.Q & DP1.Q & MODE1.Q & !HS2.Q)
+	# (MWIN.Q & HC0.Q & DP0.Q & DP1.Q & MODE0.Q));
 
-OEA0 = ((!HS0.Q & !HS1.Q)
-	# MODE0.Q);
+SPRA0.D = (SQ0 & !HBLANK.Q & !MODE0.Q & !MODE1.Q & SPREN.Q & !SR4.Q & XXL_429 & XXL_439);
 
-OEB1 = (!MODE0.Q & HS1.Q);
-
-!OEA2 = (HS1.Q & !MODE0.Q & HS0.Q);
-
-OEB0 = ((!MODE0.Q & HS1.Q)
-	# (!MODE0.Q & HS0.Q));
-
-OEB2 = (HS1.Q & !MODE0.Q & HS0.Q);
-
-SPRA1.D = (SQ1 & !HBLANK.Q & !MODE0.Q & !MODE1.Q & SPREN.Q & !SR4.Q & XXL_414 & XXL_424);
-
-SPRA0.D = (SQ0 & !HBLANK.Q & !MODE0.Q & !MODE1.Q & SPREN.Q & !SR4.Q & XXL_414 & XXL_424);
+SPRA1.D = (SQ1 & !HBLANK.Q & !MODE0.Q & !MODE1.Q & SPREN.Q & !SR4.Q & XXL_429 & XXL_439);
 
 !SPRLD = (!MODE0.Q & !MODE1.Q & DP0.Q & !DP1.Q & MRQ.Q);
 
-!SPRSH = (!HBLANK.Q & !MODE0.Q & !MODE1.Q & SPREN.Q & !SR4.Q & XXL_414 & XXL_424);
+!SPRSH = (!HBLANK.Q & !MODE0.Q & !MODE1.Q & SPREN.Q & !SR4.Q & XXL_429 & XXL_439);
 
 !BLANK = (!HBLANK.Q & CT7.Q & !VBLANK);
 
 DBLHOLD.D = ((!DBLHOLD.Q & !CT1.Q & HC1.Q & HC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q)
 	# (!CT1.Q & VBLANK)
-	# (DBLHOLD.Q & XXL_526));
+	# (DBLHOLD.Q & XXL_543));
+
+HSLD.D = (HC1.Q & HC2.Q & !VC0.Q & VSYNC & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
 
 SHC0.D = ((!HLOAD & !HBLANK.Q & !SHC0.Q)
 	# (HLOAD & !SX0.Q)
 	# (!HLOAD & HBLANK.Q & SHC0.Q));
 
 SHC1.D = ((HLOAD & !SX1.Q)
-	# (!HLOAD & SHC1.Q & XXL_548)
+	# (!HLOAD & SHC1.Q & XXL_562)
 	# (!HLOAD & !SHC1.Q & !HBLANK.Q & SHC0.Q));
 
-SHC2.D = ((!HLOAD & SHC2.Q & XXL_539)
-	# (!HLOAD & !SHC2.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
-	# (HLOAD & !SX2.Q));
-
-SHC5.D = ((!HLOAD & !SHC5.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
-	# (!HLOAD & SHC5.Q & XXL_466)
-	# (HLOAD & !SX5.Q));
-
-SHC3.D = ((HLOAD & !SX3.Q)
-	# (!HLOAD & !SHC3.Q & SHC2.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
-	# (!HLOAD & SHC3.Q & !SHC2.Q)
-	# (!HLOAD & SHC3.Q & XXL_539));
-
-SHC4.D = ((!HLOAD & SHC4.Q & XXL_539)
+SHC4.D = ((!HLOAD & SHC4.Q & XXL_554)
 	# (HLOAD & !SX4.Q)
 	# (!HLOAD & !SHC4.Q & SHC2.Q & SHC3.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
 	# (!HLOAD & SHC4.Q & !SHC3.Q)
 	# (!HLOAD & SHC4.Q & !SHC2.Q));
 
+SHC2.D = ((!HLOAD & SHC2.Q & XXL_554)
+	# (!HLOAD & !SHC2.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
+	# (HLOAD & !SX2.Q));
+
+SHC3.D = ((HLOAD & !SX3.Q)
+	# (!HLOAD & !SHC3.Q & SHC2.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
+	# (!HLOAD & SHC3.Q & !SHC2.Q)
+	# (!HLOAD & SHC3.Q & XXL_554));
+
+SHC5.D = ((!HLOAD & !SHC5.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
+	# (!HLOAD & SHC5.Q & XXL_487)
+	# (HLOAD & !SX5.Q));
+
 SHC6.D = ((HLOAD & !SX6.Q)
 	# (!HLOAD & !SHC6.Q & SHC5.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
 	# (!HLOAD & SHC6.Q & !SHC5.Q)
-	# (!HLOAD & SHC6.Q & XXL_466));
+	# (!HLOAD & SHC6.Q & XXL_487));
 
-SHC7.D = ((!HLOAD & SHC7.Q & XXL_466)
+SHC7.D = ((!HLOAD & SHC7.Q & XXL_487)
 	# (HLOAD & !SX7.Q)
 	# (!HLOAD & !SHC7.Q & SHC5.Q & SHC6.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
 	# (!HLOAD & SHC7.Q & !SHC6.Q)
 	# (!HLOAD & SHC7.Q & !SHC5.Q));
 
 SHC8.D = ((!HLOAD & !SHC8.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC5.Q & SHC6.Q & SHC7.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
-	# (!HLOAD & SHC8.Q & XXL_431)
+	# (!HLOAD & SHC8.Q & XXL_452)
 	# (HLOAD & !SX8.Q));
 
 SHC9.D = ((HLOAD & !SX9.Q)
 	# (!HLOAD & !SHC9.Q & SHC8.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC5.Q & SHC6.Q & SHC7.Q & SHC1.Q & !HBLANK.Q & SHC0.Q)
 	# (!HLOAD & SHC9.Q & !SHC8.Q)
-	# (!HLOAD & SHC9.Q & XXL_431));
+	# (!HLOAD & SHC9.Q & XXL_452));
 
-FBA2.D = ((!VBLANK & FBA2.Q & XXL_538)
-	# (!VBLANK & !FBA2.Q & !SR4.Q & ROWADV & XXL_414));
+FBA2.D = ((!VBLANK & FBA2.Q & XXL_553)
+	# (!VBLANK & !FBA2.Q & !SR4.Q & ROWADV & XXL_429));
+
+FBA4.D = ((!VBLANK & FBA4.Q & !FBA2.Q)
+	# (!VBLANK & FBA4.Q & XXL_553)
+	# (!VBLANK & FBA3.Q & !FBA4.Q & FBA2.Q & !SR4.Q & ROWADV & XXL_429)
+	# (!VBLANK & !FBA3.Q & FBA4.Q));
+
+FBA3.D = ((!VBLANK & FBA3.Q & XXL_553)
+	# (!VBLANK & FBA2.Q & !FBA3.Q & !SR4.Q & ROWADV & XXL_429)
+	# (!VBLANK & !FBA2.Q & FBA3.Q));
 
 FBA5.D = ((!VBLANK & FBA5.Q & !FBA3.Q)
 	# (!VBLANK & FBA5.Q & !FBA4.Q)
-	# (!VBLANK & FBA5.Q & XXL_538)
-	# (!VBLANK & FBA2.Q & !FBA5.Q & FBA3.Q & FBA4.Q & !SR4.Q & ROWADV & XXL_414)
+	# (!VBLANK & FBA5.Q & XXL_553)
+	# (!VBLANK & FBA2.Q & !FBA5.Q & FBA3.Q & FBA4.Q & !SR4.Q & ROWADV & XXL_429)
 	# (!VBLANK & !FBA2.Q & FBA5.Q));
 
-FBA3.D = ((!VBLANK & FBA3.Q & XXL_538)
-	# (!VBLANK & FBA2.Q & !FBA3.Q & !SR4.Q & ROWADV & XXL_414)
-	# (!VBLANK & !FBA2.Q & FBA3.Q));
-
-FBA4.D = ((!VBLANK & FBA4.Q & !FBA2.Q)
-	# (!VBLANK & FBA4.Q & XXL_538)
-	# (!VBLANK & FBA3.Q & !FBA4.Q & FBA2.Q & !SR4.Q & ROWADV & XXL_414)
-	# (!VBLANK & !FBA3.Q & FBA4.Q));
-
 SR4.D = ((!VBLANK & SR4.Q)
-	# (!VBLANK & FBA2.Q & FBA3.Q & FBA4.Q & FBA5.Q & ROWADV & XXL_414));
+	# (!VBLANK & FBA2.Q & FBA3.Q & FBA4.Q & FBA5.Q & ROWADV & XXL_429));
 
 SVC0.D = ((!VBLANK & !SVC0.Q & ROWADV)
 	# (VBLANK & !SY0.Q)
 	# (!VBLANK & SVC0.Q & !ROWADV));
 
 SVC1.D = ((VBLANK & !SY1.Q)
-	# (!VBLANK & SVC1.Q & XXL_547)
+	# (!VBLANK & SVC1.Q & XXL_561)
 	# (!VBLANK & !SVC1.Q & SVC0.Q & ROWADV));
 
-SVC2.D = ((!VBLANK & SVC2.Q & XXL_537)
-	# (!VBLANK & !SVC2.Q & SVC1.Q & SVC0.Q & ROWADV)
-	# (VBLANK & !SY2.Q));
-
-SVC5.D = ((!VBLANK & !SVC5.Q & SVC2.Q & SVC3.Q & SVC4.Q & SVC1.Q & SVC0.Q & ROWADV)
-	# (!VBLANK & SVC5.Q & XXL_464)
-	# (VBLANK & !SY5.Q));
-
-SVC3.D = ((VBLANK & !SY3.Q)
-	# (!VBLANK & !SVC3.Q & SVC2.Q & SVC1.Q & SVC0.Q & ROWADV)
-	# (!VBLANK & SVC3.Q & !SVC2.Q)
-	# (!VBLANK & SVC3.Q & XXL_537));
-
-SVC4.D = ((!VBLANK & SVC4.Q & XXL_537)
+SVC4.D = ((!VBLANK & SVC4.Q & XXL_552)
 	# (VBLANK & !SY4.Q)
 	# (!VBLANK & !SVC4.Q & SVC2.Q & SVC3.Q & SVC1.Q & SVC0.Q & ROWADV)
 	# (!VBLANK & SVC4.Q & !SVC3.Q)
 	# (!VBLANK & SVC4.Q & !SVC2.Q));
 
-SVC8.D = ((!VBLANK & SVC8.Q & !SVC4.Q)
-	# (!VBLANK & SVC8.Q & !SVC5.Q)
-	# (!VBLANK & SVC8.Q & !SVC6.Q)
-	# (!VBLANK & SVC8.Q & !SVC7.Q)
-	# (!VBLANK & SVC8.Q & XXL_537)
-	# (VBLANK & !SY8.Q)
-	# (!VBLANK & !SVC8.Q & SVC3.Q & SVC4.Q & SVC5.Q & SVC6.Q & SVC7.Q & SVC2.Q & SVC1.Q & SVC0.Q & ROWADV)
-	# (!VBLANK & SVC8.Q & !SVC2.Q)
-	# (!VBLANK & SVC8.Q & !SVC3.Q));
+SVC2.D = ((!VBLANK & SVC2.Q & XXL_552)
+	# (!VBLANK & !SVC2.Q & SVC1.Q & SVC0.Q & ROWADV)
+	# (VBLANK & !SY2.Q));
+
+SVC3.D = ((VBLANK & !SY3.Q)
+	# (!VBLANK & !SVC3.Q & SVC2.Q & SVC1.Q & SVC0.Q & ROWADV)
+	# (!VBLANK & SVC3.Q & !SVC2.Q)
+	# (!VBLANK & SVC3.Q & XXL_552));
+
+SVC5.D = ((!VBLANK & !SVC5.Q & SVC2.Q & SVC3.Q & SVC4.Q & SVC1.Q & SVC0.Q & ROWADV)
+	# (!VBLANK & SVC5.Q & XXL_485)
+	# (VBLANK & !SY5.Q));
 
 SVC6.D = ((VBLANK & !SY6.Q)
 	# (!VBLANK & !SVC6.Q & SVC5.Q & SVC2.Q & SVC3.Q & SVC4.Q & SVC1.Q & SVC0.Q & ROWADV)
 	# (!VBLANK & SVC6.Q & !SVC5.Q)
-	# (!VBLANK & SVC6.Q & XXL_464));
+	# (!VBLANK & SVC6.Q & XXL_485));
 
-SVC7.D = ((!VBLANK & SVC7.Q & XXL_464)
+SVC7.D = ((!VBLANK & SVC7.Q & XXL_485)
 	# (VBLANK & !SY7.Q)
 	# (!VBLANK & !SVC7.Q & SVC5.Q & SVC6.Q & SVC2.Q & SVC3.Q & SVC4.Q & SVC1.Q & SVC0.Q & ROWADV)
 	# (!VBLANK & SVC7.Q & !SVC6.Q)
 	# (!VBLANK & SVC7.Q & !SVC5.Q));
+
+SVC8.D = ((!VBLANK & SVC8.Q & !SVC4.Q)
+	# (!VBLANK & SVC8.Q & !SVC5.Q)
+	# (!VBLANK & SVC8.Q & !SVC6.Q)
+	# (!VBLANK & SVC8.Q & !SVC7.Q)
+	# (!VBLANK & SVC8.Q & XXL_552)
+	# (VBLANK & !SY8.Q)
+	# (!VBLANK & !SVC8.Q & SVC3.Q & SVC4.Q & SVC5.Q & SVC6.Q & SVC7.Q & SVC2.Q & SVC1.Q & SVC0.Q & ROWADV)
+	# (!VBLANK & SVC8.Q & !SVC2.Q)
+	# (!VBLANK & SVC8.Q & !SVC3.Q));
 
 !FBOEPTR = (!GCPY & !GRD & !GSPN);
 
@@ -1040,91 +1045,95 @@ SVQ.D = ((SVQ.Q & !VBLANK)
 
 BD1.D = BLANK;
 
-XXL_414 = (SVQ.Q
+XXL_429 = (SVQ.Q
 	# (SVC0.Q & SVC1.Q & SVC2.Q & SVC3.Q & SVC4.Q & SVC5.Q & SVC6.Q & SVC7.Q & SVC8.Q));
 
-!XXL_417 = (RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR);
+!XXL_432 = (RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR);
 
-!XXL_418 = (!RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR);
+!XXL_433 = (!RA0 & RA1 & !RA2 & RA3 & RA4 & REGWR);
 
-!XXL_420 = (!RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR);
+!XXL_435 = (!RA0 & !RA1 & !RA2 & !RA3 & !RA4 & REGWR);
 
-!XXL_422 = (!RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR);
+!XXL_437 = (!RA0 & !RA1 & RA2 & RA3 & RA4 & REGWR);
 
-XXL_424 = (SHQ.Q
+XXL_439 = (SHQ.Q
 	# (SHC0.Q & SHC1.Q & SHC2.Q & SHC3.Q & SHC4.Q & SHC5.Q & SHC6.Q & SHC7.Q & SHC8.Q & SHC9.Q));
 
-!XXL_425 = (RA0 & RA1 & !RA2 & !RA3 & !RA4 & REGWR);
+XXL_442 = ((DP1.Q & !HC0.Q & MODE0.Q)
+	# (!DP1.Q & HC0.Q & !HSL0.Q & HSL1.Q & !MODE0.Q)
+	# (DP1.Q & !HC0.Q & !HSL0.Q & !HSL1.Q));
 
-!XXL_431 = (SHC2.Q & SHC3.Q & SHC4.Q & SHC5.Q & SHC6.Q & SHC7.Q & SHC1.Q & !HBLANK.Q & SHC0.Q);
+!XXL_444 = (RA0 & RA1 & !RA2 & !RA3 & !RA4 & REGWR);
 
-XXL_439 = (!VC7.Q
+XXL_448 = ((!DP0.Q & !MODE0.Q & HC0.Q & HSL0.Q & !DP1.Q & !HSL1.Q)
+	# (!DP0.Q & !MODE0.Q & HC0.Q & HSL0.Q & DP1.Q & HSL1.Q)
+	# (DP0.Q & XXL_442));
+
+XXL_449 = ((!MODE0.Q & DP0.Q & HSL0.Q & !DP1.Q & HC0.Q & HSL1.Q)
+	# (!DP0.Q & XXL_442)
+	# (!MODE0.Q & DP0.Q & HSL0.Q & DP1.Q & !HC0.Q & !HSL1.Q));
+
+!XXL_452 = (SHC2.Q & SHC3.Q & SHC4.Q & SHC5.Q & SHC6.Q & SHC7.Q & SHC1.Q & !HBLANK.Q & SHC0.Q);
+
+XXL_460 = (!VC7.Q
 	# !VC8.Q
-	# (!VC6.Q & XXL_460));
+	# (!VC6.Q & XXL_481));
 
-!XXL_460 = (VC4.Q & VC5.Q);
+!XXL_481 = (VC4.Q & VC5.Q);
 
-!XXL_462 = (!VC5.Q & !VC6.Q & !VC7.Q);
+!XXL_483 = (!VC5.Q & !VC6.Q & !VC7.Q);
 
-!XXL_464 = (SVC2.Q & SVC3.Q & SVC4.Q & SVC1.Q & SVC0.Q & ROWADV);
+!XXL_485 = (SVC2.Q & SVC3.Q & SVC4.Q & SVC1.Q & SVC0.Q & ROWADV);
 
-!XXL_466 = (SHC2.Q & SHC3.Q & SHC4.Q & SHC1.Q & !HBLANK.Q & SHC0.Q);
+!XXL_487 = (SHC2.Q & SHC3.Q & SHC4.Q & SHC1.Q & !HBLANK.Q & SHC0.Q);
 
-!XXL_467 = (VC3.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
+!XXL_488 = (VC3.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_469 = (HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
+!XXL_490 = (HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_526 = (HC6.Q & HC7.Q & HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q);
+!XXL_543 = (HC6.Q & HC7.Q & HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_528 = (HC6.Q & HC7.Q);
+!XXL_544 = (HC6.Q & HC7.Q);
 
-!XXL_533 = (VC6.Q & VC7.Q & VC8.Q);
+!XXL_549 = (VC6.Q & VC7.Q & VC8.Q);
 
-!XXL_534 = (HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q);
+!XXL_550 = (HC2.Q & HC1.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_535 = (HC5.Q & HC3.Q & HC4.Q);
+!XXL_551 = (HC3.Q & HC4.Q & HC5.Q);
 
-!XXL_537 = (SVC1.Q & SVC0.Q & ROWADV);
+!XXL_552 = (SVC1.Q & SVC0.Q & ROWADV);
 
-!XXL_538 = (!SR4.Q & ROWADV & XXL_414);
+!XXL_553 = (!SR4.Q & ROWADV & XXL_429);
 
-!XXL_539 = (SHC1.Q & !HBLANK.Q & SHC0.Q);
+!XXL_554 = (SHC1.Q & !HBLANK.Q & SHC0.Q);
 
-!XXL_540 = (DP0.Q & DP1.Q);
+!XXL_555 = (DP0.Q & DP1.Q);
 
-!XXL_541 = (DP0.Q & HS0.Q);
+!XXL_557 = (VC2.Q & VC3.Q);
 
-!XXL_543 = (HC3.Q & HC4.Q);
+!XXL_558 = (HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_544 = (HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
+!XXL_560 = (HC1.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_545 = (VC2.Q & VC3.Q);
+!XXL_561 = (SVC0.Q & ROWADV);
 
-!XXL_546 = (HC1.Q & HC0.Q & DP0.Q & DP1.Q);
+!XXL_562 = (!HBLANK.Q & SHC0.Q);
 
-!XXL_547 = (SVC0.Q & ROWADV);
+!XXL_591 = (VC5.Q & VC4.Q & VC3.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
 
-!XXL_548 = (!HBLANK.Q & SHC0.Q);
-
-!XXL_583 = (!MODE0.Q & HS0.Q);
-
-!XXL_584 = (VC5.Q & VC4.Q & VC3.Q & HC1.Q & HC2.Q & VC0.Q & VC1.Q & VC2.Q & HC6.Q & HC7.Q & HC0.Q & DP0.Q & DP1.Q);
-
-!XXL_585 = (HC0.Q & DP0.Q & DP1.Q);
-
-HBLANK.C = CLK25;
+!XXL_592 = (HC0.Q & DP0.Q & DP1.Q);
 
 CT0.C = CLK25;
+
+MODE0.C = CLK25;
 
 CT1.C = CLK25;
 
 MODE1.C = CLK25;
 
-MODE0.C = CLK25;
+WM0.C = CLK25;
 
 WM1.C = CLK25;
-
-WM0.C = CLK25;
 
 CT7.C = CLK25;
 
@@ -1136,49 +1145,53 @@ HC0.C = CLK25;
 
 HC1.C = CLK25;
 
-HC3.C = CLK25;
-
 HC2.C = CLK25;
-
-HC4.C = CLK25;
 
 HC5.C = CLK25;
 
-HC7.C = CLK25;
+HC3.C = CLK25;
+
+HC4.C = CLK25;
 
 HC6.C = CLK25;
 
-HS0.C = CLK25;
+HC7.C = CLK25;
 
-HS2.C = CLK25;
+HS0.C = CLK25;
 
 HS1.C = CLK25;
 
+HS2.C = CLK25;
+
+HSL0.C = CLK25;
+
+HSL1.C = CLK25;
+
 M0.C = CLK25;
 
-OMR.C = CLK25;
-
 MWIN.C = CLK25;
+
+OMR.C = CLK25;
 
 SHQ.C = CLK25;
 
 SPREN.C = CLK25;
 
-SX1.C = CLK25;
-
 SX0.C = CLK25;
 
 SX2.C = CLK25;
+
+SX1.C = CLK25;
 
 SX3.C = CLK25;
 
 SX4.C = CLK25;
 
-SX6.C = CLK25;
-
 SX5.C = CLK25;
 
 SX7.C = CLK25;
+
+SX6.C = CLK25;
 
 SX8.C = CLK25;
 
@@ -1188,63 +1201,73 @@ SY0.C = CLK25;
 
 SY1.C = CLK25;
 
-SY3.C = CLK25;
-
 SY2.C = CLK25;
 
-SY4.C = CLK25;
+SY3.C = CLK25;
 
 SY5.C = CLK25;
 
-SY6.C = CLK25;
+SY4.C = CLK25;
 
 SY7.C = CLK25;
+
+SY6.C = CLK25;
 
 SY8.C = CLK25;
 
 VC0.C = CLK25;
 
+VC2.C = CLK25;
+
 VC1.C = CLK25;
 
 VC3.C = CLK25;
 
-VC2.C = CLK25;
-
 VC4.C = CLK25;
+
+VC7.C = CLK25;
 
 VC5.C = CLK25;
 
 VC6.C = CLK25;
 
-VC7.C = CLK25;
-
 VC8.C = CLK25;
 
 VC9.C = CLK25;
 
+ACLR.C = CLK25;
+
+HBLANK.C = CLK25;
+
+HSCLR.C = CLK25;
+
+HSYNC.C = CLK25;
+
 MRQ.C = CLK25;
-
-SPRA1.C = CLK25;
-
-SPRA1.OE = (!MODE0.Q & !PALTURN);
 
 SPRA0.C = CLK25;
 
 SPRA0.OE = (!MODE0.Q & !PALTURN);
 
+SPRA1.C = CLK25;
+
+SPRA1.OE = (!MODE0.Q & !PALTURN);
+
 DBLHOLD.C = CLK25;
+
+HSLD.C = CLK25;
 
 SHC0.C = CLK25;
 
 SHC1.C = CLK25;
 
-SHC2.C = CLK25;
+SHC4.C = CLK25;
 
-SHC5.C = CLK25;
+SHC2.C = CLK25;
 
 SHC3.C = CLK25;
 
-SHC4.C = CLK25;
+SHC5.C = CLK25;
 
 SHC6.C = CLK25;
 
@@ -1258,17 +1281,17 @@ FBA2.C = CLK25;
 
 FBA2.OE = (!MODE0.Q & !MODE1.Q & !DP1.Q & MRQ.Q);
 
-FBA5.C = CLK25;
+FBA4.C = CLK25;
 
-FBA5.OE = (!MODE0.Q & !MODE1.Q & !DP1.Q & MRQ.Q);
+FBA4.OE = (!MODE0.Q & !MODE1.Q & !DP1.Q & MRQ.Q);
 
 FBA3.C = CLK25;
 
 FBA3.OE = (!MODE0.Q & !MODE1.Q & !DP1.Q & MRQ.Q);
 
-FBA4.C = CLK25;
+FBA5.C = CLK25;
 
-FBA4.OE = (!MODE0.Q & !MODE1.Q & !DP1.Q & MRQ.Q);
+FBA5.OE = (!MODE0.Q & !MODE1.Q & !DP1.Q & MRQ.Q);
 
 SR4.C = CLK25;
 
@@ -1276,19 +1299,19 @@ SVC0.C = CLK25;
 
 SVC1.C = CLK25;
 
-SVC2.C = CLK25;
+SVC4.C = CLK25;
 
-SVC5.C = CLK25;
+SVC2.C = CLK25;
 
 SVC3.C = CLK25;
 
-SVC4.C = CLK25;
-
-SVC8.C = CLK25;
+SVC5.C = CLK25;
 
 SVC6.C = CLK25;
 
 SVC7.C = CLK25;
+
+SVC8.C = CLK25;
 
 SVQ.C = CLK25;
 
@@ -1298,181 +1321,181 @@ BD1.C = CLK25;
 PLCC84 Pin/Node Placement:
 ------------------------------------
 Pin 4  = MRQ; /* MC 16 */
-Pin 5  = HBLANK; /* MC 14 */
-Pin 6  = HLOAD; /* MC 13 */
-Pin 8  = SPRLD; /* MC 11 */
-Pin 9  = RA4; /* MC 8 */
-Pin 10 = RA3; /* MC  6 */
-Pin 11 = RA2; /* MC  5 */
-Pin 12 = RA1; /* MC  3 */
+Pin 6  = D4; /* MC 13 */
+Pin 8  = D5; /* MC 11 */
+Pin 9  = D3; /* MC 8 */
+Pin 10 = D7; /* MC  6 */
+Pin 11 = REGWR; /* MC  5 */
+Pin 12 = RA4; /* MC  3 */
 Pin 14 = ROWADV; /* MC 32 */ 
 Pin 15 = VBLANK; /* MC 29 */ 
-Pin 16 = VSYNC; /* MC 27 */ 
-Pin 17 = D2; /* MC 25 */ 
-Pin 18 = PALTURN; /* MC 24 */ 
-Pin 20 = D7; /* MC 21 */ 
-Pin 21 = D3; /* MC 19 */ 
-Pin 22 = REGWR; /* MC 17 */ 
-Pin 23 = SPRA0; /* MC 48 */ 
+Pin 16 = HSYNC; /* MC 27 */ 
+Pin 17 = HLOAD; /* MC 25 */ 
+Pin 18 = VSYNC; /* MC 24 */ 
+Pin 20 = SQ1; /* MC 21 */ 
+Pin 21 = D1; /* MC 19 */ 
+Pin 22 = D0; /* MC 17 */ 
+Pin 23 = SPRA1; /* MC 48 */ 
 Pin 24 = SPRSH; /* MC 46 */ 
 Pin 25 = ATOE; /* MC 45 */ 
-Pin 27 = PIXOE; /* MC 43 */ 
-Pin 28 = PIDXOE; /* MC 40 */ 
-Pin 29 = D5; /* MC 38 */ 
-Pin 30 = D4; /* MC 37 */ 
-Pin 31 = D1; /* MC 35 */ 
+Pin 27 = PIDXOE; /* MC 43 */ 
+Pin 28 = RCPY; /* MC 40 */ 
+Pin 29 = D6; /* MC 38 */ 
+Pin 30 = D2; /* MC 37 */ 
+Pin 31 = SQ0; /* MC 35 */ 
 Pin 33 = FBA5; /* MC 64 */ 
 Pin 34 = FBA4; /* MC 61 */ 
 Pin 35 = FBA3; /* MC 59 */ 
 Pin 36 = FBA2; /* MC 57 */ 
-Pin 37 = SPARE; /* MC 56 */ 
-Pin 39 = SQ1; /* MC 53 */ 
-Pin 40 = SQ0; /* MC 51 */ 
-Pin 41 = D6; /* MC 49 */ 
-Pin 44 = OEB2; /* MC 65 */ 
-Pin 45 = BLANK; /* MC 67 */ 
-Pin 46 = MUXSEL0; /* MC 69 */ 
-Pin 48 = OEA0; /* MC 72 */ 
-Pin 49 = MODE1; /* MC 73 */ 
-Pin 50 = MODE0; /* MC 75 */ 
-Pin 51 = SPRA1; /* MC 77 */ 
-Pin 52 = MUXSEL1; /* MC 80 */ 
-Pin 54 = D0; /* MC 83 */ 
-Pin 55 = RCPY; /* MC 85 */ 
-Pin 56 = RDREQ; /* MC 86 */ 
-Pin 58 = SPANBUSY; /* MC 91 */ 
-Pin 60 = LDPIDXL; /* MC 93 */ 
-Pin 61 = WM1; /* MC 94 */ 
-Pin 62 = WM0; /* MC 96 */ 
-Pin 63 = GRD; /* MC 97 */ 
-Pin 64 = GCPY; /* MC 99 */ 
-Pin 65 = GSPN; /* MC 101 */ 
-Pin 67 = HSYNC; /* MC 104 */ 
-Pin 68 = LDPIDXH; /* MC 105 */ 
-Pin 69 = LDPDATL; /* MC 107 */ 
-Pin 70 = LDPDATH; /* MC 109 */ 
-Pin 71 = DP1; /* MC 112 */ 
-Pin 73 = RA0; /* MC 115 */ 
-Pin 74 = OMR; /* MC 117 */ 
-Pin 75 = FBOEPTR; /* MC 118 */ 
-Pin 76 = DP0; /* MC 120 */ 
-Pin 77 = OEB1; /* MC 123 */ 
-Pin 79 = OEA1; /* MC 125 */ 
-Pin 80 = OEA2; /* MC 126 */ 
-Pin 81 = OEB0; /* MC 128 */ 
+Pin 37 = SPRA0; /* MC 56 */ 
+Pin 39 = DP1; /* MC 53 */ 
+Pin 40 = SPRLD; /* MC 51 */ 
+Pin 41 = SPARE; /* MC 49 */ 
+Pin 44 = RA0; /* MC 65 */ 
+Pin 45 = DP0; /* MC 67 */ 
+Pin 46 = LDPDATH; /* MC 69 */ 
+Pin 48 = LDPIDXH; /* MC 72 */ 
+Pin 49 = LDPIDXL; /* MC 73 */ 
+Pin 50 = LDPDATL; /* MC 75 */ 
+Pin 51 = BLANK; /* MC 77 */ 
+Pin 52 = HBLANK; /* MC 80 */ 
+Pin 54 = RDREQ; /* MC 83 */ 
+Pin 55 = SPANBUSY; /* MC 85 */ 
+Pin 57 = PALTURN; /* MC 88 */ 
+Pin 58 = WM0; /* MC 91 */ 
+Pin 60 = WM1; /* MC 93 */ 
+Pin 61 = MODE1; /* MC 94 */ 
+Pin 62 = MODE0; /* MC 96 */ 
+Pin 63 = RA1; /* MC 97 */ 
+Pin 64 = RA2; /* MC 99 */ 
+Pin 73 = RA3; /* MC 115 */ 
+Pin 75 = PIXOE; /* MC 118 */ 
+Pin 76 = FBOEPTR; /* MC 120 */ 
+Pin 77 = OMR; /* MC 123 */ 
+Pin 79 = GRD; /* MC 125 */ 
+Pin 80 = GSPN; /* MC 126 */ 
+Pin 81 = GCPY; /* MC 128 */ 
 Pin 83 = CLK25;
-PINNODE 306 = XXL_544; /* MC 6 Foldback */
-PINNODE 307 = XXL_540; /* MC 7 Foldback */
-PINNODE 308 = XXL_535; /* MC 8 Foldback */
-PINNODE 309 = XXL_534; /* MC 9 Foldback */
-PINNODE 310 = XXL_528; /* MC 10 Foldback */
-PINNODE 311 = XXL_526; /* MC 11 Foldback */
-PINNODE 313 = XXL_469; /* MC 13 Foldback */
-PINNODE 314 = XXL_467; /* MC 14 Foldback */
-PINNODE 319 = XXL_585; /* MC 19 Foldback */
-PINNODE 320 = XXL_584; /* MC 20 Foldback */
-PINNODE 321 = XXL_546; /* MC 21 Foldback */
-PINNODE 322 = XXL_545; /* MC 22 Foldback */
-PINNODE 324 = XXL_544; /* MC 24 Foldback */
-PINNODE 325 = XXL_540; /* MC 25 Foldback */
-PINNODE 326 = XXL_533; /* MC 26 Foldback */
-PINNODE 327 = XXL_526; /* MC 27 Foldback */
-PINNODE 329 = XXL_467; /* MC 29 Foldback */
-PINNODE 330 = XXL_462; /* MC 30 Foldback */
-PINNODE 331 = XXL_460; /* MC 31 Foldback */
-PINNODE 343 = XXL_548; /* MC 43 Foldback */
-PINNODE 345 = XXL_539; /* MC 45 Foldback */
-PINNODE 346 = XXL_466; /* MC 46 Foldback */
-PINNODE 348 = XXL_431; /* MC 48 Foldback */
-PINNODE 358 = XXL_547; /* MC 58 Foldback */
-PINNODE 359 = XXL_538; /* MC 59 Foldback */
-PINNODE 363 = XXL_537; /* MC 63 Foldback */
-PINNODE 364 = XXL_464; /* MC 64 Foldback */
-PINNODE 375 = XXL_583; /* MC 75 Foldback */
-PINNODE 376 = XXL_541; /* MC 76 Foldback */
-PINNODE 377 = XXL_425; /* MC 77 Foldback */
-PINNODE 378 = XXL_422; /* MC 78 Foldback */
-PINNODE 379 = XXL_420; /* MC 79 Foldback */
-PINNODE 392 = XXL_425; /* MC 92 Foldback */
-PINNODE 393 = XXL_422; /* MC 93 Foldback */
-PINNODE 394 = XXL_420; /* MC 94 Foldback */
-PINNODE 395 = XXL_418; /* MC 95 Foldback */
-PINNODE 396 = XXL_417; /* MC 96 Foldback */
-PINNODE 411 = XXL_543; /* MC 111 Foldback */
-PINNODE 412 = XXL_417; /* MC 112 Foldback */
-PINNODE 601 = VC0; /* MC 1 Feedback */
-PINNODE 602 = VC3; /* MC 2 Feedback */
+PINNODE 301 = XXL_591; /* MC 1 Foldback */
+PINNODE 302 = XXL_558; /* MC 2 Foldback */
+PINNODE 303 = XXL_557; /* MC 3 Foldback */
+PINNODE 304 = XXL_555; /* MC 4 Foldback */
+PINNODE 305 = XXL_551; /* MC 5 Foldback */
+PINNODE 306 = XXL_550; /* MC 6 Foldback */
+PINNODE 308 = XXL_549; /* MC 8 Foldback */
+PINNODE 311 = XXL_544; /* MC 11 Foldback */
+PINNODE 313 = XXL_543; /* MC 13 Foldback */
+PINNODE 314 = XXL_490; /* MC 14 Foldback */
+PINNODE 315 = XXL_488; /* MC 15 Foldback */
+PINNODE 326 = XXL_560; /* MC 26 Foldback */
+PINNODE 327 = XXL_558; /* MC 27 Foldback */
+PINNODE 328 = XXL_557; /* MC 28 Foldback */
+PINNODE 329 = XXL_543; /* MC 29 Foldback */
+PINNODE 330 = XXL_483; /* MC 30 Foldback */
+PINNODE 331 = XXL_481; /* MC 31 Foldback */
+PINNODE 343 = XXL_562; /* MC 43 Foldback */
+PINNODE 345 = XXL_554; /* MC 45 Foldback */
+PINNODE 346 = XXL_487; /* MC 46 Foldback */
+PINNODE 348 = XXL_452; /* MC 48 Foldback */
+PINNODE 360 = XXL_553; /* MC 60 Foldback */
+PINNODE 363 = XXL_552; /* MC 63 Foldback */
+PINNODE 364 = XXL_485; /* MC 64 Foldback */
+PINNODE 375 = XXL_592; /* MC 75 Foldback */
+PINNODE 376 = XXL_555; /* MC 76 Foldback */
+PINNODE 377 = XXL_552; /* MC 77 Foldback */
+PINNODE 378 = XXL_485; /* MC 78 Foldback */
+PINNODE 380 = XXL_435; /* MC 80 Foldback */
+PINNODE 392 = XXL_444; /* MC 92 Foldback */
+PINNODE 393 = XXL_437; /* MC 93 Foldback */
+PINNODE 394 = XXL_435; /* MC 94 Foldback */
+PINNODE 395 = XXL_433; /* MC 95 Foldback */
+PINNODE 396 = XXL_432; /* MC 96 Foldback */
+PINNODE 410 = XXL_437; /* MC 110 Foldback */
+PINNODE 411 = XXL_433; /* MC 111 Foldback */
+PINNODE 412 = XXL_432; /* MC 112 Foldback */
+PINNODE 427 = XXL_561; /* MC 127 Foldback */
+PINNODE 428 = XXL_552; /* MC 128 Foldback */
+PINNODE 601 = VC9; /* MC 1 Feedback */
+PINNODE 602 = VC6; /* MC 2 Feedback */
 PINNODE 603 = HC3; /* MC 3 Feedback */
-PINNODE 604 = VC4; /* MC 4 Feedback */
+PINNODE 604 = HC4; /* MC 4 Feedback */
 PINNODE 605 = MWIN; /* MC 5 Feedback */
-PINNODE 606 = HC7; /* MC 6 Feedback */
-PINNODE 607 = HC4; /* MC 7 Feedback */
-PINNODE 608 = HC6; /* MC 8 Feedback */
-PINNODE 610 = VC2; /* MC 10 Feedback */
-PINNODE 612 = VC1; /* MC 12 Feedback */
-PINNODE 615 = HC5; /* MC 15 Feedback */
-PINNODE 617 = HC0; /* MC 17 Feedback */
-PINNODE 618 = XXL_439; /* MC 18 Feedback */
-PINNODE 619 = HC1; /* MC 19 Feedback */
-PINNODE 620 = VC9; /* MC 20 Feedback */
-PINNODE 621 = HC2; /* MC 21 Feedback */
-PINNODE 622 = VC6; /* MC 22 Feedback */
-PINNODE 623 = VC5; /* MC 23 Feedback */
-PINNODE 624 = DBLHOLD; /* MC 24 Feedback */
-PINNODE 626 = VC8; /* MC 26 Feedback */
-PINNODE 628 = VC7; /* MC 28 Feedback */
+PINNODE 606 = HC6; /* MC 6 Feedback */
+PINNODE 607 = VC1; /* MC 7 Feedback */
+PINNODE 608 = HC7; /* MC 8 Feedback */
+PINNODE 609 = VC7; /* MC 9 Feedback */
+PINNODE 610 = VC5; /* MC 10 Feedback */
+PINNODE 611 = VC3; /* MC 11 Feedback */
+PINNODE 612 = HC5; /* MC 12 Feedback */
+PINNODE 613 = VC4; /* MC 13 Feedback */
+PINNODE 615 = VC8; /* MC 15 Feedback */
+PINNODE 617 = HSCLR; /* MC 17 Feedback */
+PINNODE 618 = HC2; /* MC 18 Feedback */
+PINNODE 619 = ACLR; /* MC 19 Feedback */
+PINNODE 620 = XXL_460; /* MC 20 Feedback */
+PINNODE 621 = HSLD; /* MC 21 Feedback */
+PINNODE 623 = VC2; /* MC 23 Feedback */
+PINNODE 626 = DBLHOLD; /* MC 26 Feedback */
+PINNODE 628 = VC0; /* MC 28 Feedback */
 PINNODE 631 = M0; /* MC 31 Feedback */
 PINNODE 633 = SHC2; /* MC 33 Feedback */
 PINNODE 634 = SHC5; /* MC 34 Feedback */
-PINNODE 635 = XXL_424; /* MC 35 Feedback */
+PINNODE 635 = SHQ; /* MC 35 Feedback */
 PINNODE 636 = SHC8; /* MC 36 Feedback */
-PINNODE 637 = SHC0; /* MC 37 Feedback */
+PINNODE 637 = XXL_439; /* MC 37 Feedback */
 PINNODE 638 = SHC1; /* MC 38 Feedback */
 PINNODE 639 = SHC3; /* MC 39 Feedback */
+PINNODE 640 = SHC0; /* MC 40 Feedback */
 PINNODE 641 = SHC6; /* MC 41 Feedback */
 PINNODE 642 = SHC9; /* MC 42 Feedback */
 PINNODE 644 = SHC4; /* MC 44 Feedback */
 PINNODE 647 = SHC7; /* MC 47 Feedback */
-PINNODE 649 = SVQ; /* MC 49 Feedback */
-PINNODE 650 = SVC5; /* MC 50 Feedback */
-PINNODE 651 = SVC1; /* MC 51 Feedback */
-PINNODE 652 = SVC3; /* MC 52 Feedback */
-PINNODE 653 = SVC2; /* MC 53 Feedback */
+PINNODE 650 = XXL_429; /* MC 50 Feedback */
+PINNODE 652 = SVQ; /* MC 52 Feedback */
 PINNODE 655 = SVC8; /* MC 55 Feedback */
-PINNODE 658 = SVC6; /* MC 58 Feedback */
-PINNODE 660 = SVC4; /* MC 60 Feedback */
+PINNODE 658 = SR4; /* MC 58 Feedback */
+PINNODE 660 = SVC6; /* MC 60 Feedback */
 PINNODE 662 = SVC7; /* MC 62 Feedback */
-PINNODE 666 = SHQ; /* MC 66 Feedback */
-PINNODE 668 = HS1; /* MC 68 Feedback */
-PINNODE 670 = CT7; /* MC 70 Feedback */
-PINNODE 671 = CT1; /* MC 71 Feedback */
-PINNODE 674 = HS2; /* MC 74 Feedback */
-PINNODE 676 = SX9; /* MC 76 Feedback */
-PINNODE 678 = SY8; /* MC 78 Feedback */
-PINNODE 679 = SPREN; /* MC 79 Feedback */
-PINNODE 681 = SX6; /* MC 81 Feedback */
-PINNODE 682 = SX3; /* MC 82 Feedback */
-PINNODE 683 = SX7; /* MC 83 Feedback */
-PINNODE 684 = SY0; /* MC 84 Feedback */
-PINNODE 685 = SY1; /* MC 85 Feedback */
-PINNODE 686 = SX5; /* MC 86 Feedback */
-PINNODE 687 = SX1; /* MC 87 Feedback */
-PINNODE 688 = SX4; /* MC 88 Feedback */
-PINNODE 689 = SX8; /* MC 89 Feedback */
-PINNODE 690 = SX0; /* MC 90 Feedback */
-PINNODE 691 = SX2; /* MC 91 Feedback */
-PINNODE 692 = HS0; /* MC 92 Feedback */
-PINNODE 695 = CT0; /* MC 95 Feedback */
-PINNODE 700 = BD1; /* MC 100 Feedback */
-PINNODE 702 = SY5; /* MC 102 Feedback */
-PINNODE 703 = SY7; /* MC 103 Feedback */
-PINNODE 706 = SY6; /* MC 106 Feedback */
-PINNODE 708 = SY4; /* MC 108 Feedback */
-PINNODE 710 = SY3; /* MC 110 Feedback */
-PINNODE 711 = SY2; /* MC 111 Feedback */
-PINNODE 722 = SR4; /* MC 122 Feedback */
-PINNODE 724 = XXL_414; /* MC 124 Feedback */
-PINNODE 727 = SVC0; /* MC 127 Feedback */
+PINNODE 671 = HC0; /* MC 71 Feedback */
+PINNODE 674 = CT7; /* MC 74 Feedback */
+PINNODE 676 = HC1; /* MC 76 Feedback */
+PINNODE 678 = SVC5; /* MC 78 Feedback */
+PINNODE 679 = SVC4; /* MC 79 Feedback */
+PINNODE 681 = SX9; /* MC 81 Feedback */
+PINNODE 682 = SPREN; /* MC 82 Feedback */
+PINNODE 683 = SX3; /* MC 83 Feedback */
+PINNODE 684 = CT1; /* MC 84 Feedback */
+PINNODE 685 = HS1; /* MC 85 Feedback */
+PINNODE 686 = SX0; /* MC 86 Feedback */
+PINNODE 687 = SY8; /* MC 87 Feedback */
+PINNODE 688 = HS0; /* MC 88 Feedback */
+PINNODE 689 = CT0; /* MC 89 Feedback */
+PINNODE 690 = SY2; /* MC 90 Feedback */
+PINNODE 692 = HS2; /* MC 92 Feedback */
+PINNODE 695 = SX2; /* MC 95 Feedback */
+PINNODE 698 = SY4; /* MC 98 Feedback */
+PINNODE 700 = SX5; /* MC 100 Feedback */
+PINNODE 701 = SY5; /* MC 101 Feedback */
+PINNODE 702 = SX6; /* MC 102 Feedback */
+PINNODE 703 = SX4; /* MC 103 Feedback */
+PINNODE 704 = SY7; /* MC 104 Feedback */
+PINNODE 705 = SY3; /* MC 105 Feedback */
+PINNODE 706 = SX7; /* MC 106 Feedback */
+PINNODE 707 = SY6; /* MC 107 Feedback */
+PINNODE 708 = SY1; /* MC 108 Feedback */
+PINNODE 709 = SY0; /* MC 109 Feedback */
+PINNODE 710 = SX1; /* MC 110 Feedback */
+PINNODE 711 = XXL_442; /* MC 111 Feedback */
+PINNODE 712 = SX8; /* MC 112 Feedback */
+PINNODE 713 = HSL1; /* MC 113 Feedback */
+PINNODE 714 = HSL0; /* MC 114 Feedback */
+PINNODE 716 = SVC0; /* MC 116 Feedback */
+PINNODE 717 = BD1; /* MC 117 Feedback */
+PINNODE 719 = SVC1; /* MC 119 Feedback */
+PINNODE 721 = SVC2; /* MC 121 Feedback */
+PINNODE 722 = XXL_449; /* MC 122 Feedback */
+PINNODE 724 = XXL_448; /* MC 124 Feedback */
+PINNODE 727 = SVC3; /* MC 127 Feedback */
 
 ** Resource Usage **
 
@@ -1492,159 +1515,159 @@ DCERP Field = Summary of Allocations.
 For input only = INPUT.
 
 MCell Pin# Oe   PinDrive  DCERP  FBDrive  DCERP  Foldback  CascadeOut     TotPT output_slew
-MC1   0         --               VC0      Dg---  --        --             4     slow
-MC2   0         --               VC3      Dg---  --        --             4     slow
-MC3   12   --   RA1       INPUT  HC3      Dg---  --        --             2     slow
-MC4   0         --               VC4      Dg---  --        --             4     slow
-MC5   11   --   RA2       INPUT  MWIN     Dg---  --        --             2     slow
-MC6   10   --   RA3       INPUT  HC7      Dg---  XXL_544   --             4     slow
-MC7   0         --               HC4      Dg---  XXL_540   --             5     slow
-MC8   9    --   RA4       INPUT  HC6      Dg---  XXL_535   --             4     slow
-MC9   0         --               --              XXL_534   -> VC2         5     slow
-MC10  0         --               VC2      Dg---  XXL_528   --             3     slow
-MC11  8    on   SPRLD     C----  --              XXL_526   --             2     slow
-MC12  0         --               VC1      Dg---  NA        --             5     slow
-MC13  6    on   HLOAD     C----  --              XXL_469   --             3     slow
-MC14  5    on   HBLANK    Dg---  --              XXL_467   --             4     slow
-MC15  0         --               HC5      Dg---  NA        --             5     slow
+MC1   0         --               VC9      Dg---  XXL_591   --             5     slow
+MC2   0         --               VC6      Dg---  XXL_558   --             5     slow
+MC3   12   --   RA4       INPUT  HC3      Dg---  XXL_557   --             3     slow
+MC4   0         --               HC4      Dg---  XXL_555   --             5     slow
+MC5   11   --   REGWR     INPUT  MWIN     Dg---  XXL_551   --             3     slow
+MC6   10   --   D7        INPUT  HC6      Dg---  XXL_550   --             4     slow
+MC7   0         --               VC1      Dg---  NA        --             5     slow
+MC8   9    --   D3        INPUT  HC7      Dg---  XXL_549   --             4     slow
+MC9   0         --               VC7      Dg---  NA        --             5     slow
+MC10  0         --               VC5      Dg---  NA        --             5     slow
+MC11  8    --   D5        INPUT  VC3      Dg---  XXL_544   --             5     slow
+MC12  0         --               HC5      Dg---  NA        --             5     slow
+MC13  6    --   D4        INPUT  VC4      Dg---  XXL_543   --             5     slow
+MC14  5         --               --              XXL_490   -> VC8         5     slow
+MC15  0         --               VC8      Dg---  XXL_488   --             3     slow
 MC16  4    on   MRQ       Dg---  --              NA        --             5     slow
-MC17  22   --   REGWR     INPUT  HC0      Dg---  --        --             2     slow
-MC18  0         --               XXL_439  C----  --        --             3     slow
-MC19  21   --   D3        INPUT  HC1      Dg---  XXL_585   --             3     slow
-MC20  0         --               VC9      Dg---  XXL_584   --             5     slow
-MC21  20   --   D7        INPUT  HC2      Dg---  XXL_546   --             3     slow
-MC22  0         --               VC6      Dg---  XXL_545   --             5     slow
-MC23  0         --               VC5      Dg---  NA        --             5     slow
-MC24  18   --   PALTURN   INPUT  DBLHOLD  Dg---  XXL_544   --             4     slow
-MC25  17   --   D2        INPUT  --              XXL_540   -> VC8         5     slow
-MC26  0         --               VC8      Dg---  XXL_533   --             3     slow
-MC27  16   on   VSYNC     C----  --              XXL_526   --             2     slow
-MC28  0         --               VC7      Dg---  NA        --             5     slow
-MC29  15   on   VBLANK    C----  --              XXL_467   --             4     slow
-MC30  0         --               --              XXL_462   -> M0          5     slow
-MC31  0         --               M0       Dg---  XXL_460   --             4     slow
+MC17  22   --   D0        INPUT  HSCLR    Dg---  --        --             1     slow
+MC18  0         --               HC2      Dg---  --        --             2     slow
+MC19  21   --   D1        INPUT  ACLR     Dg---  --        --             1     slow
+MC20  0         --               XXL_460  C----  --        --             3     slow
+MC21  20   --   SQ1       INPUT  HSLD     Dg---  --        --             1     slow
+MC22  0         --               --              --        -> VC2         5     slow
+MC23  0         --               VC2      Dg---  --        --             1     slow
+MC24  18   on   VSYNC     C----  --              --        --             1     slow
+MC25  17   on   HLOAD     C----  --              --        --             2     slow
+MC26  0         --               DBLHOLD  Dg---  XXL_560   --             4     slow
+MC27  16   on   HSYNC     Dg---  --              XXL_558   --             3     slow
+MC28  0         --               VC0      Dg---  XXL_557   --             5     slow
+MC29  15   on   VBLANK    C----  --              XXL_543   --             4     slow
+MC30  0         --               --              XXL_483   -> M0          5     slow
+MC31  0         --               M0       Dg---  XXL_481   --             4     slow
 MC32  14   on   ROWADV    C----  --              NA        --             5     slow
 MC33  0         --               SHC2     Dg---  --        --             3     slow
 MC34  0         --               SHC5     Dg---  --        --             3     slow
-MC35  31   --   D1        INPUT  XXL_424  C----  --        --             2     slow
+MC35  31   --   SQ0       INPUT  SHQ      Dg---  --        --             1     slow
 MC36  0         --               SHC8     Dg---  --        --             3     slow
-MC37  30   --   D4        INPUT  SHC0     Dg---  --        --             3     slow
-MC38  29   --   D5        INPUT  SHC1     Dg---  --        --             3     slow
+MC37  30   --   D2        INPUT  XXL_439  C----  --        --             2     slow
+MC38  29   --   D6        INPUT  SHC1     Dg---  --        --             3     slow
 MC39  0         --               SHC3     Dg---  --        --             4     slow
-MC40  28   on   PIDXOE    C----  --              --        --             1     slow
+MC40  28   --   RCPY      INPUT  SHC0     Dg---  --        --             3     slow
 MC41  0         --               SHC6     Dg---  --        --             4     slow
 MC42  0         --               SHC9     Dg---  --        --             4     slow
-MC43  27   on   PIXOE     C----  --              XXL_548   --             2     slow
+MC43  27   on   PIDXOE    C----  --              XXL_562   --             2     slow
 MC44  0         --               SHC4     Dg---  NA        --             5     slow
-MC45  25   on   ATOE      C----  --              XXL_539   --             2     slow
-MC46  24   on   SPRSH     C----  --              XXL_466   --             2     slow
+MC45  25   on   ATOE      C----  --              XXL_554   --             2     slow
+MC46  24   on   SPRSH     C----  --              XXL_487   --             2     slow
 MC47  0         --               SHC7     Dg---  NA        --             5     slow
-MC48  23   PT   SPRA0     Dg---  --              XXL_431   --             3     slow
-MC49  41   --   D6        INPUT  SVQ      Dg---  --        --             2     slow
-MC50  0         --               SVC5     Dg---  --        --             3     slow
-MC51  40   --   SQ0       INPUT  SVC1     Dg---  --        --             3     slow
-MC52  0         --               SVC3     Dg---  --        --             4     slow
-MC53  39   --   SQ1       INPUT  SVC2     Dg---  --        --             3     slow
+MC48  23   PT   SPRA1     Dg---  --              XXL_452   --             3     slow
+MC49  41   on   SPARE     C----  --              --        --             1     slow
+MC50  0         --               XXL_429  C----  --        --             2     slow
+MC51  40   on   SPRLD     C----  --              --        --             1     slow
+MC52  0         --               SVQ      Dg---  --        --             2     slow
+MC53  39   on   DP1       Dg---  --              --        --             2     slow
 MC54  0         --               --              --        -> SVC8        5     slow
 MC55  0         --               SVC8     Dg---  NA        --             4     slow
-MC56  37   on   SPARE     C----  --              --        --             1     slow
+MC56  37   PT   SPRA0     Dg---  --              --        --             2     slow
 MC57  36   PT   FBA2      Dg---  --              --        --             3     slow
-MC58  0         --               SVC6     Dg---  XXL_547   --             5     slow
-MC59  35   PT   FBA3      Dg---  --              XXL_538   --             5     slow
-MC60  0         --               SVC4     Dg---  NA        --             5     slow
+MC58  0         --               SR4      Dg---  --        --             2     slow
+MC59  35   PT   FBA3      Dg---  --              --        --             4     slow
+MC60  0         --               SVC6     Dg---  XXL_553   --             5     slow
 MC61  34   PT   FBA4      Dg---  --              NA        --             5     slow
 MC62  0         --               SVC7     Dg---  NA        --             5     slow
-MC63  0         --               --              XXL_537   -> FBA5        5     slow
-MC64  33   PT   FBA5      Dg---  --              XXL_464   --             3     slow
-MC65  44   on   OEB2      C----  --              --        --             1     slow
-MC66  0         --               SHQ      Dg---  --        --             1     slow
-MC67  45   on   BLANK     C----  --              --        --             1     slow
-MC68  0         --               HS1      Dg---  --        --             2     slow
-MC69  46   on   MUXSEL0   C----  --              --        --             2     slow
-MC70  0         --               CT7      Dg---  --        --             2     slow
-MC71  0         --               CT1      Dg---  --        --             2     slow
-MC72  48   on   OEA0      C----  --              --        --             2     slow
-MC73  49   on   MODE1     Dg---  --              --        --             2     slow
-MC74  0         --               HS2      Dg---  --        --             2     slow
-MC75  50   on   MODE0     Dg---  --              XXL_583   --             3     slow
-MC76  0         --               SX9      Dg---  XXL_541   --             3     slow
-MC77  51   PT   SPRA1     Dg---  --              XXL_425   --             3     slow
-MC78  0         --               SY8      Dg---  XXL_422   --             3     slow
-MC79  0         --               SPREN    Dg---  XXL_420   --             3     slow
-MC80  52   on   MUXSEL1   C----  --              NA        --             5     slow
-MC81  0         --               SX6      Dg---  --        --             2     slow
-MC82  0         --               SX3      Dg---  --        --             2     slow
-MC83  54   --   D0        INPUT  SX7      Dg---  --        --             2     slow
-MC84  0         --               SY0      Dg---  --        --             2     slow
-MC85  55   --   RCPY      INPUT  SY1      Dg---  --        --             2     slow
-MC86  56   --   RDREQ     INPUT  SX5      Dg---  --        --             2     slow
-MC87  0         --               SX1      Dg---  --        --             2     slow
-MC88  57        --               SX4      Dg---  --        --             2     slow
-MC89  0         --               SX8      Dg---  --        --             2     slow
-MC90  0         --               SX0      Dg---  --        --             2     slow
-MC91  58   --   SPANBUSY  INPUT  SX2      Dg---  --        --             2     slow
-MC92  0         --               HS0      Dg---  XXL_425   --             3     slow
-MC93  60   on   LDPIDXL   C----  --              XXL_422   --             2     slow
-MC94  61   on   WM1       Dg---  --              XXL_420   --             3     slow
-MC95  0         --               CT0      Dg---  XXL_418   --             3     slow
-MC96  62   on   WM0       Dg---  --              XXL_417   --             3     slow
-MC97  63   on   GRD       C----  --              --        --             1     slow
-MC98  0         --               --              --        --             0     slow
-MC99  64   on   GCPY      C----  --              --        --             1     slow
-MC100 0         --               BD1      Dg---  --        --             1     slow
-MC101 65   on   GSPN      C----  --              --        --             1     slow
-MC102 0         --               SY5      Dg---  --        --             2     slow
-MC103 0         --               SY7      Dg---  --        --             2     slow
-MC104 67   on   HSYNC     C----  --              --        --             1     slow
-MC105 68   on   LDPIDXH   C----  --              --        --             1     slow
-MC106 0         --               SY6      Dg---  --        --             2     slow
-MC107 69   on   LDPDATL   C----  --              --        --             1     slow
-MC108 0         --               SY4      Dg---  --        --             2     slow
-MC109 70   on   LDPDATH   C----  --              --        --             1     slow
-MC110 0         --               SY3      Dg---  --        --             2     slow
-MC111 0         --               SY2      Dg---  XXL_543   --             3     slow
-MC112 71   on   DP1       Dg---  --              XXL_417   --             3     slow
-MC113 0         --               --              --        --             0     slow
-MC114 0         --               --              --        --             0     slow
-MC115 73   --   RA0       INPUT  --              --        --             0     slow
-MC116 0         --               --              --        --             0     slow
-MC117 74   on   OMR       Dg---  --              --        --             1     slow
-MC118 75   on   FBOEPTR   C----  --              --        --             1     slow
-MC119 0         --               --              --        --             0     slow
-MC120 76   on   DP0       Dg---  --              --        --             1     slow
-MC121 0         --               --              --        --             0     slow
-MC122 0         --               SR4      Dg---  --        --             2     slow
-MC123 77   on   OEB1      C----  --              --        --             1     slow
-MC124 0         --               XXL_414  C----  --        --             2     slow
-MC125 79   on   OEA1      C----  --              --        --             1     slow
-MC126 80   on   OEA2      C----  --              --        --             1     slow
-MC127 0         --               SVC0     Dg---  --        --             3     slow
-MC128 81   on   OEB0      C----  --              --        --             2     slow
+MC63  0         --               --              XXL_552   -> FBA5        5     slow
+MC64  33   PT   FBA5      Dg---  --              XXL_485   --             3     slow
+MC65  44   --   RA0       INPUT  --              --        --             0     slow
+MC66  0         --               --              --        --             0     slow
+MC67  45   on   DP0       Dg---  --              --        --             1     slow
+MC68  0         --               --              --        --             0     slow
+MC69  46   on   LDPDATH   C----  --              --        --             1     slow
+MC70  0         --               --              --        --             0     slow
+MC71  0         --               HC0      Dg---  --        --             2     slow
+MC72  48   on   LDPIDXH   C----  --              --        --             1     slow
+MC73  49   on   LDPIDXL   C----  --              --        --             1     slow
+MC74  0         --               CT7      Dg---  --        --             2     slow
+MC75  50   on   LDPDATL   C----  --              XXL_592   --             2     slow
+MC76  0         --               HC1      Dg---  XXL_555   --             3     slow
+MC77  51   on   BLANK     C----  --              XXL_552   --             2     slow
+MC78  0         --               SVC5     Dg---  XXL_485   --             4     slow
+MC79  0         --               SVC4     Dg---  NA        --             5     slow
+MC80  52   on   HBLANK    Dg---  --              XXL_435   --             3     slow
+MC81  0         --               SX9      Dg---  --        --             2     slow
+MC82  0         --               SPREN    Dg---  --        --             2     slow
+MC83  54   --   RDREQ     INPUT  SX3      Dg---  --        --             2     slow
+MC84  0         --               CT1      Dg---  --        --             2     slow
+MC85  55   --   SPANBUSY  INPUT  HS1      Dg---  --        --             2     slow
+MC86  56        --               SX0      Dg---  --        --             2     slow
+MC87  0         --               SY8      Dg---  --        --             2     slow
+MC88  57   --   PALTURN   INPUT  HS0      Dg---  --        --             2     slow
+MC89  0         --               CT0      Dg---  --        --             2     slow
+MC90  0         --               SY2      Dg---  --        --             2     slow
+MC91  58   on   WM0       Dg---  --              --        --             2     slow
+MC92  0         --               HS2      Dg---  XXL_444   --             3     slow
+MC93  60   on   WM1       Dg---  --              XXL_437   --             3     slow
+MC94  61   on   MODE1     Dg---  --              XXL_435   --             3     slow
+MC95  0         --               SX2      Dg---  XXL_433   --             3     slow
+MC96  62   on   MODE0     Dg---  --              XXL_432   --             3     slow
+MC97  63   --   RA1       INPUT  --              --        --             0     slow
+MC98  0         --               SY4      Dg---  --        --             2     slow
+MC99  64   --   RA2       INPUT  --              --        --             0     slow
+MC100 0         --               SX5      Dg---  --        --             2     slow
+MC101 65        --               SY5      Dg---  --        --             2     slow
+MC102 0         --               SX6      Dg---  --        --             2     slow
+MC103 0         --               SX4      Dg---  --        --             2     slow
+MC104 67        --               SY7      Dg---  --        --             2     slow
+MC105 68        --               SY3      Dg---  --        --             2     slow
+MC106 0         --               SX7      Dg---  --        --             2     slow
+MC107 69        --               SY6      Dg---  --        --             2     slow
+MC108 0         --               SY1      Dg---  --        --             2     slow
+MC109 70        --               SY0      Dg---  --        --             2     slow
+MC110 0         --               SX1      Dg---  XXL_437   --             3     slow
+MC111 0         --               XXL_442  C----  XXL_433   --             4     slow
+MC112 71        --               SX8      Dg---  XXL_432   --             3     slow
+MC113 0         --               HSL1     Dg---  --        --             2     slow
+MC114 0         --               HSL0     Dg---  --        --             2     slow
+MC115 73   --   RA3       INPUT  --              --        --             0     slow
+MC116 0         --               SVC0     Dg---  --        --             3     slow
+MC117 74        --               BD1      Dg---  --        --             1     slow
+MC118 75   on   PIXOE     C----  --              --        --             1     slow
+MC119 0         --               SVC1     Dg---  --        --             3     slow
+MC120 76   on   FBOEPTR   C----  --              --        --             1     slow
+MC121 0         --               SVC2     Dg---  --        --             3     slow
+MC122 0         --               XXL_449  C----  --        --             3     slow
+MC123 77   on   OMR       Dg---  --              --        --             1     slow
+MC124 0         --               XXL_448  C----  --        --             3     slow
+MC125 79   on   GRD       C----  --              --        --             1     slow
+MC126 80   on   GSPN      C----  --              --        --             1     slow
+MC127 0         --               SVC3     Dg---  XXL_561   --             5     slow
+MC128 81   on   GCPY      C----  --              XXL_552   --             2     slow
 MC0   2         --               --              --        --             0     slow
 MC0   1         --               --              --        --             0     slow
 MC0   84        --               --              --        --             0     slow
 MC0   83        CLK25     INPUT  --              --        --             0     slow
 
 Logic Array Block	Logic Cells	I/O Pins	Foldbacks	TotalPT		FanIN	Cascades
-A: LC1	- LC16		15/16(93%)	8/16(50%)	8/16(50%)	61/80(76%)	(29)	1
-B: LC17	- LC32		14/16(87%)	8/16(50%)	11/16(68%)	63/80(78%)	(23)	2
+A: LC1	- LC16		15/16(93%)	7/16(43%)	11/16(68%)	72/80(90%)	(29)	1
+B: LC17	- LC32		14/16(87%)	8/16(50%)	6/16(37%)	47/80(58%)	(31)	2
 C: LC33	- LC48		16/16(100%)	8/16(50%)	4/16(25%)	49/80(61%)	(31)	0
-D: LC49	- LC64		14/16(87%)	8/16(50%)	4/16(25%)	61/80(76%)	(30)	2
-E: LC65	- LC80		16/16(100%)	8/16(50%)	5/16(31%)	37/80(46%)	(29)	0
-F: LC81	- LC96		16/16(100%)	7/16(43%)	5/16(31%)	36/80(45%)	(29)	0
-G: LC97	- LC112		15/16(93%)	8/16(50%)	2/16(12%)	24/80(30%)	(30)	0
-H: LC113- LC128		10/16(62%)	8/16(50%)	0/16(0%)	15/80(18%)	(27)	0
+D: LC49	- LC64		14/16(87%)	8/16(50%)	3/16(18%)	51/80(63%)	(31)	2
+E: LC65	- LC80		12/16(75%)	8/16(50%)	5/16(31%)	27/80(33%)	(31)	0
+F: LC81	- LC96		16/16(100%)	7/16(43%)	5/16(31%)	37/80(46%)	(29)	0
+G: LC97	- LC112		14/16(87%)	2/16(12%)	3/16(18%)	32/80(40%)	(31)	0
+H: LC113- LC128		15/16(93%)	7/16(43%)	2/16(12%)	32/80(40%)	(30)	0
 
 Total dedicated input used:	1/4 	(25%)
-Total I/O pins used		63/64 	(98%)
+Total I/O pins used		55/64 	(85%)
 Total Logic cells used 		121/128 	(94%)
-Total Flip-Flop used 		85/128 	(66%)
+Total Flip-Flop used 		91/128 	(71%)
 Total Foldback logic used 	39/128 	(30%)
 Total Nodes+FB/MCells 		155/128 	(121%)
 Total cascade used 		5
 Total input pins 		21
-Total output pins 		43
-Total Pts 			346
+Total output pins 		35
+Total Pts 			347
 Creating pla file v3dot.tt3 with 0 inputs 0 outputs, 0 pins 0 nodes and 0 pterms...
 
 ----------------  End fitter, Design FITS

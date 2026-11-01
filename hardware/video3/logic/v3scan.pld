@@ -318,36 +318,44 @@ ATQ6.d = GMAP & !DP0 & MAPA6
 ATQ7.d = GMAP & !DP0 & MAPA7
          # ATQ7 & !GMAP
          # ATQ7 & DP0 ;
-ATO0.d = GMAP & !DP0 & ATQ0
-         # ATO0 & !GMAP
+ATO0.d = MRQ2 & !DP1 & !DP0 & ATQ0
+         # ATO0 & !MRQ2
+         # ATO0 & DP1
          # ATO0 & DP0 ;
 ATO0.oe = ATOE ;
-ATO1.d = GMAP & !DP0 & ATQ1
-         # ATO1 & !GMAP
+ATO1.d = MRQ2 & !DP1 & !DP0 & ATQ1
+         # ATO1 & !MRQ2
+         # ATO1 & DP1
          # ATO1 & DP0 ;
 ATO1.oe = ATOE ;
-ATO2.d = GMAP & !DP0 & ATQ2
-         # ATO2 & !GMAP
+ATO2.d = MRQ2 & !DP1 & !DP0 & ATQ2
+         # ATO2 & !MRQ2
+         # ATO2 & DP1
          # ATO2 & DP0 ;
 ATO2.oe = ATOE ;
-ATO3.d = GMAP & !DP0 & ATQ3
-         # ATO3 & !GMAP
+ATO3.d = MRQ2 & !DP1 & !DP0 & ATQ3
+         # ATO3 & !MRQ2
+         # ATO3 & DP1
          # ATO3 & DP0 ;
 ATO3.oe = ATOE ;
-ATO4.d = GMAP & !DP0 & ATQ4
-         # ATO4 & !GMAP
+ATO4.d = MRQ2 & !DP1 & !DP0 & ATQ4
+         # ATO4 & !MRQ2
+         # ATO4 & DP1
          # ATO4 & DP0 ;
 ATO4.oe = ATOE ;
-ATO5.d = GMAP & !DP0 & ATQ5
-         # ATO5 & !GMAP
+ATO5.d = MRQ2 & !DP1 & !DP0 & ATQ5
+         # ATO5 & !MRQ2
+         # ATO5 & DP1
          # ATO5 & DP0 ;
 ATO5.oe = ATOE ;
-ATO6.d = GMAP & !DP0 & ATQ6
-         # ATO6 & !GMAP
+ATO6.d = MRQ2 & !DP1 & !DP0 & ATQ6
+         # ATO6 & !MRQ2
+         # ATO6 & DP1
          # ATO6 & DP0 ;
 ATO6.oe = ATOE ;
-ATO7.d = GMAP & !DP0 & ATQ7
-         # ATO7 & !GMAP
+ATO7.d = MRQ2 & !DP1 & !DP0 & ATQ7
+         # ATO7 & !MRQ2
+         # ATO7 & DP1
          # ATO7 & DP0 ;
 ATO7.oe = ATOE ;
 MC0.d = MCLD & HS3 & !MODE0

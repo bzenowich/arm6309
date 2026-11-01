@@ -163,14 +163,6 @@ PINNODE = MS5 ;
 PINNODE = MS6 ;
 PINNODE = MS7 ;
 PINNODE = MS8 ;
-PINNODE = NSL0 ;
-PINNODE = NSL1 ;
-PINNODE = NSL2 ;
-PINNODE = NSL3 ;
-PINNODE = NSL4 ;
-PINNODE = NSL5 ;
-PINNODE = NSL6 ;
-PINNODE = NSL7 ;
 PINNODE = WADV0 ;
 PINNODE = WADV1 ;
 PINNODE = WADV2 ;
@@ -517,81 +509,89 @@ CW8.d = LDCCTRL & D3
         # CW8 & !LDCCTRL ;
 CW9.d = LDCCTRL & D4
         # CW9 & !LDCCTRL ;
-CWN0.d = CWLOAD & !CW0
-         # !CWLOAD & CSTEP & !CWN0
-         # !CWLOAD & !CSTEP & CWN0 ;
-CWN1.d = CWLOAD & !CW1
-         # !CWLOAD & CSTEP & CWN1 & !CWN0
-         # !CWLOAD & CSTEP & !CWN1 & CWN0
-         # !CWLOAD & !CSTEP & CWN1 ;
-CWN2.d = CWLOAD & !CW2
-         # !CWLOAD & CSTEP & CWN2 & !CWN0
-         # !CWLOAD & CSTEP & CWN2 & !CWN1
-         # !CWLOAD & CSTEP & !CWN2 & CWN0 & CWN1
-         # !CWLOAD & !CSTEP & CWN2 ;
-CWN3.d = CWLOAD & !CW3
-         # !CWLOAD & CSTEP & CWN3 & !CWN0
-         # !CWLOAD & CSTEP & CWN3 & !CWN1
-         # !CWLOAD & CSTEP & CWN3 & !CWN2
-         # !CWLOAD & CSTEP & !CWN3 & CWN0 & CWN1 & CWN2
-         # !CWLOAD & !CSTEP & CWN3 ;
-CWN4.d = CWLOAD & !CW4
-         # !CWLOAD & CSTEP & CWN4 & !CWN0
-         # !CWLOAD & CSTEP & CWN4 & !CWN1
-         # !CWLOAD & CSTEP & CWN4 & !CWN2
-         # !CWLOAD & CSTEP & CWN4 & !CWN3
-         # !CWLOAD & CSTEP & !CWN4 & CWN0 & CWN1 & CWN2 & CWN3
-         # !CWLOAD & !CSTEP & CWN4 ;
-CWN5.d = CWLOAD & !CW5
-         # !CWLOAD & CSTEP & CWN5 & !CWN0
-         # !CWLOAD & CSTEP & CWN5 & !CWN1
-         # !CWLOAD & CSTEP & CWN5 & !CWN2
-         # !CWLOAD & CSTEP & CWN5 & !CWN3
-         # !CWLOAD & CSTEP & CWN5 & !CWN4
-         # !CWLOAD & CSTEP & !CWN5 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4
-         # !CWLOAD & !CSTEP & CWN5 ;
-CWN6.d = CWLOAD & !CW6
-         # !CWLOAD & CSTEP & CWN6 & !CWN0
-         # !CWLOAD & CSTEP & CWN6 & !CWN1
-         # !CWLOAD & CSTEP & CWN6 & !CWN2
-         # !CWLOAD & CSTEP & CWN6 & !CWN3
-         # !CWLOAD & CSTEP & CWN6 & !CWN4
-         # !CWLOAD & CSTEP & CWN6 & !CWN5
-         # !CWLOAD & CSTEP & !CWN6 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5
-         # !CWLOAD & !CSTEP & CWN6 ;
-CWN7.d = CWLOAD & !CW7
-         # !CWLOAD & CSTEP & CWN7 & !CWN0
-         # !CWLOAD & CSTEP & CWN7 & !CWN1
-         # !CWLOAD & CSTEP & CWN7 & !CWN2
-         # !CWLOAD & CSTEP & CWN7 & !CWN3
-         # !CWLOAD & CSTEP & CWN7 & !CWN4
-         # !CWLOAD & CSTEP & CWN7 & !CWN5
-         # !CWLOAD & CSTEP & CWN7 & !CWN6
-         # !CWLOAD & CSTEP & !CWN7 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6
-         # !CWLOAD & !CSTEP & CWN7 ;
+CWN0.d = CWLOAD & WSTART & !D0
+         # CWLOAD & !WSTART & !CW0
+         # !CWLOAD & WINC & !CWN0
+         # !CWLOAD & !WINC & CWN0 ;
+CWN1.d = CWLOAD & WSTART & !D1
+         # CWLOAD & !WSTART & !CW1
+         # !CWLOAD & WINC & CWN1 & !CWN0
+         # !CWLOAD & WINC & !CWN1 & CWN0
+         # !CWLOAD & !WINC & CWN1 ;
+CWN2.d = CWLOAD & WSTART & !D2
+         # CWLOAD & !WSTART & !CW2
+         # !CWLOAD & WINC & CWN2 & !CWN0
+         # !CWLOAD & WINC & CWN2 & !CWN1
+         # !CWLOAD & WINC & !CWN2 & CWN0 & CWN1
+         # !CWLOAD & !WINC & CWN2 ;
+CWN3.d = CWLOAD & WSTART & !D3
+         # CWLOAD & !WSTART & !CW3
+         # !CWLOAD & WINC & CWN3 & !CWN0
+         # !CWLOAD & WINC & CWN3 & !CWN1
+         # !CWLOAD & WINC & CWN3 & !CWN2
+         # !CWLOAD & WINC & !CWN3 & CWN0 & CWN1 & CWN2
+         # !CWLOAD & !WINC & CWN3 ;
+CWN4.d = CWLOAD & WSTART & !D4
+         # CWLOAD & !WSTART & !CW4
+         # !CWLOAD & WINC & CWN4 & !CWN0
+         # !CWLOAD & WINC & CWN4 & !CWN1
+         # !CWLOAD & WINC & CWN4 & !CWN2
+         # !CWLOAD & WINC & CWN4 & !CWN3
+         # !CWLOAD & WINC & !CWN4 & CWN0 & CWN1 & CWN2 & CWN3
+         # !CWLOAD & !WINC & CWN4 ;
+CWN5.d = CWLOAD & WSTART & !D5
+         # CWLOAD & !WSTART & !CW5
+         # !CWLOAD & WINC & CWN5 & !CWN0
+         # !CWLOAD & WINC & CWN5 & !CWN1
+         # !CWLOAD & WINC & CWN5 & !CWN2
+         # !CWLOAD & WINC & CWN5 & !CWN3
+         # !CWLOAD & WINC & CWN5 & !CWN4
+         # !CWLOAD & WINC & !CWN5 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4
+         # !CWLOAD & !WINC & CWN5 ;
+CWN6.d = CWLOAD & WSTART & !D6
+         # CWLOAD & !WSTART & !CW6
+         # !CWLOAD & WINC & CWN6 & !CWN0
+         # !CWLOAD & WINC & CWN6 & !CWN1
+         # !CWLOAD & WINC & CWN6 & !CWN2
+         # !CWLOAD & WINC & CWN6 & !CWN3
+         # !CWLOAD & WINC & CWN6 & !CWN4
+         # !CWLOAD & WINC & CWN6 & !CWN5
+         # !CWLOAD & WINC & !CWN6 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5
+         # !CWLOAD & !WINC & CWN6 ;
+CWN7.d = CWLOAD & WSTART & !D7
+         # CWLOAD & !WSTART & !CW7
+         # !CWLOAD & WINC & CWN7 & !CWN0
+         # !CWLOAD & WINC & CWN7 & !CWN1
+         # !CWLOAD & WINC & CWN7 & !CWN2
+         # !CWLOAD & WINC & CWN7 & !CWN3
+         # !CWLOAD & WINC & CWN7 & !CWN4
+         # !CWLOAD & WINC & CWN7 & !CWN5
+         # !CWLOAD & WINC & CWN7 & !CWN6
+         # !CWLOAD & WINC & !CWN7 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6
+         # !CWLOAD & !WINC & CWN7 ;
 CWN8.d = CWLOAD & !CW8
-         # !CWLOAD & CSTEP & CWN8 & !CWN0
-         # !CWLOAD & CSTEP & CWN8 & !CWN1
-         # !CWLOAD & CSTEP & CWN8 & !CWN2
-         # !CWLOAD & CSTEP & CWN8 & !CWN3
-         # !CWLOAD & CSTEP & CWN8 & !CWN4
-         # !CWLOAD & CSTEP & CWN8 & !CWN5
-         # !CWLOAD & CSTEP & CWN8 & !CWN6
-         # !CWLOAD & CSTEP & CWN8 & !CWN7
-         # !CWLOAD & CSTEP & !CWN8 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7
-         # !CWLOAD & !CSTEP & CWN8 ;
+         # !CWLOAD & WINC & CWN8 & !CWN0
+         # !CWLOAD & WINC & CWN8 & !CWN1
+         # !CWLOAD & WINC & CWN8 & !CWN2
+         # !CWLOAD & WINC & CWN8 & !CWN3
+         # !CWLOAD & WINC & CWN8 & !CWN4
+         # !CWLOAD & WINC & CWN8 & !CWN5
+         # !CWLOAD & WINC & CWN8 & !CWN6
+         # !CWLOAD & WINC & CWN8 & !CWN7
+         # !CWLOAD & WINC & !CWN8 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7
+         # !CWLOAD & !WINC & CWN8 ;
 CWN9.d = CWLOAD & !CW9
-         # !CWLOAD & CSTEP & CWN9 & !CWN0
-         # !CWLOAD & CSTEP & CWN9 & !CWN1
-         # !CWLOAD & CSTEP & CWN9 & !CWN2
-         # !CWLOAD & CSTEP & CWN9 & !CWN3
-         # !CWLOAD & CSTEP & CWN9 & !CWN4
-         # !CWLOAD & CSTEP & CWN9 & !CWN5
-         # !CWLOAD & CSTEP & CWN9 & !CWN6
-         # !CWLOAD & CSTEP & CWN9 & !CWN7
-         # !CWLOAD & CSTEP & CWN9 & !CWN8
-         # !CWLOAD & CSTEP & !CWN9 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7 & CWN8
-         # !CWLOAD & !CSTEP & CWN9 ;
+         # !CWLOAD & WINC & CWN9 & !CWN0
+         # !CWLOAD & WINC & CWN9 & !CWN1
+         # !CWLOAD & WINC & CWN9 & !CWN2
+         # !CWLOAD & WINC & CWN9 & !CWN3
+         # !CWLOAD & WINC & CWN9 & !CWN4
+         # !CWLOAD & WINC & CWN9 & !CWN5
+         # !CWLOAD & WINC & CWN9 & !CWN6
+         # !CWLOAD & WINC & CWN9 & !CWN7
+         # !CWLOAD & WINC & CWN9 & !CWN8
+         # !CWLOAD & WINC & !CWN9 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7 & CWN8
+         # !CWLOAD & !WINC & CWN9 ;
 CH0.d = LDCH & !D0
         # !LDCH & CROWADV & !CH0
         # !LDCH & !CROWADV & CH0 ;
@@ -686,58 +686,6 @@ MS7.d = WSTBV & D0
         # !WSTBV & !RETIRE & MS7 ;
 MS8.d = WSTBV
         # !WSTBV & !RETIRE & MS8 ;
-NSL0.d = WSTART & !D0
-         # !WSTART & RETIRE & !NSL0
-         # !WSTART & !RETIRE & NSL0 ;
-NSL1.d = WSTART & !D1
-         # !WSTART & RETIRE & NSL1 & !NSL0
-         # !WSTART & RETIRE & !NSL1 & NSL0
-         # !WSTART & !RETIRE & NSL1 ;
-NSL2.d = WSTART & !D2
-         # !WSTART & RETIRE & NSL2 & !NSL0
-         # !WSTART & RETIRE & NSL2 & !NSL1
-         # !WSTART & RETIRE & !NSL2 & NSL0 & NSL1
-         # !WSTART & !RETIRE & NSL2 ;
-NSL3.d = WSTART & !D3
-         # !WSTART & RETIRE & NSL3 & !NSL0
-         # !WSTART & RETIRE & NSL3 & !NSL1
-         # !WSTART & RETIRE & NSL3 & !NSL2
-         # !WSTART & RETIRE & !NSL3 & NSL0 & NSL1 & NSL2
-         # !WSTART & !RETIRE & NSL3 ;
-NSL4.d = WSTART & !D4
-         # !WSTART & RETIRE & NSL4 & !NSL0
-         # !WSTART & RETIRE & NSL4 & !NSL1
-         # !WSTART & RETIRE & NSL4 & !NSL2
-         # !WSTART & RETIRE & NSL4 & !NSL3
-         # !WSTART & RETIRE & !NSL4 & NSL0 & NSL1 & NSL2 & NSL3
-         # !WSTART & !RETIRE & NSL4 ;
-NSL5.d = WSTART & !D5
-         # !WSTART & RETIRE & NSL5 & !NSL0
-         # !WSTART & RETIRE & NSL5 & !NSL1
-         # !WSTART & RETIRE & NSL5 & !NSL2
-         # !WSTART & RETIRE & NSL5 & !NSL3
-         # !WSTART & RETIRE & NSL5 & !NSL4
-         # !WSTART & RETIRE & !NSL5 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4
-         # !WSTART & !RETIRE & NSL5 ;
-NSL6.d = WSTART & !D6
-         # !WSTART & RETIRE & NSL6 & !NSL0
-         # !WSTART & RETIRE & NSL6 & !NSL1
-         # !WSTART & RETIRE & NSL6 & !NSL2
-         # !WSTART & RETIRE & NSL6 & !NSL3
-         # !WSTART & RETIRE & NSL6 & !NSL4
-         # !WSTART & RETIRE & NSL6 & !NSL5
-         # !WSTART & RETIRE & !NSL6 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4 & NSL5
-         # !WSTART & !RETIRE & NSL6 ;
-NSL7.d = WSTART & !D7
-         # !WSTART & RETIRE & NSL7 & !NSL0
-         # !WSTART & RETIRE & NSL7 & !NSL1
-         # !WSTART & RETIRE & NSL7 & !NSL2
-         # !WSTART & RETIRE & NSL7 & !NSL3
-         # !WSTART & RETIRE & NSL7 & !NSL4
-         # !WSTART & RETIRE & NSL7 & !NSL5
-         # !WSTART & RETIRE & NSL7 & !NSL6
-         # !WSTART & RETIRE & !NSL7 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4 & NSL5 & NSL6
-         # !WSTART & !RETIRE & NSL7 ;
 WADV0.d = LDWADV & D0
           # WADV0 & !LDWADV ;
 WADV1.d = LDWADV & D1
@@ -749,7 +697,7 @@ SPANBUSY.d = WSTART
 RETIRE = SPANBUSY & GSPN & DP0 ;
 SPANEND = RETIRE & !WM1 & !WM0
           # RETIRE & WM0 & MS1 & !MS2 & !MS3 & !MS4 & !MS5 & !MS6 & !MS7 & !MS8
-          # RETIRE & WM1 & !WM0 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4 & NSL5 & NSL6 & NSL7 ;
+          # RETIRE & WM1 & !WM0 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7 ;
 VWE = RETIRE & !WM1
       # RETIRE & !WM0
       # RETIRE & MS0
@@ -828,6 +776,5 @@ LANE1 = !CRDSEL & WC1
 [CR1,CR2,CR3,CR4,CR5,CR6,CR7,CR8,CW0,CW1,CW2,CW3,CW4,CW5,CW6].ck = CLK25 ;
 [CW7,CW8,CW9,CWN0,CWN1,CWN2,CWN3,CWN4,CWN5,CWN6,CWN7,CWN8].ck = CLK25 ;
 [CWN9,CH0,CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8,GOQ,CBUSY,MS0,MS1].ck = CLK25 ;
-[MS2,MS3,MS4,MS5,MS6,MS7,MS8,NSL0,NSL1,NSL2,NSL3,NSL4,NSL5].ck = CLK25 ;
-[NSL6,NSL7,WADV0,WADV1,WADV2,SPANBUSY].ck = CLK25 ;
+[MS2,MS3,MS4,MS5,MS6,MS7,MS8,WADV0,WADV1,WADV2,SPANBUSY].ck = CLK25 ;
 

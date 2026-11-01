@@ -15,11 +15,11 @@ the specific mistake to avoid.
 
 | part | cells | I/O | cascades |
 |---|---|---|---|
-| `v3dot` | 121/128 | 63/64 | 5 |
+| `v3dot` | 121/128 | 55/64 | 5 |
 | `v3scan` | 112/128 | 63/64 | 3 |
-| `v3ptr` | 124/128 | 58/64 | 3 |
-| `v3host` | 52/128 | 61/64 | 0 |
-| `v3walk` | 111/128 | 55/64 | 10 |
+| `v3ptr` | 118/128 | 58/64 | 5 |
+| `v3host` | 51/128 | 60/64 | 0 |
+| `v3walk` | 112/128 | 56/64 | 10 |
 | `v3lane` (GAL22V10) | 10/10 macrocells | 12 inputs | — |
 
 ⛔ **`v3ptr` is where most of this queue lands, and it is the part that refuses.**
@@ -30,9 +30,9 @@ else out. **Every entry below that touches it needs a fit before it is a plan**,
 CLAUDE.md's ninth trap applies — a refusal is not a result until a second file name
 refuses it too.
 
-⛔ **And the board is the longest there is**: 46 ICs on 30 cm since the sprite walker's
-fifth CPLD (§12.5, `plan.md` §13.5), and no card length is longer. A new package has to
-place on 30 cm or displace one.
+⚠ **And the board is 24 cm at 75 %**: 38 ICs since the window shift took the second
+fetch rank (§13, `plan.md` §13.5). A new package has to place on 24 cm or move the card to
+30 cm, which the sprite walker's fifth CPLD once did (§12.5).
 
 ---
 
@@ -65,7 +65,7 @@ cell**. Both parts were rebuilt with tile mode's terms removed and refitted:
 
 | part | as built | rebuilt without tile mode | what the mode costs |
 |---|---|---|---|
-| `v3dot` | 121/128 cells, 63/64 I/O, 5 cascades | one cell fewer, same pins, same cascades | ⭐ **one macrocell** — `HSCROLL[2]`, the cell phase |
+| `v3dot` | 121/128 cells, 55/64 I/O, 5 cascades | one cell fewer, same pins, same cascades | ⭐ **one macrocell** — `HSCROLL[2]`, the cell phase |
 | `v3scan` | 112/128 cells, 63/64 I/O, 3 cascades | **identical in all three** | ⭐ **nothing** |
 
 ⚠ Both counterfactuals fitted ("Design fits successfully"), under their own names, so
@@ -177,8 +177,8 @@ fit in half a frame.
 
 ## 5. ⭐ CLOSED 2026-09-19 — the colour key
 
-Built: an 8-input NOR (`74HC4078`, +1 IC — 45, and it still places on 24 cm) on the
-card's internal bus, `v3lane`'s byte enables dropping for a keyed write, armed by
+Built: an 8-input NOR on the card's internal bus — a `74HC4078` (+1 IC) on 2026-09-19,
+and since 2026-10-05 the `KEY` cell in `v3walk`, which watches that bus already — `v3lane`'s byte enables dropping for a keyed write, armed by
 `WMODE` 11, keyed on index 0. A full-colour transparent blit at ~349 µs a 16 × 16
 sprite, where software costs a pass a colour.
 
@@ -691,7 +691,7 @@ The unpacking is **100% hardwired pin routing** between the input latches and th
 * **State Machine:** A 4-state sequencer (`IDLE`, `LOAD_SRC`, `LOAD_DST`, `WAIT_BLIT`) requiring ~16–20 macrocells.
 * **CPLD Partitioning:**
   * `v3host` has **70 macrocells spare**, but **0 pins spare** (64/64).
-  * `v3ptr` has pins, but is at **124/128 macrocells** (only 4 spare).
+  * `v3ptr` has pins, but is at **118/128 macrocells** (10 spare).
   * *Resolution:* The sequencer and stream register reside in `v3host`, decoding writes to `+$1D`. It reuses existing internal bus control lines (`LANE`, `DIR`, `PWOE`) to trigger `v3ptr`'s `CCTRL` `GO` strobe, requiring zero new external pins.
 
 ### 12.5 ⭐ BUILT 2026-09-28 — `v3walk`, and where it departs from §12.1–12.4
@@ -708,7 +708,7 @@ lane wiring with **no adder** (§12.2 item 4). What moved, and why:
 | **the restore** | a terrain restore — the background redrawn from a source the CPU names | ⭐ **save-behind**: per slot, RESTORE (last frame's save rectangle back over last frame's position, read from the other bank), SAVE (the background under this frame's position), DRAW (keyed) | the walker does all three itself, so the game needs no terrain source for its actors at all; two banks mean last frame's positions survive this frame's stream |
 | **overlap** | not addressed | ⭐ **LIFO**: the restore pass runs slots *n*−1 down to 0, then save and draw 0 up to *n*−1 | undoing the draws in reverse leaves the terrain exact however actors overlap. `v3card_tb` checks it with overlapping positions |
 | **the part** | the sequencer on `v3host` (§12.4), reusing its bus controls, "zero new external pins" | ⭐ **a fifth `ATF1508AS`, `v3walk`** | `v3host` was at 64/64 I/O, and the walker needs `IDB` both ways (8 in, 8 out), the page (9 out) and the broadcast. ⭐ **The VBL interrupt moved to `v3walk`** — `IRQPEND`, `IRQEN` (`CTRL` b6), the ack and the open-drain `/IRQ` — which freed the `v3host` pin that `WALK` takes |
-| **how it loads the engine** | trigger `v3ptr`'s `GO` over `LANE`, `DIR`, `PWOE` | ⭐ **it masquerades as the CPU**: while `WALK` it drives `REGWR`, `RA4..RA0`, `WSTB`, `CPURF` and `RFA4..RFA1`, and `v3host` tri-states them | every part already takes its registers off the broadcast, so `v3ptr` (124/128 cells), `v3dot` and the column reload cannot tell a walker load from a store — and `v3ptr` is not touched. A copy is three groups of six dots (`WPTR`, `CPTR`, then `CWIDTH`/`CHEIGHT`/`CCTRL`, whose write is `GO`), then a wait for `!CBUSY` and the reload walk |
+| **how it loads the engine** | trigger `v3ptr`'s `GO` over `LANE`, `DIR`, `PWOE` | ⭐ **it masquerades as the CPU**: while `WALK` it drives `REGWR`, `RA4..RA0`, `WSTB`, `CPURF` and `RFA4..RFA1`, and `v3host` tri-states them | every part already takes its registers off the broadcast, so `v3ptr` (118/128 cells), `v3dot` and the column reload cannot tell a walker load from a store — and `v3ptr` is not touched. A copy is three groups of six dots (`WPTR`, `CPTR`, then `CWIDTH`/`CHEIGHT`/`CCTRL`, whose write is `GO`), then a wait for `!CBUSY` and the reload walk |
 | **keying** | `WMODE` 11 for the draw, 00 for the restore | ⭐ **`WKEY`**, a new `v3lane` input (pin 13): the skip is `KEY & GCPY & (WM1 & WM0 # WKEY)` | the restores and saves must be opaque in the same walk, so the key is armed per copy rather than per mode |
 | **slots and shapes** | 16 × 16 sprites, a slot per stream position | **16 slots, 32 shapes**, each slot its own `CWIDTH`/`CHEIGHT`/`CCTRL` | different-sized sprites in one walk; `v3card_tb` runs 8 × 6, 12 × 4 and 5 × 7 together, one crossing column 1023 |
 
@@ -721,12 +721,12 @@ arithmetic; what a program measures is §12.6's.
 `v3host` holds `/WAIT` on every card access except a `VSTAT` read, and `VSTAT` b2 is `WALK`
 — polling it is how software waits for the walk.
 
-**The fits** (`video3/logic/cpld/*.fit`): `v3walk` **111/128 cells, 55/64 I/O, 63 flip-flops,
-10 cascades** — every one a single hop, and with §12.6's armed GO and null shape in it; `v3host` **52/128 cells, 61/64 I/O, 0 cascades**.
+**The fits** (`video3/logic/cpld/*.fit`): `v3walk` **112/128 cells, 56/64 I/O, 63 flip-flops,
+10 cascades** — every one a single hop, and with §12.6's armed GO and null shape and the copy's colour key (`keyed-copy.md` §0) in it; `v3host` **51/128 cells, 60/64 I/O, 0 cascades**.
 `v3dot`, `v3scan` and `v3ptr` did not change.
 
-**The board**: 46 ICs, and the fifth PLCC-84 does not place on 24 cm — five packages fall
-off — so the card is **30 cm, 178.5 of 270.3 cm², 66 %**, and 300 mm joined the card
+**The board**: 42 ICs, and the fifth PLCC-84 does not place on 24 cm — one package falls
+off — so the card is **30 cm, 169 of 270.3 cm², 63 %**, and 300 mm joined the card
 lengths for it (`plan.md` §13.5).
 
 ### 12.6 ⭐ BUILT 2026-09-28 — the armed GO and the null shape, and a program on them
@@ -748,3 +748,27 @@ null record. Its default cast of seven — sizes 8 × 8 to 24 × 16 — **starts
 1,201 walks on line 480** and ends by line 504 at the median and 517 at the worst, with
 **0 torn lines**; thirteen creatures overrun in half the frames and tear 82 lines in 18
 frames, all in lines 0–13.
+
+## 13. ⭐ BUILT 2026-10-05 — the window shift, and the second fetch rank gone
+
+`graphics.md` §8.2's one-pixel `HSCROLL` rotated the *bytes*: chip *c* showed the next
+fetch group when *c* < `HSCROLL[1:0]`, so two groups had to be live at once — a second
+rank of four `'574`s, six per-chip output enables on `v3dot` and a `'153` select of dot +
+`HSCROLL[1:0]`. The window shift moves the *line* instead (`plan.md` §8.1): the fetch runs
+a slot earlier, `HSYNC` and `ACTIVE` start `HSCROLL[1:0]` dots later, and the `'153`
+selects on the bare dot phase. The scroll is still one pixel.
+
+| | before | after |
+|---|---|---|
+| fetch `'574`s | 8 | **4** |
+| `v3dot` | 121/128 cells, 63/64 I/O, 91 flip-flops, 5 cascades | **121/128, 55/64, 85, 5** |
+| `v3scan` (`ATO` steps on `MRQ2`, not `GMAP`) | 112/128, 63/64, 3 cascades | unchanged |
+| the card | 42 ICs, 30 cm, 63 % | **38 ICs, 24 cm, 75 %** |
+
+⚠ **The cost is at the connector**: the whole horizontal timing slides by up to three dots
+when `HSCROLL[1:0]` changes. `HSYNC` to `HSYNC` stays 800 dots on every line except the
+one in which the shadow `HSL1:HSL0` loads (the first dot of line 1, inside `VSYNC`), which
+is `p` dots longer or shorter. ⚠ **No monitor has seen it** — that is plan §14 item 1's
+territory, with the rest of the analogue timing. `v3card_tb` asserts the 800-dot line and
+that the first shown dot is 146 dots after `HSYNC` in every mode and at every fine scroll.
+

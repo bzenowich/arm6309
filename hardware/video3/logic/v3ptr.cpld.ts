@@ -281,9 +281,24 @@ const counters: Cell[] = [
    * idle engine holds CWN loaded from CWIDTH and a copy starts from it. A
    * second load source on these cells (a GO term beside CWLOAD) was what made
    * this part stop fitting. */
+  /* ⭐ AND IT IS THE SPAN'S LENGTH COUNTER TOO - SPANLEN, which was eight
+   * cells of its own (NSL). The two engines never run together: v3host holds
+   * every card write while either is busy, so a span cannot start inside a
+   * copy or a copy inside a span. So one complement counter serves both:
+   *   - WINC steps it. That is RETIRE in a span and CSTEP in a copy; its
+   *     third source, a CPU VDATA read, only happens while CWLOAD holds it.
+   *   - CWLOAD (v3host) loads it, `CROWADV # !CBUSY & !SPANBUSY`, and WSTART
+   *     picks the data: SPANLEN off IDB for a span, CWIDTH otherwise. WSTART
+   *     is only ever asserted with the card idle, so inside CWLOAD, and the
+   *     count-and-hold terms need no literal for it.
+   *   - the span's terminal is the low eight bits all ones, as NSL's was; the
+   *     copy's is CEOR's ten-bit decode. */
   ...CWN.map((name, i) => ({
     pin: 0, name, assertedLow: false, s0: 1 as const, registered: true,
-    terms: loadable(CWN, "CSTEP", "CWLOAD", CW.map((n) => `!${n}`))[i],
+    terms: i < 8
+      ? [`CWLOAD & WSTART & !D${i}`, `CWLOAD & !WSTART & !${CW[i]}`,
+         ...counterTerms({ bits: CWN, enable: "WINC" })[i].map((t) => `!CWLOAD & ${t}`)]
+      : loadable(CWN, "WINC", "CWLOAD", CW.map((n) => `!${n}`))[i],
   })),
   /* and CCTRL b5 is CHEIGHT[8], the same way */
   ...CH.map((name, i) => ({
@@ -409,19 +424,10 @@ const spanWriter: Cell[] = [
   { pin: 0, name: "MS8", assertedLow: false, s0: 1 as const, registered: true,
     terms: ["WSTBV", "!WSTBV & !RETIRE & MS8"] },
   /* ⭐ SPANLEN HOLDS ITS COMPLEMENT AND COUNTS UP, which is vlen.jedec.ts's
-   * idiom and the reason counter.ts never needed a down-counter generator:
-   * "a down-counter's borrow chain and an up-counter's carry chain are the
-   * same equations on inverted state", and the terminal count is then ONE
-   * product term of eight literals instead of eight terms of one. plan §10
+   * idiom: the terminal count is ONE product term of eight literals. plan §10
    * writes SPANLEN as "span length - 1", so a load of N gives N + 1 bytes.
-   * ⛔ The load was NOT inverted before this, so the counter counted up from
-   * the length and could never reach a terminal count - invisible, because
-   * nothing produced RETIRE to clock it. */
-  ...[...Array(8).keys()].map((b) => ({
-    pin: 0, name: `NSL${b}`, assertedLow: false, s0: 1 as const, registered: true,
-    terms: loadable([...Array(8).keys()].map((i) => `NSL${i}`), "RETIRE", "WSTART",
-      [...Array(8).keys()].map((i) => `!D${i}`))[b],
-  })),
+   * ⭐ ITS COUNTER IS THE COPY'S WIDTH COUNTER, CWN, above - the two engines
+   * never run at once - so SPANEND reads CWN7..CWN0. */
   /* +$0B: b1..0 the row advance at span end, ⭐ b2 the column's step - one
    * or two (stepTerms above, plan §2.5's four-byte cell) */
   ...[0, 1, 2].map((b) => ({
@@ -471,7 +477,7 @@ const spanSeq: Cell[] = [
     terms: [
       "RETIRE & !WM1 & !WM0",                                   /* direct: one byte */
       "RETIRE & WM0 & MS1 & !MS2 & !MS3 & !MS4 & !MS5 & !MS6 & !MS7 & !MS8", /* mask and sprite: eight */
-      `RETIRE & WM1 & !WM0 & ${[...Array(8).keys()].map((i) => `NSL${i}`).join(" & ")}`,
+      `RETIRE & WM1 & !WM0 & ${CWN.slice(0, 8).join(" & ")}`,
     ] },
   /* ⭐ the whole of sprite mode, and it is one macrocell: every other mode
    * writes every byte it retires, and sprite mode suppresses only the WRITE.

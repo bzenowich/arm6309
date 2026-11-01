@@ -601,3 +601,122 @@ script as the final queue: `demo2`, mode 20, both flippers mashed, 22 s.
 - **One entry a frame plus a debt of missed frames, paid two a frame:** 17.9 a second,
   with 1-frame gaps ×488 and 6–8-frame gaps ×75. The catch-up emptied the queue, and the
   sprite oscillated between racing and stalling.
+
+
+## `pcs.md` §4, §5b and §8 — each band wiped and painted, and the ball 8 frames behind (2026-10-02)
+
+Replaced by the plate (`pcsplate.inc`): the table without its parts is painted once a
+game into the margin, and a damaged band is two copies of the copy engine and the
+pictures. The user asked for "significantly better frame rates for the paddles and the
+ball … taking advantage of our unique homebrew pc's architecture". A profile of PLAY had
+the repaint at ~40 % of the time, and a flipper repaint at 118–142 ms, most of it the span
+walk that rewrote the same unchanging table every pass. After the change a repaint is a
+median 31 ms (11–64) with both flippers mashed. The first version resolved every part for
+every 64-column chunk, which was 22 % of the game, and the band list and pre-cull
+(`PLCand`) brought that to ~10 %.
+
+`SQ.Lat` went from 8 to 6 with it, since a pass is now 3–9 frames, not 8–14.
+
+⚠ The score strip moved from (640, 0) to (640, 482), and `PGNums` opens the blit's row
+clip past 480 to draw it. The first build drew the labels and no digits, because the
+glyphs go through `PCBlit`, which clips to the picture.
+
+The §4 row said:
+
+> | ⭐ **The margin is 196 KB of free VRAM** | columns 640–1023 × 512 rows. The editor composes its repaints there, and a dragged part and what is under it (§8) |
+
+§5b said:
+
+> The Apple drew the ball every tick. The port repaints the table ~15 times a second, and a
+> fast ball
+
+>   after each queued position. It shows the newest entry that is **`SQ.Lat` = 8 VBLs** old.
+> - The ticks arrive a pass at a time, all at once, and are wanted one a frame. So the
+>   sprite runs 8 frames (133 ms) behind the simulation. A pass shorter than that never
+>   stalls the ball, and a longer one makes it jump rather than lag further.
+
+> ⚠ **Measured on the host emulator** (2026-10-01, `demo2`, mode 20, a script that mashes
+> both flippers): the sprite is written ~45 times a second, and 88 % of the intervals are
+> one frame. The rest are mostly 2–4 frames, with a few of 12–14 when a flipper repaint
+> outlasts the 8. Before the queue, the ball moved ~11 times a second. With `SQ.Lat` = 6 the
+> 1-frame share was 83 %, and with 12 it was 87 %.
+> With the ball in play and the flippers left alone, 99 % of the intervals are one frame.
+
+> ⚠ **The ball runs 8 frames behind the flippers.**
+
+§8 said:
+
+>   ⭐ **The damage is four rectangles, and each is composed in the margin.** A part's
+>   rectangle is its top row down the height of **the tallest frame of its own template**,
+>   and its left column across **the widest**, plus a column either side (`PBDmP`, off
+>   `PCPIdx`/`PCFrm`) — the ball's is seven rows by ten columns. A rectangle widens a band
+>   whose rows it touches, else takes an empty one, else widens the last (`PBDmR`). Each band
+>   is composed off-screen at columns 640..1023 in chunks of at most 160 world rows
+>   (`PBRepB`), then copied onto the table by the copy engine in one rectangle, so a
+>   repaint never shows a wiped band. ⭐ **Only the band's columns** (`pcxl`..`pcxr`): the
+>   wipe, the spans (`PCSpn` clips), the pictures (`PBArt` skips one outside) and the copy
+>   back all stop at the window. A picture half in it is blitted whole, and what lands
+>   outside is margin that is never copied.
+
+>   ⭐ Together (2026-09-25, `demo2`): a ball-only repaint ~8–27 ms and a flipper repaint
+>   118–142 ms. After a whole ball of play the table is bit-identical to the table at rest,
+>   but for the mouse pointer.
+
+> - ⚠ **The flippers still move ~15 times a second** (§5b): the ball is the sprite and
+>   moves every VBL, but a flipper is a repaint. Only a faster repaint closes it, and that
+>   would also shorten the ball's 8-frame lag. A flipper repaint is 118–142 ms, of which the span walk
+>   (`PCRow`, `PCSpn`, `PCIsB`, `PCFill`) is ~30 % — it walks every record on a row whatever
+>   the window — and resolving every part's picture per band before rejecting it (`PBArtI`,
+>   `PBCur`, `PBArt`) ~20 %.
+
+
+## `pcs.md` §4, §5b and §8 — flippers blitted by the CPU, and `SQ.Lat` 6 (2026-10-02, later the same day)
+
+Replaced by the flipper cache (`PLCache`, `PLHit` in `pcsplate.inc`): every frame of the
+four flipper templates is drawn once a game at 8 bpp into columns 960–1023, rows 0–399,
+and a flipper is one keyed copy of the engine. The user asked for it ("cache every
+flipper picture in VRAM"). To make room, the strip shrank from 64 × 480 on the band's own
+rows to 64 × 80 at row 400, and `PLBand` composes a tall band in row chunks. With both
+flippers mashed a repaint went from 11–64 ms (median 31) to 3–36 ms (median 23), and a
+pass from every 3–9 frames to every 2–5. `SQ.Lat` came down to 5 with it: 4 gave 88 %
+one-frame sprite intervals while mashing, 5 gave 96 %, and 6 gave 97 %.
+
+The same day the game's sound was switched off (`pcs.md` §5): the player heard static
+that followed the game, seconds late.
+
+The §4 row said:
+
+> (the *plate*, columns 640–959) and the strip a band is composed in (960–1023) — `pcsplate.inc`, §8. The score strip is at row 482 |
+
+§5b said:
+
+>   after each queued position. It shows the newest entry that is **`SQ.Lat` = 6 VBLs** old.
+> - The ticks arrive a pass at a time, all at once, and are wanted one a frame. So the
+>   sprite runs 6 frames (100 ms) behind the simulation.
+
+> ⚠ **Measured on the host emulator** (2026-10-02, `demo2`, mode 20, a script that mashes
+> both flippers, with the plate repaint of §8): 95 % of the sprite's intervals are one
+> frame, and the rest are mostly 2–3. With the flippers left alone it is 99 %.
+
+> ⚠ **The ball runs 6 frames behind the flippers.**
+
+> The Apple drew the ball every tick. The port repaints the table once a pass, every 3–9
+> frames while the flippers are mashed (§8)
+
+§8 said:
+
+>   copied into the strip, every picture that reaches it blitted over it, and the strip
+>   copied onto the table — two copies of the engine and the pictures, and never a wiped
+>   band on the screen.
+
+>   ⭐ **Measured** (2026-10-02, `demo2`, mode 20, both flippers mashed): a repaint is
+>   11–64 ms, median 31, and a pass runs every 3–9 frames. The pictures (`PLBlit`) are
+>   ~7 % of the game's time and finding them (`PLCand`, `PBCur`, `PBArtI`) ~10 %; the
+>   simulation is about half of the rest.
+
+> - ⚠ **A flipper still moves once a pass, every 3–9 frames while both are mashed** (§5b):
+>   the ball is the sprite and moves every VBL, but a flipper is a repaint. What is left is
+>   the simulation (about half the time) and the pictures, which are still CPU stores. ⚠
+>   **The next step is a frame cache**: every frame of the table's parts drawn once at 8 bpp
+>   in VRAM, so a picture is one keyed copy of the engine. All 98 frames are 56,480 bytes
+>   at 8 bpp, and the margin has no room for them while the plate is there.

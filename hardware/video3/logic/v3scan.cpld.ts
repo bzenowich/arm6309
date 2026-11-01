@@ -114,12 +114,14 @@ const mapWord: Cell[] = MAPQ_DISCRETE ? [] : [
     pin: 0, name: `MAPQ${b}`, assertedLow: false, s0: 1 as const, registered: true,
     terms: [`MCADV & MAP${b}`, `MAPQ${b} & !MCADV`],
   })),
-  /* ⭐ THE ATTRIBUTE NEEDS THREE STAGES, because it is used two slots after
-   * the code: the code addresses the tile fetch, the attribute meets the
-   * pixel that fetch produces two slots later (rank A, then rank B). So MAPA
-   * -> ATQ -> ATO, stepped together on the first dot of each map access -
-   * before that access overwrites MAPA - and ATO changes on exactly the edge
-   * the index '574 takes the cell's first pixel.
+  /* ⭐ THE ATTRIBUTE NEEDS THREE STAGES, because it is used after the code:
+   * the code addresses the tile fetch, and the attribute meets the pixel that
+   * fetch produces a slot later, through the one fetch rank. So MAPA -> ATQ
+   * on the first dot of each map access - before that access overwrites MAPA
+   * - and ATQ -> ATO on the first dot of the slot AFTER it (MRQ2), which is
+   * a cell's first slot: ATO changes on exactly the edge the index '574 takes
+   * the cell's first pixel. ⚠ Until 2026-10-05 the display was a slot later
+   * (two ranks) and both stages stepped on the map access.
    * ⭐ AND ATO IS THE LUT's HIGH ADDRESS BYTE ITSELF: these registers drive
    * A15..A8 through their own output enable (ATOE, v3dot's), so the ATTR
    * '574 plan §13.1 listed is not on the board. The sprite has its own two
@@ -133,7 +135,7 @@ const mapWord: Cell[] = MAPQ_DISCRETE ? [] : [
   })),
   ...[0, 1, 2, 3, 4, 5, 6, 7].map((b) => ({
     pin: 0, name: `ATO${b}`, assertedLow: false, s0: 1 as const, registered: true,
-    terms: [`GMAP & !DP0 & ATQ${b}`, `ATO${b} & !GMAP`, `ATO${b} & DP0`],
+    terms: [`MRQ2 & !DP1 & !DP0 & ATQ${b}`, `ATO${b} & !MRQ2`, `ATO${b} & DP1`, `ATO${b} & DP0`],
     oe: "ATOE",
   })),
 ]

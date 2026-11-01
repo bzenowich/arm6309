@@ -62,18 +62,10 @@ PIN = SPARE ;
 PIN = HLOAD ;
 PIN = ROWADV ;
 PIN = MRQ ;
-PIN = MUXSEL0 ;
-PIN = MUXSEL1 ;
 PIN = !PIXOE ;
 PIN = ATOE ;
 PIN = !PIDXOE ;
 PIN = OMR ;
-PIN = !OEA0 ;
-PIN = !OEB0 ;
-PIN = !OEA1 ;
-PIN = !OEB1 ;
-PIN = !OEA2 ;
-PIN = !OEB2 ;
 PIN = !SPRSH ;
 PIN = !SPRLD ;
 PIN = FBA2 ;
@@ -118,6 +110,9 @@ PINNODE = CT5 ;
 PINNODE = CT7 ;
 PINNODE = HS0 ;
 PINNODE = HS1 ;
+PINNODE = HSLD ;
+PINNODE = HSL0 ;
+PINNODE = HSL1 ;
 PINNODE = HS2 ;
 PINNODE = SX0 ;
 PINNODE = SX1 ;
@@ -165,10 +160,12 @@ PINNODE = SR1 ;
 PINNODE = SR2 ;
 PINNODE = SR3 ;
 PINNODE = SR4 ;
+PINNODE = HSCLR ;
 PINNODE = DBLHOLD ;
 PINNODE = MWIN ;
 PINNODE = BD1 ;
 PINNODE = ACTIVE ;
+PINNODE = ACLR ;
 
 /* Combinational internals are left undeclared - CUPL substitutes them:
  * LDCTRL, LDHSL, LDSPRX, LDSPRY, LDSPRH, SLOTTICK, FRAMEEND
@@ -321,6 +318,11 @@ HS0.d = LDHSL & D0
         # HS0 & !LDHSL ;
 HS1.d = LDHSL & D1
         # HS1 & !LDHSL ;
+HSLD.d = LINETICK & VSYNC & !VC0 ;
+HSL0.d = HSLD & HS0
+         # HSL0 & !HSLD ;
+HSL1.d = HSLD & HS1
+         # HSL1 & !HSLD ;
 HS2.d = LDHSL & D2
         # HS2 & !LDHSL ;
 SX0.d = LDSPRX & D0
@@ -536,8 +538,17 @@ SPRA1.d = SQ1 & SPRACT ;
 SPRA1.oe = SPRAOE ;
 SLOTTICK = DP1 & DP0 ;
 HBLANK = !ACTIVE ;
-HSYNC = !HC7 & !HC6 & !HC5 & !HC4
-        # !HC7 & !HC6 & !HC5 & !HC3 ;
+HSYNC.d = !HC0 & HC1 & HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & DP1 & DP0 & !HSL1 & !HSL0
+          # !HC0 & HC1 & HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & DP1 & DP0 & MODE0
+          # HC0 & HC1 & HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & !DP1 & !DP0 & !MODE0 & !HSL1 & HSL0
+          # HC0 & HC1 & HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & !DP1 & DP0 & !MODE0 & HSL1 & !HSL0
+          # HC0 & HC1 & HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & DP1 & !DP0 & !MODE0 & HSL1 & HSL0
+          # HSYNC & !HSCLR ;
+HSCLR.d = !HC0 & HC1 & HC2 & !HC3 & HC4 & !HC5 & !HC6 & !HC7 & DP1 & !DP0 & !HSL1 & !HSL0
+          # !HC0 & HC1 & HC2 & !HC3 & HC4 & !HC5 & !HC6 & !HC7 & DP1 & !DP0 & MODE0
+          # !HC0 & HC1 & HC2 & !HC3 & HC4 & !HC5 & !HC6 & !HC7 & DP1 & DP0 & !MODE0 & !HSL1 & HSL0
+          # HC0 & HC1 & HC2 & !HC3 & HC4 & !HC5 & !HC6 & !HC7 & !DP1 & !DP0 & !MODE0 & HSL1 & !HSL0
+          # HC0 & HC1 & HC2 & !HC3 & HC4 & !HC5 & !HC6 & !HC7 & !DP1 & DP0 & !MODE0 & HSL1 & HSL0 ;
 VSYNC = !VC9 & !VC8 & !VC7 & !VC6 & !VC5 & !VC4 & !VC3 & !VC2 & !VC1 ;
 VBLANK = VBLANKRAW ;
 BLANK = HBLANK
@@ -566,33 +577,12 @@ MRQ.d = SLOTTICK & MWIN & MODE0 & HC0
         # MRQ & !DP1
         # MRQ & !DP0 ;
 MAPREQ = MRQ ;
-MUXSEL0 = DP0 & !HS0
-          # !DP0 & HS0 & !MODE0
-          # DP0 & MODE0 ;
-MUXSEL1 = DP1 & !HS1 & !HS0
-          # !DP1 & HS1 & !HS0 & !MODE0
-          # DP1 & !DP0 & !HS1
-          # !DP1 & DP0 & !HS1 & HS0 & !MODE0
-          # !DP1 & !DP0 & HS1 & !MODE0
-          # DP1 & DP0 & HS1 & HS0
-          # DP1 & MODE0 ;
 PIXOE = !PALTURN ;
 ATOE = !PALTURN & MODE0 ;
 PIDXOE = PALTURN ;
 SPRAOE = !PALTURN & !MODE0 ;
 BD1.d = BLANK ;
 OMR.d = !BD1 ;
-OEA0 = HS1 & !MODE0
-       # HS0 & !MODE0 ;
-OEB0 = !HS1 & !HS0
-       # MODE0 ;
-OEA1 = HS1 & !MODE0 ;
-OEB1 = !HS1
-       # MODE0 ;
-OEA2 = HS1 & HS0 & !MODE0 ;
-OEB2 = !HS0
-       # !HS1
-       # MODE0 ;
 SPRACT = SPREN & !MODE1 & !MODE0 & SPRROW & SPRHIT & ACTIVE ;
 SPRSH = SPRACT ;
 SPRLD = MRQ & !DP1 & DP0 & !MODE0 & !MODE1 ;
@@ -612,12 +602,17 @@ FBOEPTR = GRD
           # GCPY
           # GSPN ;
 HLAST = HC7 & HC6 & HC2 & HC1 & HC0 ;
-ACTIVE.d = SLOTTICK & !HC7 & !HC6 & HC5 & !HC4 & !HC3 & !HC2 & HC1 & HC0
-           # ACTIVE & !SLOTTICK
-           # ACTIVE & !HC7
-           # ACTIVE & !HC6
-           # ACTIVE & !HC1
-           # ACTIVE & !HC0 ;
+ACTIVE.d = !HC0 & HC1 & !HC2 & !HC3 & !HC4 & HC5 & !HC6 & !HC7 & DP1 & DP0 & !HSL1 & !HSL0
+           # !HC0 & HC1 & !HC2 & !HC3 & !HC4 & HC5 & !HC6 & !HC7 & DP1 & DP0 & MODE0
+           # HC0 & HC1 & !HC2 & !HC3 & !HC4 & HC5 & !HC6 & !HC7 & !DP1 & !DP0 & !MODE0 & !HSL1 & HSL0
+           # HC0 & HC1 & !HC2 & !HC3 & !HC4 & HC5 & !HC6 & !HC7 & !DP1 & DP0 & !MODE0 & HSL1 & !HSL0
+           # HC0 & HC1 & !HC2 & !HC3 & !HC4 & HC5 & !HC6 & !HC7 & DP1 & !DP0 & !MODE0 & HSL1 & HSL0
+           # ACTIVE & !ACLR ;
+ACLR.d = !HC0 & HC1 & !HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & DP1 & !DP0 & !HSL1 & !HSL0
+         # !HC0 & HC1 & !HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & DP1 & !DP0 & MODE0
+         # !HC0 & HC1 & !HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & DP1 & DP0 & !MODE0 & !HSL1 & HSL0
+         # HC0 & HC1 & !HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & !DP1 & !DP0 & !MODE0 & HSL1 & !HSL0
+         # HC0 & HC1 & !HC2 & !HC3 & !HC4 & !HC5 & HC6 & HC7 & !DP1 & DP0 & !MODE0 & HSL1 & HSL0 ;
 VACTIVE = !VBLANKRAW ;
 VBLANKRAW = !VC9 & !VC8 & !VC7 & !VC6 & !VC5
             # VC9 & M0
@@ -640,9 +635,9 @@ WM1 = CT5 ;
  * referred to its own oscillator (3.1), so there is only one. */
 [DP0,DP1,HC0,HC1,HC2,HC3,HC4,HC5,HC6,HC7,VC0,VC1,VC2,VC3,VC4].ck = CLK25 ;
 [VC5,VC6,VC7,VC8,VC9,M0,CT0,CT1,CT2,CT3,CT4,CT5,CT7,HS0,HS1].ck = CLK25 ;
-[HS2,SX0,SX1,SX2,SX3,SX4,SX5,SX6,SX7,SX8,SX9,SY0,SY1,SY2,SY3].ck = CLK25 ;
-[SY4,SY5,SY6,SY7,SY8,SPREN,SHC0,SHC1,SHC2,SHC3,SHC4,SHC5].ck = CLK25 ;
-[SHC6,SHC7,SHC8,SHC9,SVC0,SVC1,SVC2,SVC3,SVC4,SVC5,SVC6,SVC7].ck = CLK25 ;
-[SVC8,SHQ,SVQ,SR0,SR1,SR2,SR3,SR4,SPRA0,SPRA1,DBLHOLD,MWIN].ck = CLK25 ;
-[MRQ,BD1,OMR,ACTIVE].ck = CLK25 ;
+[HSLD,HSL0,HSL1,HS2,SX0,SX1,SX2,SX3,SX4,SX5,SX6,SX7,SX8,SX9].ck = CLK25 ;
+[SY0,SY1,SY2,SY3,SY4,SY5,SY6,SY7,SY8,SPREN,SHC0,SHC1,SHC2].ck = CLK25 ;
+[SHC3,SHC4,SHC5,SHC6,SHC7,SHC8,SHC9,SVC0,SVC1,SVC2,SVC3,SVC4].ck = CLK25 ;
+[SVC5,SVC6,SVC7,SVC8,SHQ,SVQ,SR0,SR1,SR2,SR3,SR4,SPRA0,SPRA1].ck = CLK25 ;
+[HSYNC,HSCLR,DBLHOLD,MWIN,MRQ,BD1,OMR,ACTIVE,ACLR].ck = CLK25 ;
 

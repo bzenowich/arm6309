@@ -829,36 +829,44 @@ module v3scan (
          | (ATQ7 & ~GMAP)
          | (ATQ7 & DP0);
       r_ATO0 <=
-         (GMAP & ~DP0 & ATQ0)
-         | (ATO0 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ0)
+         | (ATO0 & ~MRQ2)
+         | (ATO0 & DP1)
          | (ATO0 & DP0);
       r_ATO1 <=
-         (GMAP & ~DP0 & ATQ1)
-         | (ATO1 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ1)
+         | (ATO1 & ~MRQ2)
+         | (ATO1 & DP1)
          | (ATO1 & DP0);
       r_ATO2 <=
-         (GMAP & ~DP0 & ATQ2)
-         | (ATO2 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ2)
+         | (ATO2 & ~MRQ2)
+         | (ATO2 & DP1)
          | (ATO2 & DP0);
       r_ATO3 <=
-         (GMAP & ~DP0 & ATQ3)
-         | (ATO3 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ3)
+         | (ATO3 & ~MRQ2)
+         | (ATO3 & DP1)
          | (ATO3 & DP0);
       r_ATO4 <=
-         (GMAP & ~DP0 & ATQ4)
-         | (ATO4 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ4)
+         | (ATO4 & ~MRQ2)
+         | (ATO4 & DP1)
          | (ATO4 & DP0);
       r_ATO5 <=
-         (GMAP & ~DP0 & ATQ5)
-         | (ATO5 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ5)
+         | (ATO5 & ~MRQ2)
+         | (ATO5 & DP1)
          | (ATO5 & DP0);
       r_ATO6 <=
-         (GMAP & ~DP0 & ATQ6)
-         | (ATO6 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ6)
+         | (ATO6 & ~MRQ2)
+         | (ATO6 & DP1)
          | (ATO6 & DP0);
       r_ATO7 <=
-         (GMAP & ~DP0 & ATQ7)
-         | (ATO7 & ~GMAP)
+         (MRQ2 & ~DP1 & ~DP0 & ATQ7)
+         | (ATO7 & ~MRQ2)
+         | (ATO7 & DP1)
          | (ATO7 & DP0);
       r_MC0 <=
          (MCLD & HS3 & ~MODE0)

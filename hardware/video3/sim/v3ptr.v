@@ -130,14 +130,6 @@ module v3ptr (
     output wire MS6,
     output wire MS7,
     output wire MS8,
-    output wire NSL0,
-    output wire NSL1,
-    output wire NSL2,
-    output wire NSL3,
-    output wire NSL4,
-    output wire NSL5,
-    output wire NSL6,
-    output wire NSL7,
     output wire WADV0,
     output wire WADV1,
     output wire WADV2,
@@ -265,14 +257,6 @@ module v3ptr (
   reg  r_MS6;
   reg  r_MS7;
   reg  r_MS8;
-  reg  r_NSL0;
-  reg  r_NSL1;
-  reg  r_NSL2;
-  reg  r_NSL3;
-  reg  r_NSL4;
-  reg  r_NSL5;
-  reg  r_NSL6;
-  reg  r_NSL7;
   reg  r_WADV0;
   reg  r_WADV1;
   reg  r_WADV2;
@@ -356,14 +340,6 @@ module v3ptr (
   assign MS6 = r_MS6;
   assign MS7 = r_MS7;
   assign MS8 = r_MS8;
-  assign NSL0 = r_NSL0;
-  assign NSL1 = r_NSL1;
-  assign NSL2 = r_NSL2;
-  assign NSL3 = r_NSL3;
-  assign NSL4 = r_NSL4;
-  assign NSL5 = r_NSL5;
-  assign NSL6 = r_NSL6;
-  assign NSL7 = r_NSL7;
   assign WADV0 = r_WADV0;
   assign WADV1 = r_WADV1;
   assign WADV2 = r_WADV2;
@@ -412,7 +388,7 @@ module v3ptr (
   assign SPANEND =
          (RETIRE & ~WM1 & ~WM0)
          | (RETIRE & WM0 & MS1 & ~MS2 & ~MS3 & ~MS4 & ~MS5 & ~MS6 & ~MS7 & ~MS8)
-         | (RETIRE & WM1 & ~WM0 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4 & NSL5 & NSL6 & NSL7);
+         | (RETIRE & WM1 & ~WM0 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7);
   // EXTERNAL - a retire, except a transparent pixel in sprite mode; or a copy write
   assign VWE =
          (RETIRE & ~WM1)
@@ -960,90 +936,98 @@ module v3ptr (
          (LDCCTRL & D4)
          | (CW9 & ~LDCCTRL);
       r_CWN0 <=
-         (CWLOAD & ~CW0)
-         | (~CWLOAD & CSTEP & ~CWN0)
-         | (~CWLOAD & ~CSTEP & CWN0);
+         (CWLOAD & WSTART & ~D0)
+         | (CWLOAD & ~WSTART & ~CW0)
+         | (~CWLOAD & WINC & ~CWN0)
+         | (~CWLOAD & ~WINC & CWN0);
       r_CWN1 <=
-         (CWLOAD & ~CW1)
-         | (~CWLOAD & CSTEP & CWN1 & ~CWN0)
-         | (~CWLOAD & CSTEP & ~CWN1 & CWN0)
-         | (~CWLOAD & ~CSTEP & CWN1);
+         (CWLOAD & WSTART & ~D1)
+         | (CWLOAD & ~WSTART & ~CW1)
+         | (~CWLOAD & WINC & CWN1 & ~CWN0)
+         | (~CWLOAD & WINC & ~CWN1 & CWN0)
+         | (~CWLOAD & ~WINC & CWN1);
       r_CWN2 <=
-         (CWLOAD & ~CW2)
-         | (~CWLOAD & CSTEP & CWN2 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN2 & ~CWN1)
-         | (~CWLOAD & CSTEP & ~CWN2 & CWN0 & CWN1)
-         | (~CWLOAD & ~CSTEP & CWN2);
+         (CWLOAD & WSTART & ~D2)
+         | (CWLOAD & ~WSTART & ~CW2)
+         | (~CWLOAD & WINC & CWN2 & ~CWN0)
+         | (~CWLOAD & WINC & CWN2 & ~CWN1)
+         | (~CWLOAD & WINC & ~CWN2 & CWN0 & CWN1)
+         | (~CWLOAD & ~WINC & CWN2);
       r_CWN3 <=
-         (CWLOAD & ~CW3)
-         | (~CWLOAD & CSTEP & CWN3 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN3 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN3 & ~CWN2)
-         | (~CWLOAD & CSTEP & ~CWN3 & CWN0 & CWN1 & CWN2)
-         | (~CWLOAD & ~CSTEP & CWN3);
+         (CWLOAD & WSTART & ~D3)
+         | (CWLOAD & ~WSTART & ~CW3)
+         | (~CWLOAD & WINC & CWN3 & ~CWN0)
+         | (~CWLOAD & WINC & CWN3 & ~CWN1)
+         | (~CWLOAD & WINC & CWN3 & ~CWN2)
+         | (~CWLOAD & WINC & ~CWN3 & CWN0 & CWN1 & CWN2)
+         | (~CWLOAD & ~WINC & CWN3);
       r_CWN4 <=
-         (CWLOAD & ~CW4)
-         | (~CWLOAD & CSTEP & CWN4 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN4 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN4 & ~CWN2)
-         | (~CWLOAD & CSTEP & CWN4 & ~CWN3)
-         | (~CWLOAD & CSTEP & ~CWN4 & CWN0 & CWN1 & CWN2 & CWN3)
-         | (~CWLOAD & ~CSTEP & CWN4);
+         (CWLOAD & WSTART & ~D4)
+         | (CWLOAD & ~WSTART & ~CW4)
+         | (~CWLOAD & WINC & CWN4 & ~CWN0)
+         | (~CWLOAD & WINC & CWN4 & ~CWN1)
+         | (~CWLOAD & WINC & CWN4 & ~CWN2)
+         | (~CWLOAD & WINC & CWN4 & ~CWN3)
+         | (~CWLOAD & WINC & ~CWN4 & CWN0 & CWN1 & CWN2 & CWN3)
+         | (~CWLOAD & ~WINC & CWN4);
       r_CWN5 <=
-         (CWLOAD & ~CW5)
-         | (~CWLOAD & CSTEP & CWN5 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN5 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN5 & ~CWN2)
-         | (~CWLOAD & CSTEP & CWN5 & ~CWN3)
-         | (~CWLOAD & CSTEP & CWN5 & ~CWN4)
-         | (~CWLOAD & CSTEP & ~CWN5 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4)
-         | (~CWLOAD & ~CSTEP & CWN5);
+         (CWLOAD & WSTART & ~D5)
+         | (CWLOAD & ~WSTART & ~CW5)
+         | (~CWLOAD & WINC & CWN5 & ~CWN0)
+         | (~CWLOAD & WINC & CWN5 & ~CWN1)
+         | (~CWLOAD & WINC & CWN5 & ~CWN2)
+         | (~CWLOAD & WINC & CWN5 & ~CWN3)
+         | (~CWLOAD & WINC & CWN5 & ~CWN4)
+         | (~CWLOAD & WINC & ~CWN5 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4)
+         | (~CWLOAD & ~WINC & CWN5);
       r_CWN6 <=
-         (CWLOAD & ~CW6)
-         | (~CWLOAD & CSTEP & CWN6 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN6 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN6 & ~CWN2)
-         | (~CWLOAD & CSTEP & CWN6 & ~CWN3)
-         | (~CWLOAD & CSTEP & CWN6 & ~CWN4)
-         | (~CWLOAD & CSTEP & CWN6 & ~CWN5)
-         | (~CWLOAD & CSTEP & ~CWN6 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5)
-         | (~CWLOAD & ~CSTEP & CWN6);
+         (CWLOAD & WSTART & ~D6)
+         | (CWLOAD & ~WSTART & ~CW6)
+         | (~CWLOAD & WINC & CWN6 & ~CWN0)
+         | (~CWLOAD & WINC & CWN6 & ~CWN1)
+         | (~CWLOAD & WINC & CWN6 & ~CWN2)
+         | (~CWLOAD & WINC & CWN6 & ~CWN3)
+         | (~CWLOAD & WINC & CWN6 & ~CWN4)
+         | (~CWLOAD & WINC & CWN6 & ~CWN5)
+         | (~CWLOAD & WINC & ~CWN6 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5)
+         | (~CWLOAD & ~WINC & CWN6);
       r_CWN7 <=
-         (CWLOAD & ~CW7)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN2)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN3)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN4)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN5)
-         | (~CWLOAD & CSTEP & CWN7 & ~CWN6)
-         | (~CWLOAD & CSTEP & ~CWN7 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6)
-         | (~CWLOAD & ~CSTEP & CWN7);
+         (CWLOAD & WSTART & ~D7)
+         | (CWLOAD & ~WSTART & ~CW7)
+         | (~CWLOAD & WINC & CWN7 & ~CWN0)
+         | (~CWLOAD & WINC & CWN7 & ~CWN1)
+         | (~CWLOAD & WINC & CWN7 & ~CWN2)
+         | (~CWLOAD & WINC & CWN7 & ~CWN3)
+         | (~CWLOAD & WINC & CWN7 & ~CWN4)
+         | (~CWLOAD & WINC & CWN7 & ~CWN5)
+         | (~CWLOAD & WINC & CWN7 & ~CWN6)
+         | (~CWLOAD & WINC & ~CWN7 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6)
+         | (~CWLOAD & ~WINC & CWN7);
       r_CWN8 <=
          (CWLOAD & ~CW8)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN2)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN3)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN4)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN5)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN6)
-         | (~CWLOAD & CSTEP & CWN8 & ~CWN7)
-         | (~CWLOAD & CSTEP & ~CWN8 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7)
-         | (~CWLOAD & ~CSTEP & CWN8);
+         | (~CWLOAD & WINC & CWN8 & ~CWN0)
+         | (~CWLOAD & WINC & CWN8 & ~CWN1)
+         | (~CWLOAD & WINC & CWN8 & ~CWN2)
+         | (~CWLOAD & WINC & CWN8 & ~CWN3)
+         | (~CWLOAD & WINC & CWN8 & ~CWN4)
+         | (~CWLOAD & WINC & CWN8 & ~CWN5)
+         | (~CWLOAD & WINC & CWN8 & ~CWN6)
+         | (~CWLOAD & WINC & CWN8 & ~CWN7)
+         | (~CWLOAD & WINC & ~CWN8 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7)
+         | (~CWLOAD & ~WINC & CWN8);
       r_CWN9 <=
          (CWLOAD & ~CW9)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN0)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN1)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN2)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN3)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN4)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN5)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN6)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN7)
-         | (~CWLOAD & CSTEP & CWN9 & ~CWN8)
-         | (~CWLOAD & CSTEP & ~CWN9 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7 & CWN8)
-         | (~CWLOAD & ~CSTEP & CWN9);
+         | (~CWLOAD & WINC & CWN9 & ~CWN0)
+         | (~CWLOAD & WINC & CWN9 & ~CWN1)
+         | (~CWLOAD & WINC & CWN9 & ~CWN2)
+         | (~CWLOAD & WINC & CWN9 & ~CWN3)
+         | (~CWLOAD & WINC & CWN9 & ~CWN4)
+         | (~CWLOAD & WINC & CWN9 & ~CWN5)
+         | (~CWLOAD & WINC & CWN9 & ~CWN6)
+         | (~CWLOAD & WINC & CWN9 & ~CWN7)
+         | (~CWLOAD & WINC & CWN9 & ~CWN8)
+         | (~CWLOAD & WINC & ~CWN9 & CWN0 & CWN1 & CWN2 & CWN3 & CWN4 & CWN5 & CWN6 & CWN7 & CWN8)
+         | (~CWLOAD & ~WINC & CWN9);
       r_CH0 <=
          (LDCH & ~D0)
          | (~LDCH & CROWADV & ~CH0)
@@ -1156,66 +1140,6 @@ module v3ptr (
       r_MS8 <=
          (WSTBV)
          | (~WSTBV & ~RETIRE & MS8);
-      r_NSL0 <=
-         (WSTART & ~D0)
-         | (~WSTART & RETIRE & ~NSL0)
-         | (~WSTART & ~RETIRE & NSL0);
-      r_NSL1 <=
-         (WSTART & ~D1)
-         | (~WSTART & RETIRE & NSL1 & ~NSL0)
-         | (~WSTART & RETIRE & ~NSL1 & NSL0)
-         | (~WSTART & ~RETIRE & NSL1);
-      r_NSL2 <=
-         (WSTART & ~D2)
-         | (~WSTART & RETIRE & NSL2 & ~NSL0)
-         | (~WSTART & RETIRE & NSL2 & ~NSL1)
-         | (~WSTART & RETIRE & ~NSL2 & NSL0 & NSL1)
-         | (~WSTART & ~RETIRE & NSL2);
-      r_NSL3 <=
-         (WSTART & ~D3)
-         | (~WSTART & RETIRE & NSL3 & ~NSL0)
-         | (~WSTART & RETIRE & NSL3 & ~NSL1)
-         | (~WSTART & RETIRE & NSL3 & ~NSL2)
-         | (~WSTART & RETIRE & ~NSL3 & NSL0 & NSL1 & NSL2)
-         | (~WSTART & ~RETIRE & NSL3);
-      r_NSL4 <=
-         (WSTART & ~D4)
-         | (~WSTART & RETIRE & NSL4 & ~NSL0)
-         | (~WSTART & RETIRE & NSL4 & ~NSL1)
-         | (~WSTART & RETIRE & NSL4 & ~NSL2)
-         | (~WSTART & RETIRE & NSL4 & ~NSL3)
-         | (~WSTART & RETIRE & ~NSL4 & NSL0 & NSL1 & NSL2 & NSL3)
-         | (~WSTART & ~RETIRE & NSL4);
-      r_NSL5 <=
-         (WSTART & ~D5)
-         | (~WSTART & RETIRE & NSL5 & ~NSL0)
-         | (~WSTART & RETIRE & NSL5 & ~NSL1)
-         | (~WSTART & RETIRE & NSL5 & ~NSL2)
-         | (~WSTART & RETIRE & NSL5 & ~NSL3)
-         | (~WSTART & RETIRE & NSL5 & ~NSL4)
-         | (~WSTART & RETIRE & ~NSL5 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4)
-         | (~WSTART & ~RETIRE & NSL5);
-      r_NSL6 <=
-         (WSTART & ~D6)
-         | (~WSTART & RETIRE & NSL6 & ~NSL0)
-         | (~WSTART & RETIRE & NSL6 & ~NSL1)
-         | (~WSTART & RETIRE & NSL6 & ~NSL2)
-         | (~WSTART & RETIRE & NSL6 & ~NSL3)
-         | (~WSTART & RETIRE & NSL6 & ~NSL4)
-         | (~WSTART & RETIRE & NSL6 & ~NSL5)
-         | (~WSTART & RETIRE & ~NSL6 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4 & NSL5)
-         | (~WSTART & ~RETIRE & NSL6);
-      r_NSL7 <=
-         (WSTART & ~D7)
-         | (~WSTART & RETIRE & NSL7 & ~NSL0)
-         | (~WSTART & RETIRE & NSL7 & ~NSL1)
-         | (~WSTART & RETIRE & NSL7 & ~NSL2)
-         | (~WSTART & RETIRE & NSL7 & ~NSL3)
-         | (~WSTART & RETIRE & NSL7 & ~NSL4)
-         | (~WSTART & RETIRE & NSL7 & ~NSL5)
-         | (~WSTART & RETIRE & NSL7 & ~NSL6)
-         | (~WSTART & RETIRE & ~NSL7 & NSL0 & NSL1 & NSL2 & NSL3 & NSL4 & NSL5 & NSL6)
-         | (~WSTART & ~RETIRE & NSL7);
       r_WADV0 <=
          (LDWADV & D0)
          | (WADV0 & ~LDWADV);

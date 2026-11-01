@@ -79,6 +79,7 @@ PIN = WD5 ;
 PIN = WD6 ;
 PIN = WD7 ;
 PIN = WKEY ;
+PIN = KEY ;
 
 /* --- buried registers: state that used to cross a package boundary - */
 PINNODE = CMD0 ;
@@ -510,6 +511,7 @@ WD7 = J1 & L7
       # J2 & L5 ;
 WD7.oe = WALK & !W & !RDQ ;
 WKEY = WALK & KD ;
+KEY = !D0 & !D1 & !D2 & !D3 & !D4 & !D5 & !D6 & !D7 ;
 
 /* One clock for every register: the card is one slot-walked datapath
  * referred to its own oscillator (3.1), so there is only one. */

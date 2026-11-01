@@ -67,6 +67,9 @@ module v3dot (
     output wire CT7,
     output wire HS0,
     output wire HS1,
+    output wire HSLD,
+    output wire HSL0,
+    output wire HSL1,
     output wire HS2,
     output wire SX0,
     output wire SX1,
@@ -119,6 +122,7 @@ module v3dot (
     output wire SLOTTICK,
     output wire HBLANK,
     output wire HSYNC,
+    output wire HSCLR,
     output wire VSYNC,
     output wire VBLANK,
     output wire BLANK,
@@ -132,20 +136,12 @@ module v3dot (
     output wire MWIN,
     output wire MRQ,
     output wire MAPREQ,
-    output wire MUXSEL0,
-    output wire MUXSEL1,
     output wire PIXOE,
     output wire ATOE,
     output wire PIDXOE,
     output wire SPRAOE,
     output wire BD1,
     output wire OMR,
-    output wire OEA0,
-    output wire OEB0,
-    output wire OEA1,
-    output wire OEB1,
-    output wire OEA2,
-    output wire OEB2,
     output wire SPRACT,
     output wire SPRSH,
     output wire SPRLD,
@@ -160,6 +156,7 @@ module v3dot (
     output wire FBOEPTR,
     output wire HLAST,
     output wire ACTIVE,
+    output wire ACLR,
     output wire VACTIVE,
     output wire VBLANKRAW,
     output wire VTC,
@@ -209,6 +206,9 @@ module v3dot (
   reg  r_CT7;
   reg  r_HS0;
   reg  r_HS1;
+  reg  r_HSLD;
+  reg  r_HSL0;
+  reg  r_HSL1;
   reg  r_HS2;
   reg  r_SX0;
   reg  r_SX1;
@@ -258,12 +258,15 @@ module v3dot (
   reg  r_SR4;
   reg  r_SPRA0;
   reg  r_SPRA1;
+  reg  r_HSYNC;
+  reg  r_HSCLR;
   reg  r_DBLHOLD;
   reg  r_MWIN;
   reg  r_MRQ;
   reg  r_BD1;
   reg  r_OMR;
   reg  r_ACTIVE;
+  reg  r_ACLR;
 
   assign DP0 = r_DP0;
   assign DP1 = r_DP1;
@@ -295,6 +298,9 @@ module v3dot (
   assign CT7 = r_CT7;
   assign HS0 = r_HS0;
   assign HS1 = r_HS1;
+  assign HSLD = r_HSLD;
+  assign HSL0 = r_HSL0;
+  assign HSL1 = r_HSL1;
   assign HS2 = r_HS2;
   assign SX0 = r_SX0;
   assign SX1 = r_SX1;
@@ -344,12 +350,15 @@ module v3dot (
   assign SR4 = r_SR4;
   assign SPRA0 = r_SPRA0;
   assign SPRA1 = r_SPRA1;
+  assign HSYNC = r_HSYNC;
+  assign HSCLR = r_HSCLR;
   assign DBLHOLD = r_DBLHOLD;
   assign MWIN = r_MWIN;
   assign MRQ = r_MRQ;
   assign BD1 = r_BD1;
   assign OMR = r_OMR;
   assign ACTIVE = r_ACTIVE;
+  assign ACLR = r_ACLR;
 
   // buried
   assign LDCTRL =
@@ -385,10 +394,6 @@ module v3dot (
   assign HBLANK =
          (~ACTIVE);
   // EXTERNAL
-  assign HSYNC =
-         (~HC7 & ~HC6 & ~HC5 & ~HC4)
-         | (~HC7 & ~HC6 & ~HC5 & ~HC3);
-  // EXTERNAL
   assign VSYNC =
          (~VC9 & ~VC8 & ~VC7 & ~VC6 & ~VC5 & ~VC4 & ~VC3 & ~VC2 & ~VC1);
   // EXTERNAL
@@ -422,20 +427,6 @@ module v3dot (
   assign MAPREQ =
          (MRQ);
   // EXTERNAL
-  assign MUXSEL0 =
-         (DP0 & ~HS0)
-         | (~DP0 & HS0 & ~MODE0)
-         | (DP0 & MODE0);
-  // EXTERNAL
-  assign MUXSEL1 =
-         (DP1 & ~HS1 & ~HS0)
-         | (~DP1 & HS1 & ~HS0 & ~MODE0)
-         | (DP1 & ~DP0 & ~HS1)
-         | (~DP1 & DP0 & ~HS1 & HS0 & ~MODE0)
-         | (~DP1 & ~DP0 & HS1 & ~MODE0)
-         | (DP1 & DP0 & HS1 & HS0)
-         | (DP1 & MODE0);
-  // EXTERNAL
   assign PIXOE =
          (~PALTURN);
   // EXTERNAL
@@ -447,29 +438,6 @@ module v3dot (
   // buried
   assign SPRAOE =
          (~PALTURN & ~MODE0);
-  // EXTERNAL
-  assign OEA0 =
-         (HS1 & ~MODE0)
-         | (HS0 & ~MODE0);
-  // EXTERNAL
-  assign OEB0 =
-         (~HS1 & ~HS0)
-         | (MODE0);
-  // EXTERNAL
-  assign OEA1 =
-         (HS1 & ~MODE0);
-  // EXTERNAL
-  assign OEB1 =
-         (~HS1)
-         | (MODE0);
-  // EXTERNAL
-  assign OEA2 =
-         (HS1 & HS0 & ~MODE0);
-  // EXTERNAL
-  assign OEB2 =
-         (~HS0)
-         | (~HS1)
-         | (MODE0);
   // buried
   assign SPRACT =
          (SPREN & ~MODE1 & ~MODE0 & SPRROW & SPRHIT & ACTIVE);
@@ -742,6 +710,14 @@ module v3dot (
       r_HS1 <=
          (LDHSL & D1)
          | (HS1 & ~LDHSL);
+      r_HSLD <=
+         (LINETICK & VSYNC & ~VC0);
+      r_HSL0 <=
+         (HSLD & HS0)
+         | (HSL0 & ~HSLD);
+      r_HSL1 <=
+         (HSLD & HS1)
+         | (HSL1 & ~HSLD);
       r_HS2 <=
          (LDHSL & D2)
          | (HS2 & ~LDHSL);
@@ -1002,6 +978,19 @@ module v3dot (
          (SQ0 & SPRACT);
       r_SPRA1 <=
          (SQ1 & SPRACT);
+      r_HSYNC <=
+         (~HC0 & HC1 & HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & DP1 & DP0 & ~HSL1 & ~HSL0)
+         | (~HC0 & HC1 & HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & DP1 & DP0 & MODE0)
+         | (HC0 & HC1 & HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & ~DP1 & ~DP0 & ~MODE0 & ~HSL1 & HSL0)
+         | (HC0 & HC1 & HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & ~DP1 & DP0 & ~MODE0 & HSL1 & ~HSL0)
+         | (HC0 & HC1 & HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & DP1 & ~DP0 & ~MODE0 & HSL1 & HSL0)
+         | (HSYNC & ~HSCLR);
+      r_HSCLR <=
+         (~HC0 & HC1 & HC2 & ~HC3 & HC4 & ~HC5 & ~HC6 & ~HC7 & DP1 & ~DP0 & ~HSL1 & ~HSL0)
+         | (~HC0 & HC1 & HC2 & ~HC3 & HC4 & ~HC5 & ~HC6 & ~HC7 & DP1 & ~DP0 & MODE0)
+         | (~HC0 & HC1 & HC2 & ~HC3 & HC4 & ~HC5 & ~HC6 & ~HC7 & DP1 & DP0 & ~MODE0 & ~HSL1 & HSL0)
+         | (HC0 & HC1 & HC2 & ~HC3 & HC4 & ~HC5 & ~HC6 & ~HC7 & ~DP1 & ~DP0 & ~MODE0 & HSL1 & ~HSL0)
+         | (HC0 & HC1 & HC2 & ~HC3 & HC4 & ~HC5 & ~HC6 & ~HC7 & ~DP1 & DP0 & ~MODE0 & HSL1 & HSL0);
       r_DBLHOLD <=
          (VBLANK & ~CT1)
          | (LINETICK & ~DBLHOLD & ~CT1)
@@ -1025,12 +1014,18 @@ module v3dot (
       r_OMR <=
          (~BD1);
       r_ACTIVE <=
-         (SLOTTICK & ~HC7 & ~HC6 & HC5 & ~HC4 & ~HC3 & ~HC2 & HC1 & HC0)
-         | (ACTIVE & ~SLOTTICK)
-         | (ACTIVE & ~HC7)
-         | (ACTIVE & ~HC6)
-         | (ACTIVE & ~HC1)
-         | (ACTIVE & ~HC0);
+         (~HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & HC5 & ~HC6 & ~HC7 & DP1 & DP0 & ~HSL1 & ~HSL0)
+         | (~HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & HC5 & ~HC6 & ~HC7 & DP1 & DP0 & MODE0)
+         | (HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & HC5 & ~HC6 & ~HC7 & ~DP1 & ~DP0 & ~MODE0 & ~HSL1 & HSL0)
+         | (HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & HC5 & ~HC6 & ~HC7 & ~DP1 & DP0 & ~MODE0 & HSL1 & ~HSL0)
+         | (HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & HC5 & ~HC6 & ~HC7 & DP1 & ~DP0 & ~MODE0 & HSL1 & HSL0)
+         | (ACTIVE & ~ACLR);
+      r_ACLR <=
+         (~HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & DP1 & ~DP0 & ~HSL1 & ~HSL0)
+         | (~HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & DP1 & ~DP0 & MODE0)
+         | (~HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & DP1 & DP0 & ~MODE0 & ~HSL1 & HSL0)
+         | (HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & ~DP1 & ~DP0 & ~MODE0 & HSL1 & ~HSL0)
+         | (HC0 & HC1 & ~HC2 & ~HC3 & ~HC4 & ~HC5 & HC6 & HC7 & ~DP1 & DP0 & ~MODE0 & HSL1 & HSL0);
   end
 
 endmodule

@@ -12,6 +12,15 @@ The review that produced most of the 2026-09-04 amendments is
 
 ---
 
+
+## `machine.md` §0, §8 — `video3` is 38 ICs on 240 mm (2026-10-05)
+
+`video3` lost eight packages over 2026-10-05 — the colour key's comparator into `v3walk`,
+`PIDX`'s counters and bus drivers to two `'574`s, and the second fetch rank to the window
+shift (`hardware/video3/docs/history.md`) — and places on 240 mm again. The machine went
+from 134 ICs (115 on cards) to **126 (107)**. ⚠ `machine.md` had not followed the card
+since it was 46. The superseded text: *"**46 ICs on a 300 mm board**"*; *"| **Total silicon** | **134 ICs** — **115 on cards** (video3 46,"*; *"| 5 V | **video card** (`video3`) | **46** — 5 CPLDs, a GAL, 3 SRAMs |"*; *"`video3` is thirteen packages larger with a fourth and a fifth CPLD"*; *"`video` on 2026-09-20 with twelve more packages (thirteen since the sprite walker) and no estimate at all"*; *"| **46** | **35** | 11 | 3 | **8** | **12** | **115** | **19** | **134** |"*.
+
 ## machine.md §0, §5 item 5 and §8 — video3 gained a fifth CPLD, and the card became 30 cm (2026-09-28)
 
 `video3` gained `v3walk`, a fifth `ATF1508AS` that runs a frame's actor copies from

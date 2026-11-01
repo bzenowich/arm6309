@@ -61,7 +61,6 @@ module video3_card (
     output wire        IDB_FIGHT,  // two drivers on the internal data bus
     output wire        IDB_FLOAT,  // IDB sampled with nothing driving it
     output wire        LANE_FLOAT, // a byte written from a lane nothing drives
-    output wire        RANK_FIGHT, // a chip's two fetch ranks both on, or neither
     output wire        BCAST_FIGHT // a broadcast net with v3host AND v3walk on it, or neither
 );
 
@@ -76,16 +75,15 @@ module video3_card (
        ATO5_OE, ATO6, ATO6_OE, ATO7, ATO7_OE, ATOE, CBUSY, CDONE, CEOR, CHLAST, CPURF,
        CRDSEL, CROWADV, CSTEP, CWLOAD, DIR, DP0, DP1, FBOEPTR, GCPY, GRD, GSPN, HBLANK,
        HLOAD, IRQN, IRQN_OE, IRQPEND, KEY, LANE0, LANE1, LB0, LB1, LDPDATH, LDPDATL,
-       LDPIDXH, LDPIDXL, LOE0, LOE1, LOE2, LOE3, LUTWE, MODE0, MODE1, MRQ, MUXSEL0,
-       MUXSEL1, OEA0, OEA1, OEA2, OEB0, OEB1, OEB2, OMR, PALTURN, PBUSY, PIDXCE, PIDXOE,
-       PIXOE, PWCK, PWOE, RA0, RA1, RA2, RA3, RA4, RCPY, RDBKOE, RDCK, RDOE, RDREQ, REGWR,
-       RETIRE, RFA0, RFA10, RFA11, RFA12, RFA13, RFA5, RFA6, RFA7, RFA8, RFA9, RFOE,
-       ROWADV, RP1, RP2, RP3, RP4, SPANBUSY, SPARE, SPRA0, SPRA0_OE, SPRA1, SPRA1_OE,
-       SPRLD, SPRSH, SQ0, SQ1, SRA0, SRA1, SRA2, SRA3, SRA4, SREGWR, UB0, UB1, VBLANK,
-       VSTATOE, VWE, WAITN, WAITN_OE, WALK, WD0, WD0_OE, WD1, WD1_OE, WD2, WD2_OE, WD3,
-       WD3_OE, WD4, WD4_OE, WD5, WD5_OE, WD6, WD6_OE, WD7, WD7_OE, WKEY, WM0, WM1, WROWADV,
-       WSTART, WSTBV, WSTEP, dot_FBA2, dot_FBA2_OE, dot_FBA3, dot_FBA3_OE, dot_FBA4,
-       dot_FBA4_OE, dot_FBA5, dot_FBA5_OE, host_CPURF, host_CPURF_OE, host_RA0,
+       LDPIDXH, LDPIDXL, LOE0, LOE1, LOE2, LOE3, LUTWE, MODE0, MODE1, MRQ, OMR, PALTURN,
+       PBUSY, PIDXOE, PIXOE, PWCK, PWOE, RA0, RA1, RA2, RA3, RA4, RCPY, RDBKOE, RDCK, RDOE,
+       RDREQ, REGWR, RETIRE, RFA0, RFA10, RFA11, RFA12, RFA13, RFA5, RFA6, RFA7, RFA8,
+       RFA9, RFOE, ROWADV, RP1, RP2, RP3, RP4, SPANBUSY, SPARE, SPRA0, SPRA0_OE, SPRA1,
+       SPRA1_OE, SPRLD, SPRSH, SQ0, SQ1, SRA0, SRA1, SRA2, SRA3, SRA4, SREGWR, UB0, UB1,
+       VBLANK, VSTATOE, VWE, WAITN, WAITN_OE, WALK, WD0, WD0_OE, WD1, WD1_OE, WD2, WD2_OE,
+       WD3, WD3_OE, WD4, WD4_OE, WD5, WD5_OE, WD6, WD6_OE, WD7, WD7_OE, WKEY, WM0, WM1,
+       WROWADV, WSTART, WSTBV, WSTEP, dot_FBA2, dot_FBA2_OE, dot_FBA3, dot_FBA3_OE,
+       dot_FBA4, dot_FBA4_OE, dot_FBA5, dot_FBA5_OE, host_CPURF, host_CPURF_OE, host_RA0,
        host_RA0_OE, host_RA1, host_RA1_OE, host_RA2, host_RA2_OE, host_RA3, host_RA3_OE,
        host_RA4, host_RA4_OE, host_REGWR, host_REGWR_OE, host_RFA1, host_RFA1_OE,
        host_RFA2, host_RFA2_OE, host_RFA3, host_RFA3_OE, host_RFA4, host_RFA4_OE,
@@ -113,13 +111,11 @@ module video3_card (
     .SQ1(SQ1), .LDPIDXL(LDPIDXL), .LDPIDXH(LDPIDXH), .LDPDATL(LDPDATL), .LDPDATH(LDPDATH),
     .DP0(DP0), .DP1(DP1), .SPRA0(SPRA0), .SPRA0_OE(SPRA0_OE), .SPRA1(SPRA1),
     .SPRA1_OE(SPRA1_OE), .HBLANK(HBLANK), .HSYNC(HSYNC), .VSYNC(VSYNC), .VBLANK(VBLANK),
-    .BLANK(BLANK), .SPARE(SPARE), .HLOAD(HLOAD), .ROWADV(ROWADV), .MRQ(MRQ),
-    .MUXSEL0(MUXSEL0), .MUXSEL1(MUXSEL1), .PIXOE(PIXOE), .ATOE(ATOE), .PIDXOE(PIDXOE),
-    .OMR(OMR), .OEA0(OEA0), .OEB0(OEB0), .OEA1(OEA1), .OEB1(OEB1), .OEA2(OEA2), .OEB2(OEB2),
-    .SPRSH(SPRSH), .SPRLD(SPRLD), .FBA2(dot_FBA2), .FBA2_OE(dot_FBA2_OE), .FBA3(dot_FBA3),
-    .FBA3_OE(dot_FBA3_OE), .FBA4(dot_FBA4), .FBA4_OE(dot_FBA4_OE), .FBA5(dot_FBA5),
-    .FBA5_OE(dot_FBA5_OE), .GRD(GRD), .GCPY(GCPY), .GSPN(GSPN), .FBOEPTR(FBOEPTR),
-    .MODE0(MODE0), .MODE1(MODE1), .WM0(WM0), .WM1(WM1)
+    .BLANK(BLANK), .SPARE(SPARE), .HLOAD(HLOAD), .ROWADV(ROWADV), .MRQ(MRQ), .PIXOE(PIXOE),
+    .ATOE(ATOE), .PIDXOE(PIDXOE), .OMR(OMR), .SPRSH(SPRSH), .SPRLD(SPRLD), .FBA2(dot_FBA2),
+    .FBA2_OE(dot_FBA2_OE), .FBA3(dot_FBA3), .FBA3_OE(dot_FBA3_OE), .FBA4(dot_FBA4),
+    .FBA4_OE(dot_FBA4_OE), .FBA5(dot_FBA5), .FBA5_OE(dot_FBA5_OE), .GRD(GRD), .GCPY(GCPY),
+    .GSPN(GSPN), .FBOEPTR(FBOEPTR), .MODE0(MODE0), .MODE1(MODE1), .WM0(WM0), .WM1(WM1)
   );
 
   v3scan u_scan (
@@ -171,14 +167,14 @@ module video3_card (
     .WROWADV(WROWADV), .REGWR(host_REGWR), .REGWR_OE(host_REGWR_OE), .RA0(host_RA0),
     .RA0_OE(host_RA0_OE), .RA1(host_RA1), .RA1_OE(host_RA1_OE), .RA2(host_RA2),
     .RA2_OE(host_RA2_OE), .RA3(host_RA3), .RA3_OE(host_RA3_OE), .RA4(host_RA4),
-    .RA4_OE(host_RA4_OE), .PALTURN(PALTURN), .PBUSY(PBUSY), .LUTWE(LUTWE), .PIDXCE(PIDXCE),
-    .WSTBV(WSTBV), .WSTART(WSTART), .WSTB(host_WSTB), .WSTB_OE(host_WSTB_OE), .WSTEP(WSTEP),
-    .RDCK(RDCK), .PWCK(PWCK), .RDOE(RDOE), .RDREQ(RDREQ), .WAITN(WAITN),
-    .WAITN_OE(WAITN_OE), .VSTATOE(VSTATOE), .RDBKOE(RDBKOE), .CRDSEL(CRDSEL), .DIR(DIR),
-    .CSTEP(CSTEP), .CROWADV(CROWADV), .CWLOAD(CWLOAD), .CDONE(CDONE), .RCPY(RCPY),
-    .RP1(RP1), .RP2(RP2), .RP3(RP3), .RP4(RP4), .RFA1(host_RFA1), .RFA1_OE(host_RFA1_OE),
-    .RFA2(host_RFA2), .RFA2_OE(host_RFA2_OE), .RFA3(host_RFA3), .RFA3_OE(host_RFA3_OE),
-    .RFA4(host_RFA4), .RFA4_OE(host_RFA4_OE), .CPURF(host_CPURF), .CPURF_OE(host_CPURF_OE)
+    .RA4_OE(host_RA4_OE), .PALTURN(PALTURN), .PBUSY(PBUSY), .LUTWE(LUTWE), .WSTBV(WSTBV),
+    .WSTART(WSTART), .WSTB(host_WSTB), .WSTB_OE(host_WSTB_OE), .WSTEP(WSTEP), .RDCK(RDCK),
+    .PWCK(PWCK), .RDOE(RDOE), .RDREQ(RDREQ), .WAITN(WAITN), .WAITN_OE(WAITN_OE),
+    .VSTATOE(VSTATOE), .RDBKOE(RDBKOE), .CRDSEL(CRDSEL), .DIR(DIR), .CSTEP(CSTEP),
+    .CROWADV(CROWADV), .CWLOAD(CWLOAD), .CDONE(CDONE), .RCPY(RCPY), .RP1(RP1), .RP2(RP2),
+    .RP3(RP3), .RP4(RP4), .RFA1(host_RFA1), .RFA1_OE(host_RFA1_OE), .RFA2(host_RFA2),
+    .RFA2_OE(host_RFA2_OE), .RFA3(host_RFA3), .RFA3_OE(host_RFA3_OE), .RFA4(host_RFA4),
+    .RFA4_OE(host_RFA4_OE), .CPURF(host_CPURF), .CPURF_OE(host_CPURF_OE)
   );
 
   v3walk u_walk (
@@ -196,7 +192,7 @@ module video3_card (
     .RFA11(RFA11), .RFA12(RFA12), .RFA13(RFA13), .WD0(WD0), .WD0_OE(WD0_OE), .WD1(WD1),
     .WD1_OE(WD1_OE), .WD2(WD2), .WD2_OE(WD2_OE), .WD3(WD3), .WD3_OE(WD3_OE), .WD4(WD4),
     .WD4_OE(WD4_OE), .WD5(WD5), .WD5_OE(WD5_OE), .WD6(WD6), .WD6_OE(WD6_OE), .WD7(WD7),
-    .WD7_OE(WD7_OE), .WKEY(WKEY)
+    .WD7_OE(WD7_OE), .WKEY(WKEY), .KEY(KEY)
   );
 
   v3lane u_lane (
@@ -299,15 +295,12 @@ module video3_card (
                    | RP1 | RP2 | RP3 | RP4 | (VWE & DIR);
   assign IDB_FLOAT = idb_sampled & (n_idb == 3'd0);
 
-  // ---- the copy's colour key: one 8-input NOR (keyed-copy.md) -------------
+  // ---- the copy's colour key (keyed-copy.md) -----------------------------
   // ⭐ THE BYTE ABOUT TO BE WRITTEN IS ALREADY ON IDB. A copy's write access
   // drives the posted-write '574 onto the bus for both its dots (PWOE), so the
   // compare has the whole access to settle and gates VWE at the tick - no
-  // pipeline register, where comparing during the READ access would have
-  // needed one and left about 5 ns of margin. The key is ZERO: a 74HC4078
-  // against a '688's key register is a DIP-14 against a DIP-20, and the board
-  // has room for exactly one of them (check:place).
-  assign KEY = ~|IDB;
+  // pipeline register. The key is ZERO, and since 2026-10-05 the NOR is a cell
+  // in v3walk (KEY), which watches IDB already; it was a 74HC4078.
 
   // ---- the register file: the 32K x 8 (plan §5, §6.4) --------------------
   // /WE is WSTB; RFA4..RFA0 is the offset - bit 0 is v3ptr's, because §5 makes
@@ -356,26 +349,19 @@ module video3_card (
   assign {PB7, PB6, PB5, PB4, PB3, PB2, PB1, PB0} = lane_rd[0];
   assign {PA7, PA6, PA5, PA4, PA3, PA2, PA1, PA0} = lane_rd[2];
 
-  // ---- the fetch ranks: eight '574 (plan §2.3, graphics.md §8.2) ---------
+  // ---- the fetch rank: four '574 (plan §2.3) ------------------------------
   // Clocked by SPARE's rising edge - the edge that ends the display access,
   // dot 3 into dot 0 - which is when this dot is dot 3: SPARE low, DP0 high.
+  // ⭐ ONE RANK since 2026-10-05: the fine scroll moves the raster (v3dot's
+  // window shift), so the '153 shows byte DP of the group fetched in the slot
+  // before, and its select is DP1:DP0 off v3dot's own phase pins.
   wire fclk = ~SPARE & DP0;
-  reg [7:0] fa0, fa1, fa2, fa3, fb0, fb1, fb2, fb3;
+  reg [7:0] fa0, fa1, fa2, fa3;
   always @(posedge CLK25) if (fclk) begin
-    fb0 <= fa0; fb1 <= fa1; fb2 <= fa2; fb3 <= fa3;
     fa0 <= lane_rd[0]; fa1 <= lane_rd[1]; fa2 <= lane_rd[2]; fa3 <= lane_rd[3];
   end
-
-  // Each chip's '153 input is ONE of its two ranks, by output enable: rank A
-  // (the next group) exactly when the chip is below the fine scroll. Chip 3's
-  // pair is strapped: A off, B on.
-  wire [3:0] oea = {1'b0, OEA2, OEA1, OEA0};
-  wire [3:0] oeb = {1'b1, OEB2, OEB1, OEB0};
-  assign RANK_FIGHT = |((oea & oeb) | (~oea & ~oeb));
-  wire [7:0] l0 = OEA0 ? fa0 : fb0, l1 = OEA1 ? fa1 : fb1;
-  wire [7:0] l2 = OEA2 ? fa2 : fb2, l3 = fb3;
-  wire [1:0] sel = {MUXSEL1, MUXSEL0};
-  wire [7:0] pix = sel == 2'd0 ? l0 : sel == 2'd1 ? l1 : sel == 2'd2 ? l2 : l3;
+  wire [1:0] sel = {DP1, DP0};
+  wire [7:0] pix = sel == 2'd0 ? fa0 : sel == 2'd1 ? fa1 : sel == 2'd2 ? fa2 : fa3;
 
   // ---- the index '574: every dot (plan §3) --------------------------------
   reg [7:0] pixidx;
@@ -399,19 +385,20 @@ module video3_card (
   assign SQ1 = sp1[15];
 
   // ---- the palette write path (plan §10, graphics.md §13.1) ---------------
-  // PIDX low: two '163, parallel load; PIDX high: a '574; PDATL and PDATH:
+  // PIDX low and high: two '574s, each driving the LUT's address through its
+  // own /OE (PIDXOE) - there is no '244 and PIDX does not count (since
+  // 2026-10-05; software writes the index for every entry). PDATL and PDATH:
   // two '573. v3dot decodes all four strobes off the broadcast.
   reg [7:0] pidx_lo, pidx_hi, pdatl, pdath;
   always @(posedge CLK25) begin
     if (LDPIDXL)     pidx_lo <= IDB;
-    else if (PIDXCE) pidx_lo <= pidx_lo + 8'd1;
     if (LDPIDXH)     pidx_hi <= IDB;
     if (LDPDATL)     pdatl   <= IDB;
     if (LDPDATH)     pdath   <= IDB;
   end
 
   // ---- the LUT's address: three masters on the high byte, two on the low ---
-  // A15..A8: the PIDX-high '244 (PIDXOE), v3scan's ATO (character mode, its
+  // A15..A8: the PIDX-high '574 (PIDXOE), v3scan's ATO (character mode, its
   // own enables) and v3dot's SPRA on A9..A8 (bitmap and tile). Pulled low
   // where nothing drives - tile mode's sub-palette 0.
   wire [7:0] ato    = {ATO7, ATO6, ATO5, ATO4, ATO3, ATO2, ATO1, ATO0};

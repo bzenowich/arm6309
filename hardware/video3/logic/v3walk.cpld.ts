@@ -274,6 +274,14 @@ const out: Cell[] = [
   ], WRD)),
   /* v3lane's key, for the draw copy alone */
   comb("WKEY", ["WALK & KD"]),
+  /* ⭐ THE COPY'S COLOUR KEY, which was a 74HC4078 on the board until
+   * 2026-10-05: "the byte on IDB is zero", for v3lane's skip term. D7..D0 are
+   * IDB already - this part watches the bus for the CPU's GO - so the NOR
+   * costs one cell and one pin and no input. It is combinational and gates
+   * VWE at the tick exactly as the '4078 did (keyed-copy.md): the posted-write
+   * '574 holds the byte on IDB for both dots of the write access, so the
+   * compare has the whole access to settle */
+  comb("KEY", [B8.map((k) => `!D${k}`).join(" & ")]),
 ]
 
 export const v3walk: Merged = {
@@ -298,7 +306,7 @@ export const v3walk: Merged = {
     "REGWR", "RA0", "RA1", "RA2", "RA3", "RA4", "WSTB", "CPURF",
     ...[...Array(13).keys()].map((i) => `RFA${i + 1}`),
     ...B8.map((k) => `WD${k}`),
-    "WKEY", "WALK", "IRQN", "IRQPEND",
+    "WKEY", "KEY", "WALK", "IRQN", "IRQPEND",
   ]),
 }
 

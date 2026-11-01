@@ -441,9 +441,9 @@ it costs one actor's copies — **~4,170 dots, five lines of the blank**.
   is the whole 512 KB of VRAM, so every `MAPBASE` puts the shape in streamed terrain.
   Left enabled — which is what the desktop leaves it — it showed a 16 × 16 "ladder" of
   whatever terrain was in ring row 511, columns 960–1023, fixed on screen and flickering
-  as strips streamed through it. `Claim` clears `SPRH` b7 after setting `MAPBASE`. ⚠ The
-  driver's `DoExcl` calls `PtrOff`, which is an `rts` on video3 (`ca_ptr.asm`), so taking
-  the screen does **not** hide the sprite; a program that owns the whole of VRAM has to.
+  as strips streamed through it. `Claim` clears `SPRH` b7 after setting `MAPBASE`, and
+  ⭐ since 2026-10-05 the claim itself does too: the driver's `DoExcl` calls `PtrHide`
+  (`hardware/video3/docs/plan.md` §7).
 - ⛔⛔ **THE PS/2 DEVICES ARE INHIBITED WHILE IRQ IS MASKED.** The card holds one byte
   and has no overrun flag (`hardware/io/ps2/docs/ps2.md` §5.1), a byte takes ~1 ms, and
   the mask lasts the walk — 0.8 to 1.4 ms. Masked and nothing else, **22 mouse bytes

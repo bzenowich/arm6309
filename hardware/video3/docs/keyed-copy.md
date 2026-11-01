@@ -21,11 +21,11 @@ engine's rate (~349 µs for a 16 × 16 sprite) where software costs **a pass a c
 
 | | as built |
 |---|---|
-| the compare | **one 74HC4078**, an 8-input NOR on the card's internal data bus. The byte about to be written is on IDB for the whole write access — the posted-write `'574` drives it — so the compare has the access to settle in and needs **no pipeline register** |
+| the compare | **`v3walk`'s `KEY` cell**, an 8-input NOR on the card's internal data bus — one product term, because `v3walk`'s `D0`–`D7` are that bus already. The byte about to be written is on IDB for the whole write access — the posted-write `'574` drives it — so the compare has the access to settle in and needs **no pipeline register** |
 | the skip | **`v3lane`'s byte enables**: a keyed write enables no byte, so the SRAM writes nothing |
 | what arms it | ⭐ **`WMODE` 11.** Sprite mode already means "transparent" to the span writer, so it means the same to the copy engine; any other `WMODE` copies index 0 like any other byte. ⭐ **And the sprite walker's `WKEY`** (`plan.md` §6.4), which keys its draw copies and not its restores or saves — `v3lane`'s skip is `KEY & GCPY & (WM1 & WM0 # WKEY)` |
 | the key's value | ⛔ **fixed at index 0**, not a register |
-| the cost | **+1 DIP-14** (it placed at 45 ICs on 24 cm; the card is 46 ICs on 30 cm since the walker, `plan.md` §13.5), one input pin on `v3lane`, and four of its byte-enable terms. ⭐ **`v3ptr` is untouched** |
+| the cost | **one macrocell and one output pin on `v3walk`** (112/128, 56/64), one input pin on `v3lane`, and four of its byte-enable terms — no package (the card is 38 ICs on 24 cm, `plan.md` §13.5). ⭐ **`v3ptr` is untouched** |
 
 ⛔ **THREE OF THIS DOCUMENT'S CONCLUSIONS WERE WRONG, and the fitter and the packer
 said so:**
@@ -45,6 +45,11 @@ said so:**
 
 ⭐ **What this document got right** is the order. The key was worth nothing while a
 copy cost 788 µs, and it went in the week the copy came down to 344 (§7.1).
+
+⭐ **And the package went too.** Since 2026-10-05 the NOR is a cell in `v3walk`, which
+reads IDB for the CPU's `SWCMD` and its own table bytes, so §7.2's eight pins were
+already paid for by another feature: `KEY` cost one product term and one output pin, the
+fit stayed at 10 cascades, and the card went from 46 ICs to 45 (`plan.md` §13.5).
 
 ## 1. What it costs in silicon
 
@@ -304,7 +309,7 @@ along with two more estimates in §7.
 | ⭐ **`SS.CopyR`, a run of copies on shared rows** | ⭐ **built 2026-09-29** (`vidcpy3.asm` `DoCopyR`, `$E9`, `armvid.d` `CR.*`): a head (SY, DY, H, N) and 6-byte entries (SX, DX, W), several runs a call. Rows become address bits once per run, and a rectangle is its column ORed in plus five engine stores: **~64 µs in the driver**, against `SS.CopyN`'s 250 on the same rectangles. Rows that overlap fall back to `CpRun`. The tracker's grid redraw is now engine bound (`software/tracker/docs/features.md` §4 Tier 2). ⚠ **No bench gates it yet** — its only user is the tracker's contact sheet |
 | a **string** cache in the margin (§3.2) | ⛔ not built, and the first thing that would pay |
 | the **hardware descriptor walker** (§7.1.1) | ⛔ not built — and the CPU spends more building a VRAM descriptor (91.6 µs) than writing the registers it replaces (~33 µs), so it only pays for **persistent** lists or for the concurrency. ⚠ At 344 µs a copy the case for it is weaker again: ten sprites fit in half a frame without it |
-| the **colour key** itself | ⭐ **built 2026-09-19** — §0. A `74HC4078`, `v3lane`'s byte enables, armed by `WMODE` 11, keyed on index 0 |
+| the **colour key** itself | ⭐ **built 2026-09-19** — §0. `v3walk`'s `KEY` cell, `v3lane`'s byte enables, armed by `WMODE` 11, keyed on index 0 |
 | more hardware sprites (§6.4) | ⛔ not built — the answer to genre C, which the key does not serve |
 
 ⚠ **Two gaps in the gates, not in the code**: the V3 IRQ-masked stretch that
@@ -590,6 +595,8 @@ write (§1). What differs is where the comparing happens.
 overhead, because its pins ARE its data."* Spending 8 pins on a byte
 that is already on the board, to save one discrete package, is the trade this
 project has already refused once — and no part on the card has 8 to spend.
+⭐ **Unless a part is reading those eight pins anyway** — which is what `v3walk`, the
+sprite walker, does, and where the compare lives now (§0).
 
 ⛔ **And there is a timing rule the cheap versions must obey.**
 `timing.check.ts`: a slot is 158.9 ns, an access is 72 ns, and **two accesses fit

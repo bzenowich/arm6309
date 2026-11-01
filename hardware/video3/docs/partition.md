@@ -29,11 +29,11 @@ a number `check:docs` cannot tell from a live one:
 
 | | cells | I/O | cascades | |
 |---|---|---|---|---|
-| `v3host` | 52 / 128 | 61 / 64 | 0 | the backplane, the decode, the palette commit, the copy's phase machine, the reload walk, the lane `DIR` |
-| ⭐ `v3walk` | 111 / 128 | 55 / 64 | 10, each a single hop | the sprite walker (plan §6.4) and the VBL interrupt — `IRQEN`, `IRQPEND`, `/IRQ` |
+| `v3host` | 51 / 128 | 60 / 64 | 0 | the backplane, the decode, the palette commit, the copy's phase machine, the reload walk, the lane `DIR` |
+| ⭐ `v3walk` | 112 / 128 | 56 / 64 | 10, each a single hop | the sprite walker (plan §6.4), the VBL interrupt — `IRQEN`, `IRQPEND`, `/IRQ` — and the copy's colour key, `KEY` |
 | `v3scan` | 112 / 128 | 63 / 64 | 3 | the map word in silicon |
-| `v3ptr` | **124 / 128** | 58 / 64 | 3 | Nodes+FB 132 % |
-| `v3dot` | **121 / 128** | 63 / 64 | ⚠ **5** | |
+| `v3ptr` | **118 / 128** | 58 / 64 | 5 | Nodes+FB 124 % |
+| `v3dot` | **121 / 128** | 55 / 64 | ⚠ **5** | |
 | `v3lane` | a `GAL22V10`, 10 of 10 macrocells, 12 inputs | | | the lanes and the internal bus's drivers |
 | `v3scan_mq` | 107 / 128 | 46 / 64 | ⚠ **41** | ⚠ a fit of the 2026-09-16 term list, not refitted since — §2.2 |
 
@@ -97,9 +97,9 @@ defect 15).
 ## 0. The answer, and the thing it runs into
 
 **Five `ATF1508AS` and one `GAL22V10`**, and `plan.md` §13.5 measured what the fifth
-PLCC-84 costs: **the card is 30 cm**, the longest card length there is, because at 24 cm
-the fifth pushes five packages off the board. The limit is PLCC-84 area; `v3lane` is a
-DIP-24.
+PLCC-84 costs: **the card places on 24 cm**, at 38 ICs and 75 % — and only since the
+window shift (plan §8.1) took the second fetch rank's four `'574`s; at 42 one sprite `'165`
+fell off and the card was 30 cm. The limit is PLCC-84 area; `v3lane` is a DIP-24.
 
 ⛔ **Whether a sixth PLCC-84 places has not been measured**, and the parts that draw the
 picture have little slack to give a later change — `v3ptr` and `v3dot` are within seven
@@ -108,11 +108,11 @@ consequence of this document, and it should be read before anything is added to 
 
 | | Cells | I/O | What it is |
 |---|---|---|---|
-| **`v3dot`** | **121 / 128, FITTED** | 63 / 64, FITTED | the raster, the dot path, the sprite, the arbiter, the palette's load strobes, `WMODE` |
+| **`v3dot`** | **121 / 128, FITTED** | 55 / 64, FITTED | the raster, the dot path, the sprite, the arbiter, the palette's load strobes, `WMODE` |
 | **`v3scan`** | **112 / 128, FITTED** | 63 / 64, FITTED | the scan and cell addresses, the map word, the attribute onto the LUT |
-| **`v3ptr`** | ⭐ **124 / 128, FITTED** | 58 / 64, FITTED | `WPTR`, `CPTR`, the span writer, the copy's counters and decodes, the lane, `VWE`, `WADV` b2's step |
-| **`v3host`** | 52 / 128, FITTED | 61 / 64, FITTED | the backplane, the registers, the palette commit, the copy's phase machine, the reload walk |
-| ⭐ **`v3walk`** | **111 / 128, FITTED** | 55 / 64, FITTED | the sprite walker — its tables' page, the copy loads, the broadcast while `WALK` — and the VBL interrupt (plan §6.4, §9) |
+| **`v3ptr`** | ⭐ **118 / 128, FITTED** | 58 / 64, FITTED | `WPTR`, `CPTR`, the span writer, the copy's counters and decodes, the lane, `VWE`, `WADV` b2's step |
+| **`v3host`** | 51 / 128, FITTED | 60 / 64, FITTED | the backplane, the registers, the palette commit, the copy's phase machine, the reload walk |
+| ⭐ **`v3walk`** | **112 / 128, FITTED** | 56 / 64, FITTED | the sprite walker — its tables' page, the copy loads, the broadcast while `WALK` — the VBL interrupt (plan §6.4, §9) and the copy's colour key (`keyed-copy.md` §0) |
 | **`v3lane`** | `GAL22V10`, 10 of 10, FITTED | 12 inputs | the lane `'245`s' enables, the byte enables, `PWOE`, `RFOE` |
 
 ⚠ **`v3host` is pin-bound, not cell-bound** — under half full of macrocells and three pins
@@ -121,7 +121,7 @@ it merging** — §7 has the arithmetic, and it is pins every time.
 
 > ⚠ **Corrected 2026-09-16**: an earlier draft put `v3host` at ~40 cells by counting
 > `PIDX`'s sixteen bits. `PIDX` is **discrete** in `hardware/tools/place/parts.ts` — two
-> `'163` and a `'574` — so those bits are not macrocells at all. The conclusion does not
+> `'574`s since 2026-10-05 — so those bits are not macrocells at all. The conclusion does not
 > move, because the constraint was never cells.
 
 ---
@@ -166,7 +166,7 @@ grant that decides it is one signal from one place (§3), not an agreement betwe
 | the sprite: `SPRX`, `SPRY`, `SPRH`, the two position counters, `SHQ`/`SVQ`, the row `SR`, `SPRA1..0` — the shift registers are four `'165` | ~50 |
 | the map request `MRQ` and its window `MWIN`, `ACTIVE`, `DBLHOLD`, `OMR`'s two-register delay | ~6 |
 | the spare-access arbiter | ~6 |
-| **plus** the dot-path control, sync, blanking, the per-chip rank enables, the palette's four load strobes | ~30 combinational |
+| **plus** the dot-path control, sync and blanking with `HSCROLL[1:0]`'s window shift, the palette's four load strobes | ~30 combinational |
 
 **Why `CTRL` is here and not on the host part.** Everything reads it and one thing
 writes it. Put it where `MODE` and `VMODE` are consumed at dot rate, and export two
@@ -207,7 +207,7 @@ last stage is the LUT's high byte, driven through `ATOE`, which is what deleted 
 | `WPTR` | 19 |
 | `CPTR` | 19 |
 | `CWIDTH`, `CHEIGHT`, `CCTRL` | 22 |
-| `SPANLEN`, the mask serialiser and its marker bit `MS8`, `WADV` | 19 |
+| the mask serialiser and its marker bit `MS8`, `WADV` — ⭐ `SPANLEN` counts in the copy's width counter `CWN`, shared because a span and a copy never run together | 12 |
 | `SPANBUSY`, `CBUSY`, the span sequencer, the copy's `CEOR`/`CHLAST` | ~10 |
 | the `VA` mux, pointer side, and the lane `LANE1:0` — its two low bits | 19 |
 | `VWE`, the framebuffer's `/WE` for both writers | 1 |
@@ -226,7 +226,7 @@ locations, not macrocells (§7.2's trick, and the reason a second pointer is aff
 | Holds | bits |
 |---|---|
 | the register decode, `VSTAT` assembly | ~10 |
-| `PPEND`, `PS0`–`PS3` — ⚠ **not `PIDX`, which is discrete** | 5 |
+| `PPEND`, `PS0`–`PS2` — ⚠ **not `PIDX`, which is discrete** | 4 |
 | `RDVALID` and the prefetch | ~4 |
 | `/WAIT`, the `'245` and `'244` controls | ~4 |
 
@@ -321,15 +321,15 @@ The shape is in VRAM (plan §7) and nothing crosses a part to read it.
 
 ## 5. Risks, in the order they would bite
 
-1. ⛔ **The card is 30 cm, the longest card length.** §0. Whether a sixth PLCC-84 places
-   has not been measured; any later feature needing one starts there.
+1. ⚠ **The card is 24 cm at 75 %.** §0. Whether a sixth PLCC-84 places on 24 cm has not
+   been measured; 30 cm is the length one would move to.
 2. ⚠ **`v3scan` holds the map pipeline in silicon, and its escape is not taken.** It fits
    at 112/128 cells and 63/64 I/O with the attribute's three stages in it; the discrete
    variant (§0) has not followed the design, and the board's packages went to the lane
    transceivers (plan §13.5).
 3. ⛔ **`v3dot` NEEDS its escape — it is not optional.** With the sprite's shift
    registers in silicon the fitter answers **`Design does not fit`**; with them in four
-   `'165`s it is **121/128 cells, 63/64 I/O, 5 cascades**. §8's escape is therefore a
+   `'165`s it is **121/128 cells, 55/64 I/O, 5 cascades**. §8's escape is therefore a
    requirement, and plan §13.3 trade 1 is what paid for it.
 4. ⚠ **The `VA` tri-state discipline.** Three parts on the address bus now — `v3scan`,
    `v3ptr`, and `v3dot` on `FBA5..FBA2` for the sprite's row — and the rule that they never
@@ -378,22 +378,20 @@ Two moves take logic out of silicon without adding a pin:
 | **`MAP`/`MAPQ` → 4 × `'574`** | cells on `v3scan`, and neither map byte enters it | 4 packages | ⚠ **not taken** — §5 risk 2 |
 | **the sprite's shift registers → `'165`** | **−32 cells and −2 pins** on `v3dot`. The serial outputs come back to `v3dot` as `SQ0`/`SQ1` and are re-registered onto LUT `A9..A8` | **4 packages** — two cascaded a plane, because a 16×16 row is 32 bits | ⭐ **taken, and mandatory**: without them `v3dot` does not fit |
 
-⛔ **The board is the longest there is, and `make -C hardware place`'s packer measures it.**
-plan §13.5 has the measurements: the card as built is **46 ICs — five `ATF1508AS`,
-`v3lane` and 40 discrete — and places on 30 cm at 66 %**; at 24 cm the fifth PLCC-84
-pushes five packages off. Relief in silicon has to be paid for in packages, and only plan §13.3's trades had
+⭐ **The board is `make -C hardware place`'s packer's measurement.**
+plan §13.5 has it: the card as built is **38 ICs — five `ATF1508AS`,
+`v3lane` and 32 discrete — and places on 24 cm at 75 %**. Relief in silicon has to be paid for in packages, and only plan §13.3's trades had
 any to give:
 
 - **Trade 3** went the other way — the `'153` mux stays, because the tri-state bus must
-  break before make and §8.2's second rank doubled the drivers after §6.1 costed four of
-  them. So it yields nothing.
+  break before make. So it yields nothing.
 - **Trade 1** was never a sharing question: a `'574` has one output enable and the fetch
   rank's is committed to the pixel bus. ⭐ **But the latch is not needed at all** — a
   byte-granular copy keeps its byte in flight in the posted-write `'574` — and that
   returns **four packages**, which the sprite's `'165`s take.
-- **Trade 2** is settled the other way too: `HSCROLL` keeps its one-pixel step and its
-  second fetch rank. plan §13.3 has the reasoning; ⚠ plan §14 item 13 — **there is no
-  power budget** — is the only thing that could reopen it.
+- **Trade 2** keeps `HSCROLL`'s one-pixel step and returns **four packages** anyway: the
+  raster's window moves by `HSCROLL[1:0]` dots instead of the bytes (plan §8.1), so one
+  fetch rank is enough. That is what put the card back on 24 cm.
 
 ⭐ **And the `ATTR` `'574` is gone** (plan §3), which with the `MAP`/`MAPQ` escape not
 taken is what let the four lane `'245`s and `v3lane` onto the board. What trade 1 cost is

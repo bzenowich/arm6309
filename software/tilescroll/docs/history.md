@@ -7,6 +7,18 @@ technical content verbatim.
 
 ---
 
+## 2026-10-05 — §8.5: `SS.Excl` takes the sprite off
+
+The driver's `DoExcl` now clears `SPRH` b7 on a claim (`vidptr3.asm`'s `PtrHide`,
+`hardware/video3/docs/plan.md` §7), so a program that owns all of VRAM no longer has to.
+`Claim`'s own store stays. §8.5 said:
+
+> ⚠ The driver's `DoExcl` calls `PtrOff`, which is an `rts` on video3 (`ca_ptr.asm`),
+> so taking the screen does **not** hide the sprite; a program that owns the whole of
+> VRAM has to.
+
+---
+
 ## 2026-09-30 — the mouse pointer, and the PS/2 devices inhibited for the walk
 
 The pointer became the last walked actor (§8.5) and the card's hardware sprite was

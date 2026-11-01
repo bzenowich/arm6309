@@ -59,7 +59,7 @@ export const v3laneDesign: Design = {
     { name: "WM0", pin: 7 }, { name: "WM1", pin: 8 },
     /* /VWE, the framebuffer's own write strobe - active low at both ends */
     { name: "VWE", pin: 9, activeLow: true }, { name: "WSTBV", pin: 10 },
-    /* the 74HC4078's answer: the byte on IDB is zero, the copy's key */
+    /* v3walk's KEY cell: the byte on IDB is zero, the copy's key */
     { name: "KEY", pin: 11 },
     /* ⭐ the sprite walker's DRAW copy (plan.md §6.4): v3walk arms the key for
      * its own draws and never for its restores or saves, so a walk needs no

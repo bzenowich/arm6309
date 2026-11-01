@@ -5,7 +5,7 @@
 specification, and still a **DRAFT**: it describes the card the checks build, and
 §14 lists what would refute each load-bearing claim. ⭐ The logic is
 **fitted** — five `ATF1508AS` and a `GAL22V10` ([`docs/partition.md`](docs/partition.md))
-— the parts list **places** at 46 ICs on 30 cm, and `v3card_tb` **simulates** the card in
+— the parts list **places** at 38 ICs on 24 cm, and `v3card_tb` **simulates** the card in
 bitmap, character and tile mode with the sprite, a copy and the sprite walker (plan §15.4). ⚠ Nothing is
 timed, drawn or costed in current; §14 of the plan lists what would refute each
 load-bearing claim and §15 is the order the rest would have to be done in.
@@ -35,7 +35,7 @@ refuse. ⚠ That claim is §14 item 1 and its timing is not yet analysed.
 
 | | |
 |---|---|
-| [`docs/partition.md`](docs/partition.md) | which part holds what — **five `ATF1508AS` and a `GAL22V10`, and the fifth PLCC-84 is why the card is 30 cm** |
+| [`docs/partition.md`](docs/partition.md) | which part holds what — **five `ATF1508AS` and a `GAL22V10`, on 24 cm** |
 | [`docs/signals.md`](docs/signals.md) | the control lines and their inputs — the census a partition needs |
 | [`../archive/video/docs/graphics.md`](../archive/video/docs/graphics.md) | the fitted card video3 borrows from, component by component (plan §11) |
 | [`../docs/video-options.md`](../../docs/video-options.md) | how `video/`, `video2/` and the VIC-II derivative compare |

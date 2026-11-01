@@ -132,6 +132,7 @@ module v3walk (
     output wire WD6,
     output wire WD7,
     output wire WKEY,
+    output wire KEY,
     output wire IRQN_OE,
     output wire REGWR_OE,
     output wire RA0_OE,
@@ -479,6 +480,9 @@ module v3walk (
   // EXTERNAL
   assign WKEY =
          (WALK & KD);
+  // EXTERNAL
+  assign KEY =
+         (~D0 & ~D1 & ~D2 & ~D3 & ~D4 & ~D5 & ~D6 & ~D7);
 
   // IRQN is open drain: the data is a constant and the
   // condition rides on the output enable (graphics.md 12.1).

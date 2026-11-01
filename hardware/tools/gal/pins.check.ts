@@ -213,13 +213,11 @@ const CONSUMERS: Consumer[] = [
    * was declared active-low until 2026-09-19: the generated Verilog is in
    * asserted sense and video3_card.v reads it that way, so the card bench
    * passes whatever the pins say - exactly the class pxsel's ranks were. */
-  ...["OEA0", "OEA1", "OEA2", "OEB0", "OEB1", "OEB2"].map((pin) => ({
-    part: "v3dot", pin, drives: "74AHCT574 /OE (fetch ranks)", low: true, where: "plan.md 13.1, graphics.md 8.2" })),
   { part: "v3dot", pin: "PIXOE", drives: "74AHCT574 /OE (index) and IS61C6416 /OE (LUT)", low: true, where: "plan.md 3" },
-  { part: "v3dot", pin: "PIDXOE", drives: "74AHCT244 /1G /2G (PIDX onto the LUT address)", low: true, where: "plan.md 13.1" },
+  { part: "v3dot", pin: "PIDXOE", drives: "74AHCT574 /OE, both (PIDX onto the LUT address - its own enables, no '244)", low: true, where: "plan.md 13.1" },
   { part: "v3dot", pin: "SPRLD", drives: "74HC165 /PL, all four", low: true, where: "plan.md 7" },
   { part: "v3dot", pin: "SPRSH", drives: "74HC165 CLK INH, all four - the chain shifts while it is LOW", low: true, where: "plan.md 7" },
-  { part: "v3dot", pin: "LDPIDXL", drives: "74AHCT163A /LD (PIDX low, both)", low: true, where: "plan.md 13.1" },
+  { part: "v3dot", pin: "LDPIDXL", drives: "74AHCT574 CLK (PIDX low) - the rising edge ends the write", low: true, where: "plan.md 13.1" },
   { part: "v3dot", pin: "LDPIDXH", drives: "74AHCT574 CLK (PIDX high) - the rising edge ends the write", low: true, where: "plan.md 13.1" },
   { part: "v3dot", pin: "LDPDATL", drives: "74HC573 LE (PDATL) - transparent while high", low: false, where: "plan.md 13.1" },
   { part: "v3dot", pin: "LDPDATH", drives: "74HC573 LE (PDATH)", low: false, where: "plan.md 13.1" },

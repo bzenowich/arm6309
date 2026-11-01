@@ -7,6 +7,231 @@ Superseded claims from [`plan.md`](plan.md), [`signals.md`](signals.md), [`stard
 `CLAUDE.md`'s rule: **specs describe only the present design**, and a superseded
 utilisation figure is a number `check:docs` cannot distinguish from a live one.
 
+## `plan.md` §11, `signals.md` §2.2, `partition.md` §4 — `SPANLEN` shares the copy's width counter (2026-10-05)
+
+The span's length counter, `NSL7..NSL0` on `v3ptr`, is gone: `SPANLEN` now counts in the
+copy's working width counter `CWN`, because the two engines never run together (`v3host`
+holds every card write while either is busy). `WINC` steps the shared counter;
+`v3host`'s `CWLOAD` became `CROWADV # !CBUSY & !SPANBUSY`, and `WSTART`, which only occurs
+inside that load, picks `SPANLEN` off the internal bus instead of `CWIDTH`. An earlier try
+gave the cells a second load source beside `CWLOAD` and stopped `v3ptr` fitting. `v3ptr`
+refitted from **124/128 cells, 58/64 I/O, 90 flip-flops, 3 cascades, 132 % Nodes+FB** to
+**118/128, 58/64, 82, 5, 124 %** — the two new cascades feed `CWN4` and `CWN7`, one hop
+each; `v3host` is unchanged at **51/128, 60/64, 0**.
+
+`plan.md` §11 read *"⭐ **Absorbed** — `SPANLEN` is `v3ptr`'s `NSL7..NSL0`, `vlen`'s
+complement-and-count-up idiom, on the part that already takes the internal bus"*;
+`signals.md` §2.2 *"| `SPANLEN`, the mask serialiser, the 3-bit mask counter | 19 | the
+span writer |"*; `partition.md` §4 *"| `SPANLEN`, the mask serialiser and its marker bit
+`MS8`, `WADV` | 19 |"*. The utilisation tables in `plan.md` §14 item 4, `partition.md`
+§0 and §2, `logic/README.md` and `optimizations.md` carried `v3ptr` at **124/128, 3
+cascades**, and `partition.md` §0 at Nodes+FB 132 %.
+
+## `plan.md` §2.3, §8.1, §11, §13.1, §13.3, §13.5, §14, `signals.md` §1.1, `partition.md` §0, §5, §8 — the window shift (2026-10-05)
+
+One-pixel `HSCROLL` stopped rotating the bytes and started moving the line. `graphics.md`
+§8.2's scheme needed two fetch groups live at once — a second rank of four `'574`s, six
+per-chip rank enables on `v3dot` (`OEA0..2`, `OEB0..2`, chip 3 strapped) and a `'153`
+select `MUXSEL` = dot + `HSCROLL[1:0]`. Now the fetch runs one slot earlier, `HSYNC` and
+`ACTIVE` start `HSCROLL[1:0]` dots later (from a once-a-frame shadow, `HSL1:HSL0`), and
+the `'153` selects on `DP1:DP0`; `v3scan`'s `ATO` steps on `MRQ2` instead of on `GMAP` so
+the attribute keeps pace with the earlier fetch. `v3dot` refitted from **121/128 cells,
+63/64 I/O, 91 flip-flops, 5 cascades** to **121/128, 55/64, 85, 5**; `v3scan` is unchanged
+at **112/128, 63/64, 3**. The card went from **42 ICs on 30 cm (169 of 270.3 cm², 63 %)** to
+**38 ICs on 24 cm (157.6 of 210.3 cm², 75 %)**. `v3card_tb` lost its rank-fight claim and
+gained two: every line outside `VSYNC` is 800 dots, and the first shown dot is the same
+distance after `HSYNC` (146 dots) at every scroll and mode; `machine_tb` and
+`v3machine_tb` carry the 800-dot claim too.
+
+`plan.md` §8.1's horizontal row read
+
+> | Horizontal | `HSCROLL`, **10 bits — 0 to 1023**, a **1024-column torus**, stepping **one pixel** at a time. `graphics.md` §8.2's two ranks of fetch latches with an output-enable select, because `c < HSCROLL[1:0]` is constant for a line |
+
+§11's census row read
+
+> | `HSCROLL`, two ranks of fetch latches, `pxsel`'s rank select | §8.2 | **Required** — §0 needs a scrolling playfield, and §8.2's "the select is an output enable" is what makes byte granularity cost four latches rather than twelve ICs |
+
+§13.1 carried
+
+> | `74AHCT574` fetch latches | **8** | §2.3 and §8.1. Four hold one access's 32 bits; the second four are `graphics.md` §8.2's — **one-pixel** `HSCROLL` needs two fetch groups live at once, because a four-byte fetch group is four pixels. ⚠ **§13.3 trade 2** |
+
+and *"**Discrete total: 36**, against `video/`'s 30, **plus six programmable parts — 42 ICs**"*. §13.3 trade 2 read
+
+> 2. ⭐ **SETTLED 2026-09-16: `HSCROLL` steps ONE PIXEL, and the second fetch rank stays.**
+>
+>    ⚠ **First, the words.** A fetch group is four bytes, and this card is chunky 8bpp, so
+>    a fetch group is **four pixels**. `graphics.md` §8.2's "byte-granular" therefore means
+>    **one pixel** — the finest step there is — and the alternative is **four**. The same
+>    phrase means the *coarsest* step on the GIME, where a byte is two or four pixels
+>    (`docs/coco3_c64.md` §5), and that ambiguity has already misled one reading of this
+>    section. **video3 says "one pixel".**
+>
+>    | | `HSCROLL[1:0]` | fetch ranks | step |
+>    |---|---|---|---|
+>    | **as built** | used | **2** — 8 × `'574` | **1 pixel** |
+>    | the alternative | forced to 0 | 1 — 4 × `'574` | 4 pixels |
+>
+>    **What the second rank buys is not resolution, it is a floor on speed.** 4 px a frame
+>    at 70 Hz is 280 px/s and looks fine — it is what the demo does. What one-pixel
+>    granularity adds is everything *slower*: a walking-pace camera at 1 px a frame is
+>    70 px/s, and at four-pixel steps that becomes **4 px every four frames, 17.5 steps a
+>    second**, which is visible judder.
+>
+>    ⚠ **And the demo does not exercise it.** `software/archive/zelda/bench/mkgame.py`'s overworld
+>    is `carry(±4, 0, 160)`: over 512 frames the camera's X takes 161 distinct values and
+>    **every one is a multiple of 4**. The other one-pixel user, `wave`'s sine warp, went
+>    with the display list (§0).
+>
+>    ⭐ **It is kept anyway, and the reason is asymmetry rather than need.** §13.3 trade 1
+>    returned the four packages this trade used to be the payer for, so the board places at
+>    **42 ICs on 30 cm, 63 %** with everything (§13.5) — the cost is affordable *now*, and the
+>    capability is **unrecoverable later**. Nothing on this card can substitute: there is
+>    one 16 × 16 sprite and it is bitmap-only, and copyrect is 31.6 ms a screen, twice a
+>    frame. ⭐ And the rank select is per chip, as `graphics.md` §8.2 has it — `v3dot`'s
+>    `OEA0..2`/`OEB0..2`, chip 3 strapped to rank B — with the `'153` phase `MUXSEL` = dot +
+>    `HSCROLL[1:0]`; `v3card_tb` displays fine scrolls 1, 2 and 3.
+>
+>    ⚠ **The one thing that would reopen it is power** — §14 item 13.
+
+and trade 3's closing paragraph
+
+>    ⭐ **What decides it is a count, not an estimate.** §6.1's table costs "**4** tri-state
+>    `'574`". §8.2's second rank of fetch latches — added *after* that estimate — makes it
+>    **eight** outputs on one net, all of them contributing off-state capacitance whether
+>    their rank is selected or not, and AHCT enable and disable times are specified into
+>    50 pF. **The number that kept the tri-state bus alive as a candidate was taken before
+>    the bus doubled.** `graphics.md` §19 item 2 has already taken the same decision for
+>    `video/`: four `'153` are in the BOM and `MUXSEL1:0` drives them.
+
+§13.5 read
+
+> through the same skyline packer that measures every other card. **The card is 42 ICs**:
+> five `ATF1508AS` in PLCC-84, the `v3lane` `GAL22V10` in DIP-24, and §13.1's 36 discrete
+> packages.
+>
+> | | ICs | courtyard | 240 mm | 300 mm |
+> |---|---|---|---|---|
+> | `video`, the archived card | 33 | 124.4 cm² | places, 59 % | |
+> | ⭐ **video3 as built** — five `ATF1508AS` + `v3lane` + 36 | **42** | 169 cm² | ⛔ **does not place** — one sprite `'165` falls off | **places, 63 %** — `check:place` asserts it, and that 30 cm is the shortest length that holds it |
+>
+> ⭐ **30 cm is the longest card length, and video3 is the only card that takes it.** A
+> PLCC-84 is 33 × 33 mm, worth three DIP-20s of skyline, and at 24 cm the fifth one refuses
+> the board **by skyline, not by area** — 169 cm² of courtyard against 210.3 cm² placeable,
+> and still one package over the edge. `hardware/tools/place/parts.ts` and
+> `hardware/tools/lib/Card.tsx` carry the lengths 120, 180, 240 and 300 mm, and 300 exists
+> for this card alone. **What limits the board is PLCC-84 area, not programmable parts**:
+> `v3lane` is a DIP-24 and places beside four `'245`s. That is a constraint on §14 item 4
+> that no amount of prose would have produced, and it is the reason this list exists as a
+> file rather than as a table in this document.
+
+with the trades table's row *"| ⛔ trade 2, four-pixel `HSCROLL` | **settled the other way** — one pixel is kept |"*. §14 item 19 read
+
+> 19. ⭐ **CLOSED 2026-09-19 — `HSCROLL` steps one pixel in the model.** The rank select is
+>     per chip — `v3dot`'s `OEA0..2`/`OEB0..2`, chip 3's pair strapped — and the `'153`
+>     phase is `MUXSEL` = dot + `HSCROLL[1:0]`, as `graphics.md` §8.2 has it. `v3card_tb`
+>     displays bitmap mode at fine scrolls 1, 2 and 3 and at `HSCROLL` 1021 / `VSCROLL` 509,
+>     a wrap of both axes, and asserts every chip has exactly one rank on, every dot
+>     (§15.4, defect 19).
+
+and item 4 said *"`GAL22V10`**, and §13.5 says the fifth PLCC-84 is what makes the card 30 cm — the
+   longest card length there is."*; the header said *"`make -C hardware place` places the 42-IC list on 30 cm (§13.5)"* and §15's ladder
+*"the fifth, `v3walk` (§6.4), places only on the 30 cm board (§13.5)"*.
+
+`signals.md` §1.1 carried
+
+> | `SPARE` | 1 | the fetch ranks' clock, both ranks | `v3dot`: `!DP1`, so its rising edge ends the display access, when the group is on the lanes |
+> | `OEA0..2`, `OEB0..2` | 6 | the ranks' `/OE`, **per chip** — chip 3's pair is strapped to rank B | ⭐ `v3dot`, **constant for a whole line** — `graphics.md` §8.2: chip *c* shows the next group when *c* < `HSCROLL[1:0]`, which is why the rank select is an output enable and not a mux. The second rank is what buys **one-pixel** `HSCROLL` |
+> | `MUXSEL[1:0]` | 2 | the four `'153` | `v3dot`: the dot phase within the slot **plus `HSCROLL[1:0]`** — zero scroll in character mode |
+
+and its header *"in board length: five PLCC-84s make the card 30 cm, the longest card length there is."*.
+
+`partition.md` §0 read
+
+> PLCC-84 costs: **the card is 30 cm**, the longest card length there is, because at 24 cm
+> the fifth pushes five packages off the board. The limit is PLCC-84 area; `v3lane` is a
+> DIP-24.
+
+§5 risk 1
+
+> 1. ⛔ **The card is 30 cm, the longest card length.** §0. Whether a sixth PLCC-84 places
+>    has not been measured; any later feature needing one starts there.
+
+and §8
+
+> ⛔ **The board is the longest there is, and `make -C hardware place`'s packer measures it.**
+> plan §13.5 has the measurements: the card as built is **42 ICs — five `ATF1508AS`,
+> `v3lane` and 36 discrete — and places on 30 cm at 63 %**; at 24 cm the fifth PLCC-84
+> pushes one package off.
+
+with *"Trade 3 went the other way — the `'153` mux stays, because the tri-state bus must
+break before make and §8.2's second rank doubled the drivers after §6.1 costed four of
+  them. So it yields nothing."* and
+
+> - **Trade 2** is settled the other way too: `HSCROLL` keeps its one-pixel step and its
+>   second fetch rank. plan §13.3 has the reasoning; ⚠ plan §14 item 13 — **there is no
+>   power budget** — is the only thing that could reopen it.
+
+## `plan.md` §10, §13.1, §13.5 and `signals.md` §1.2 — `PIDX` counted (2026-10-05)
+
+`PIDX` stopped auto-incrementing. Its low byte was a `'163` pair counting on `PIDXCE` (a
+fourth commit stage, `PS3`, in `v3host`) and its sixteen bits reached the LUT address through
+two `'244`s; both bytes are now `'574`s driving the LUT through their own `/OE`
+(`PIDXOE`), and software writes the index for every entry. Four packages for three: the card
+went from 45 ICs to 42 (36 discrete), and at 24 cm one sprite `'165` still falls off, so it
+stays 30 cm, now at **169 of 270.3 cm², 63 %**. `v3host` refitted from **52/128 cells, 61/64
+I/O, 15 flip-flops** to **51/128, 60/64, 14**. Every palette loader in `software/` and in
+NitrOS-9 (`stardew`, `monster`, `mvania`, `tilescroll`, `ca_v3txt`'s `TxPLd1`, `v3boot` and
+the `hardware/video3/bench/` programs) now names each entry.
+
+`plan.md` §10's register table read *"| `+$0E`–`$0F` | `PIDX` | **16 bits** — the whole LUT.
+Auto-increments after `PDATH` |"*. §13.1 carried
+
+> | `74AHCT163A` `PIDX` low | **2** | §10. Counts, because a sub-palette load walks entries |
+> | ⭐ `74AHCT574` `PIDX` high | **1** | §10. **NEW, and a latch rather than a counter** — software sets the sub-palette and walks within it, so the high byte never counts. **That is one package rather than two more `'163`** |
+> | `74AHCT244` `PIDX` onto the LUT bus | **2** | §13.1 of `graphics.md`. **Sixteen bits now, so two** |
+
+and *"**Discrete total: 39**, … **45 ICs**"*; the strobe paragraph said *"`PIDX` low (`'163`
+`/LD`, +$0E), `PIDX` high (`'574` clock, +$0F)"*. §13.5 read *"**The card is 45 ICs**: … §13.1's
+39 discrete packages"*, its as-built row *"45 | 176.5 cm² | ⛔ **does not place** — the four
+sprite `'165`s fall off | **places, 65 %**"*, with a second row
+
+> | video3 without `v3walk` (the key back on a `74HC4078`) | 45 | 165.9 cm² | places, 79 % | |
+
+and *"176.5 cm² of courtyard against 210.3 cm² placeable, and still four packages over the
+edge"*. §15's `v3card_tb` row read *"four writes land at LUT entries 0..3, and `PIDX` walks"*.
+`signals.md` §1.2 had *"`LDPIDXL` … load the `'163` pair"*, *"`PIDXCE` | 1 | count enable — the
+auto-increment after `PDATH` (`v3host`)"* and *"`PIDXOE` | 1 | **two** `'244` onto the LUT
+address bus"*; its state table *"`PIDX`, `PPEND`, `PS0`–`PS3` | 22"* and its LUT-address rows
+*"`PIDX`'s low `'244`"* / *"high `'244`"*. `partition.md` §2 read *"`PPEND`, `PS0`–`PS3` | 5"*.
+The 45 / 65 % / four-packages figures were in `partition.md` §5, `optimizations.md` §0 and
+§12.5, `keyed-copy.md` §0, `hardware/video3/README.md` and the root `README.md`; the 52/128
+and 61/64 in `plan.md` §6.4 and §14 item 4, `partition.md` §0 and §2, `logic/README.md`,
+`optimizations.md` §0 and §12.5 and `proportional-font.md` §6.
+
+## `plan.md` §13.1, §13.5 and `keyed-copy.md` §0 — the colour key was a `74HC4078` (2026-10-05)
+
+The copy's colour key moved from a discrete NOR on the internal data bus into `v3walk`'s
+`KEY` cell, whose `D0`–`D7` inputs are that bus already. `v3walk` refitted from **111/128
+cells, 55/64 I/O, 63 flip-flops, 10 cascades** to **112/128, 56/64, 63, 10**, and the card
+from 46 ICs to 45 — at 24 cm four sprite `'165`s still fall off, so it stays 30 cm, now at
+**176.5 of 270.3 cm², 65 %**. `plan.md` §13.1's table carried the row
+
+> | ⭐ `74HC4078` colour key | **1** | [`keyed-copy.md`](keyed-copy.md) §0, built 2026-09-19. An 8-input NOR on the card's internal data bus: the byte the copy is about to write is on IDB for the whole write access, so the compare needs no pipeline register, and `v3lane` drops that write's byte enable. ⚠ The key is **fixed at index 0** — a `'688` against a key register is a 20-pin part and pushes a sprite `'165` off the board |
+
+and its total read *"**Discrete total: 40**, against `video/`'s 30, **plus six programmable
+parts — 46 ICs**"*. §13.5 read *"**The card is 46 ICs**: … and §13.1's 40 discrete
+packages"*, its table's as-built row *"46 | 178.5 cm² | ⛔ **does not place** — the four
+sprite `'165`s and the `'4078` fall off | **places, 66 %**"*, and the paragraph under it
+*"178.5 cm² of courtyard against 210.3 cm² placeable, and still five packages over the
+edge"*. `keyed-copy.md` §0's table read *"the compare | **one 74HC4078**, an 8-input NOR on
+the card's internal data bus"* and *"the cost | **+1 DIP-14** (it placed at 45 ICs on 24 cm;
+the card is 46 ICs on 30 cm since the walker, `plan.md` §13.5)"*; its §4.1 row *"A
+`74HC4078`, `v3lane`'s byte enables"*. The same 46 / 66 % / five-packages figures were in
+`partition.md` §5, `optimizations.md` §0 and §12.5, `hardware/video3/README.md` and the
+root `README.md`; the 111/128 and 55/64 in `plan.md` §6.4 and §14 item 4,
+`partition.md` §0 and §2, `logic/README.md`, `optimizations.md` §0 and §12.5 and
+`proportional-font.md` §6.
+
 ## `plan.md` §6.4 — the armed GO and the null shape (2026-09-28)
 
 `optimizations.md` §12's first two hardware follow-ons were built into `v3walk` the same

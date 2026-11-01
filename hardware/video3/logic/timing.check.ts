@@ -107,7 +107,7 @@ const T_PHZ    = 10       // '574 OE released -> high-Z
 
 const viaMux = CPLD_CO + MUX153 + REG_SETUP
 ok(viaMux <= DOT_NS - MIN_MARGIN,
-  `the '153 path closes with margin: MUXSEL -> '153 -> index latch is ${viaMux} ns`,
+  `the '153 path closes with margin: DP1:DP0 -> '153 -> index latch is ${viaMux} ns`,
   `${(DOT_NS - viaMux).toFixed(1)} ns`)
 
 /* ⛔ The tri-state bus must BREAK BEFORE MAKE.  Two '574s driving one net with
@@ -133,26 +133,18 @@ ok(turnaroundBudget / 2 > 7 && turnaroundBudget / 2 < 10,
   "arithmetic narrows the question and does not close it",
   `${turnaroundBudget.toFixed(1)} ns for both, against ${T_PHZ + T_PZH} estimated`)
 
-/* ⭐ WHAT DOES DECIDE IT IS THE LOADING, and that is not an estimate - it is a
- * count.  §6.1's table says "4 tri-state '574"; §8.2's second rank of fetch
- * latches, added AFTER that estimate, makes it eight outputs on one net.  AHCT
- * enable and disable times are specified into 50 pF, and eight off-state outputs
- * plus the index latch plus trace is comfortably past it - so the number that
- * kept the tri-state bus alive as a candidate was taken before the bus doubled. */
-
-/* ⚠ And video3's bus is worse than the one §6.1 costed.  That table says
- * "4 tri-state '574"; §8.2's second rank of fetch latches - added later - makes
- * it EIGHT outputs on one net, all of them contributing off-state capacitance
- * whether their rank is selected or not. */
-const DRIVERS = 8, DRIVERS_COSTED = 4
-ok(DRIVERS > DRIVERS_COSTED,
-  `⭐ eight '574 outputs would share the net, not the ${DRIVERS_COSTED} §6.1's estimate ` +
-  "assumed - §8.2's second rank post-dates it, and it moves the margin the wrong way")
+/* ⚠ THE LOADING NO LONGER ADDS TO IT.  §6.1's table says "4 tri-state '574",
+ * and since the window shift (plan §8.1) there is ONE fetch rank, so that is
+ * what the net would carry: four outputs plus the index latch plus trace.  The
+ * decision below therefore rests on the break-before-make arithmetic alone. */
+const DRIVERS = 4, DRIVERS_COSTED = 4
+ok(DRIVERS === DRIVERS_COSTED,
+  `the tri-state bus would carry the ${DRIVERS_COSTED} '574 outputs §6.1 costed - ` +
+  "one fetch rank since the window shift, so its loading is the estimate's")
 
 /* ⛔ THE DECISION, and it is a decision rather than a proof: the '153 mux stays.
  * It clears the design point; its alternative does not, under estimates whose
- * error bar is the same size as the miss, with a bus that has doubled since the
- * estimate - and graphics.md §19 item 2 already records the same choice taken for
+ * error bar is the same size as the miss - and graphics.md §19 item 2 already records the same choice taken for
  * `video`, with four '153 in the BOM and MUXSEL1:0 driving them.
  * ⛔ SO plan §13.3 TRADE 3 YIELDS NO BOARD ROOM, and partition.md §8's relief for
  * the cell budget has to come from trade 1 instead. */
@@ -180,14 +172,13 @@ ok(SPARE_PER_SLOT === 1,
 /* -- ⭐ TRADE 1 SETTLED: the copy engine is byte-granular and needs NO new latch
  *
  * plan §13.3 trade 1 asked whether the copy engine's 32-bit read latch could
- * "borrow" §8.2's second fetch rank - four '574 already on the framebuffer data
- * bus.  It cannot, and the reason is not timing:
+ * "borrow" a fetch rank - four '574 already on the framebuffer data bus.
+ * It cannot, and the reason is not timing:
  *
  *   ⛔ A '574 HAS ONE OUTPUT ENABLE, and the fetch rank's output is committed to
- *   the PIXEL bus - the '153 mux's inputs.  §8.2 ties the two ranks together
- *   there and makes them exclusive with that enable.  Wiring the rank to the
- *   framebuffer data bus as well would mean that whenever the copy drove, BOTH
- *   ranks would be on the '153's inputs at once.  Two outputs, one net.
+ *   the PIXEL bus - the '153 mux's inputs, which it drives for every dot of the
+ *   frame.  Turning it round onto the framebuffer data bus for the copy would
+ *   take the picture's bytes off the '153 for the same slots.
  *
  * ⭐ But the latch is not needed at all, because the four-byte group is not.
  * A byte-at-a-time copy reuses two latches the card already has: §11's `vread`

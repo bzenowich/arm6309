@@ -23,13 +23,13 @@ the broadcast on separate inputs (`SREGWR`, `SRA4..SRA0`).
 |---|---|---|---|---|
 | **`v3scan`** | **112 / 128** | 63 / 64 | 3 | ⭐ the build — the map word in silicon, the attribute onto the LUT |
 | `v3scan_mq` | 107 / 128 | 46 / 64 | ⚠ **41** | the map word in four `'574` — ⚠ a fit of the 2026-09-16 term list, before the four-byte cell and the three-stage attribute |
-| **`v3dot`** | **121 / 128** | 63 / 64 | ⚠ **5** | ⭐ the build — a 16×16 sprite, shifters in 4 × `'165` |
+| **`v3dot`** | **121 / 128** | 55 / 64 | ⚠ **5** | ⭐ the build — a 16×16 sprite, shifters in 4 × `'165` |
 | `v3dot_si` | — | — | — | ⛔ shifters in silicon: **`Design does not fit`** |
-| **`v3ptr`** | **124 / 128** | 58 / 64 | **3** | ⭐ the build — ascending copies only |
+| **`v3ptr`** | **118 / 128** | 58 / 64 | **5** | ⭐ the build — ascending copies only |
 | `v3ptr_rows` | — | — | — | ⛔ row direction: **`INTERNAL ERROR`** |
 | `v3ptr_both` | — | — | — | ⛔ both directions: **`INTERNAL ERROR`** |
-| **`v3host`** | **52 / 128** | 61 / 64 | **0** | ⭐ the build — the broadcast, let go of while `WALK` |
-| ⭐ **`v3walk`** | **111 / 128** | 55 / 64 | 10, each a single hop | ⭐ the build — the sprite walker (plan §6.4) and the VBL interrupt |
+| **`v3host`** | **51 / 128** | 60 / 64 | **0** | ⭐ the build — the broadcast, let go of while `WALK` |
+| ⭐ **`v3walk`** | **112 / 128** | 56 / 64 | 10, each a single hop | ⭐ the build — the sprite walker (plan §6.4), the VBL interrupt and the copy's colour key |
 | `v3host_st`, 2026-09-16 | 51 / 128 | ⛔ **64 / 64** | 0 | one load strobe per register — **replaced**, and a fit of a term list that still held the VBL interrupt |
 
 ⛔ **Keep a rejected variant's fit, do not overwrite it.** The three `v3ptr` rows are the

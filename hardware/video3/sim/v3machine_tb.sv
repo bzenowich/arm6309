@@ -44,7 +44,7 @@
 //
 // ⛔ WHAT IT FOUND ON ITS FIRST RUN (2026-09-19): the posted palette commit
 // fires on every DOT of HLOAD instead of once, so outside VBLANK every entry
-// is written twice and PIDX steps twice - section 2a, which asks the question
+// is written twice and PIDX (it counted then) steps twice - section 2a, which asks the question
 // on purpose and at a defined point in the frame. v3card_tb cannot see it: its
 // four-entry palette is loaded straight after reset, inside VBLANK, where
 // v3host's other commit path (PDGO & VBLANK) is a one-dot pulse and correct.
@@ -83,7 +83,7 @@ module v3machine_tb;
   wire [24:0] pa;
   wire n_iosel, n_iopage_bp, wait_asserted, irq_asserted, card_drives;
   wire bus_conflict, pa_conflict;
-  wire FBA_FIGHT, DBUS_FIGHT, LUTA_FIGHT, IDB_FIGHT, IDB_FLOAT, LANE_FLOAT, RANK_FIGHT, BCAST_FIGHT;
+  wire FBA_FIGHT, DBUS_FIGHT, LUTA_FIGHT, IDB_FIGHT, IDB_FLOAT, LANE_FLOAT, BCAST_FIGHT;
 
   /* ⚠ THE OTHER TWO SLOTS, DECLARED AND LEFT EMPTY. machine3.v grew machine.v's
    * audio card and TL16C550C on 2026-09-20, when machine_tb moved onto it with
@@ -154,7 +154,7 @@ module v3machine_tb;
   // that ORs its drivers cannot see a bus fight, so machine3.v and
   // video3_card.v do not OR them and this counts what they report.
   int n_bus_conflict = 0, n_pa_conflict = 0;
-  int n_fba = 0, n_dbus = 0, n_luta = 0, n_idbf = 0, n_idbz = 0, n_lane = 0, n_rank = 0, n_bcast = 0;
+  int n_fba = 0, n_dbus = 0, n_luta = 0, n_idbf = 0, n_idbz = 0, n_lane = 0, n_bcast = 0;
   always @(posedge CLK25) if (n_reset) begin
     if (bus_conflict) n_bus_conflict++;
     if (pa_conflict)  n_pa_conflict++;
@@ -164,8 +164,19 @@ module v3machine_tb;
     if (IDB_FIGHT)  n_idbf++;
     if (IDB_FLOAT)  n_idbz++;
     if (LANE_FLOAT) n_lane++;
-    if (RANK_FIGHT) n_rank++;
     if (BCAST_FIGHT) n_bcast++;
+  end
+
+  // ⭐ EVERY LINE IS 800 DOTS, HSYNC TO HSYNC, outside VSYNC. v3dot's window
+  // shift moves HSYNC by the fine scroll and takes a new scroll only on line
+  // 1, so the one line allowed another period is inside VSYNC.
+  int n_hper = 0, hs_dots = 0; bit hs_prev = 0, hs_seen = 0;
+  always @(posedge CLK25) if (n_reset) begin
+    hs_prev <= HSYNC;
+    if (HSYNC && !hs_prev) begin
+      if (hs_seen && hs_dots + 1 != 800 && !VSYNC) n_hper <= n_hper + 1;
+      hs_seen <= 1; hs_dots <= 0;
+    end else hs_dots <= hs_dots + 1;
   end
 
   // ---- /WAIT, measured in the CPU's own cycles ----------------------------
@@ -285,7 +296,6 @@ module v3machine_tb;
   logic [7:0]  d_l [0:15][0:3];
   logic [7:0]  d_pix [0:15], d_idx [0:15];
   logic [1:0]  d_sel [0:15];
-  logic [2:0]  d_oea [0:15], d_oeb [0:15];
   logic [15:0] d_luta [0:15], d_rgbq [0:15];
   logic [4:0]  d_en [0:15];
   task automatic capture();
@@ -304,8 +314,6 @@ module v3machine_tb;
           d_l[x][0] = m.card.lane_rd[0]; d_l[x][1] = m.card.lane_rd[1];
           d_l[x][2] = m.card.lane_rd[2]; d_l[x][3] = m.card.lane_rd[3];
           d_pix[x] = m.card.pix; d_idx[x] = m.card.pixidx; d_sel[x] = m.card.sel;
-          d_oea[x] = {m.card.OEA2, m.card.OEA1, m.card.OEA0};
-          d_oeb[x] = {m.card.OEB2, m.card.OEB1, m.card.OEB0};
           d_luta[x] = m.card.lut_a; d_rgbq[x] = m.card.rgb_q;
           d_en[x] = {m.card.PIXOE, m.card.PIDXOE, m.card.OMR, m.card.LUTWE, m.card.PALTURN};
         end
@@ -402,19 +410,19 @@ module v3machine_tb;
        "and block 7 at the ROM page it is executing out of");
 
     $display("");
-    $display("2a. The palette index's auto-increment, out of VBLANK on purpose");
+    $display("2a. The posted palette commit, out of VBLANK on purpose");
     $display("");
     wait_progress(8'h02, 200000,
-                  "eight entries written with PIDX set once and left to step itself");
+                  "eight entries written at the top of the active area, each with its own index");
     bad = 0;
     for (int i = 0; i < 8; i++)
       if (m.card.peek_lut('h100 + i) !== {8'(8'hB0 + i), 8'(8'hA0 + i)}) bad++;
-    /* ⛔ plan.md §10: "PIDX - 16 bits, the whole LUT. Auto-increments after
-     * PDATH". v3boot.asm writes PIDX once and then eight entries, at the top
-     * of the active area so that every commit takes v3host's PPEND/HLOAD path
-     * rather than its PDGO & VBLANK one. */
+    /* ⛔ plan.md §10: "PIDX - 16 bits, the whole LUT", two '574s that do not
+     * count (since 2026-10-05). v3boot.asm writes eight entries, each with its
+     * own index, at the top of the active area so that every commit takes
+     * v3host's PPEND/HLOAD path rather than its PDGO & VBLANK one. */
     ok(bad == 0,
-       $sformatf("PIDX steps by one an entry: the eight land at LUT $0100..$0107 (%0d wrong)", bad));
+       $sformatf("the eight land at LUT $0100..$0107, where each one's PIDX said (%0d wrong)", bad));
     if (bad) begin
       for (int i = 0; i < 16; i++)
         $display("      LUT[%04h] = %04h  (entry %0d wants %04h)",
@@ -578,11 +586,11 @@ module v3machine_tb;
         for (int k = 0; k < 12; k++) $write(" %02h", m.card.peek(r * ROW + k));
         $display("");
       end
-      $display("      dot  fba    lanes 0..3      sel pix idx  oea oeb  luta rgbq  PIXOE/PIDXOE/OMR/LUTWE/PALTURN");
+      $display("      dot  fba    lanes 0..3      sel pix idx  luta rgbq  PIXOE/PIDXOE/OMR/LUTWE/PALTURN");
       for (int k = 0; k < 16; k++)
-        $display("      %3d  %05h  %02h %02h %02h %02h  %0d   %02h  %02h   %03b %03b  %04h %04h  %05b",
+        $display("      %3d  %05h  %02h %02h %02h %02h  %0d   %02h  %02h   %04h %04h  %05b",
                  k, d_fba[k], d_l[k][0], d_l[k][1], d_l[k][2], d_l[k][3],
-                 d_sel[k], d_pix[k], d_idx[k], d_oea[k], d_oeb[k],
+                 d_sel[k], d_pix[k], d_idx[k],
                  d_luta[k], d_rgbq[k], d_en[k]);
     end
     begin
@@ -633,7 +641,7 @@ module v3machine_tb;
     ok(n_idbf == 0, $sformatf("never two drivers on the card's internal data bus (%0d dots)", n_idbf));
     ok(n_idbz == 0, $sformatf("and nothing ever sampled it undriven (%0d dots)", n_idbz));
     ok(n_lane == 0, $sformatf("no byte was written from a lane nothing drives (%0d dots)", n_lane));
-    ok(n_rank == 0, $sformatf("each chip's two fetch ranks: exactly one on, always (%0d dots)", n_rank));
+    ok(n_hper == 0, $sformatf("every line outside VSYNC is 800 dots, HSYNC to HSYNC (%0d are not)", n_hper));
     ok(n_bcast == 0, $sformatf("the broadcast: exactly one of v3host and v3walk on each net, always (%0d dots)", n_bcast));
     ok(!wait_asserted && max_ehi < 4000,
        $sformatf("/WAIT was always released - the longest E-high in the run was %0d dots", max_ehi));

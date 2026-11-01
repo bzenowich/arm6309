@@ -104,12 +104,17 @@ const MINE: RegName[] = ["LDPDATH"]
  * bit: do not write +$0E..+$11 while it is set, because the pending entry IS
  * PIDX and the '573s.
  *
- * The turnaround is three dots (vpal_tb counted them), so PS0..PS3 walk it and
- * PALTURN is the window v3dot stands the pixel path off for. */
+ * The turnaround is three dots (vpal_tb counted them), so PS0..PS2 walk it and
+ * PALTURN is the window v3dot stands the pixel path off for.
+ *
+ * ⭐ PIDX DOES NOT COUNT, since 2026-10-05: both its bytes are '574s driving
+ * the LUT through their own /OE, and software writes the index for every
+ * entry. The fourth stage, PS3, existed only to step it (PIDXCE), so it went
+ * with the two '163s and their '244 (plan §10, §13.1). */
 const palette: Cell[] = [
   /* ⛔ THE COMMIT RUNS ON AN EDGE, NOT ON THE WRITE'S LEVEL. LDPDATH is the
    * broadcast decode of +$11, so it is asserted for the whole of E-high - six
-   * dots and more under /WAIT - and PS0..PS3 is a four-dot walk. v3card_tb's
+   * dots and more under /WAIT - and PS0..PS2 is a three-dot walk. v3card_tb's
    * first run wrote entry 0's colour into entries 0, 1, 2 and 3: one PDATH
    * write ran the walk and advanced PIDX several times over. graphics.md §19
    * item 37 is the same defect on the other card's span writer. */
@@ -135,13 +140,11 @@ const palette: Cell[] = [
   reg("PS0", ["PPEND & HLOAD", "PDGO & VBLANK"]),
   reg("PS1", ["PS0"]),
   reg("PS2", ["PS1"]),
-  reg("PS3", ["PS2"]),
   comb("PALTURN", ["PS0", "PS1", "PS2"]),
-  comb("PBUSY", ["PPEND", "PS0", "PS1", "PS2", "PS3"]),
+  comb("PBUSY", ["PPEND", "PS0", "PS1", "PS2"]),
   comb("LUTWE", ["PS1"]),
   /* ⭐ OMR (the '273 pair's /MR, BLANK two registers late) is v3dot's: this
    * part needed the two pins it cost for PWCK and IRQPEND. */
-  comb("PIDXCE", ["PS3"]),
 ]
 
 /* -- the VRAM port, /WAIT and /IRQ ---------------------------------------
@@ -266,9 +269,12 @@ const copyHost: Cell[] = [
   comb("CSTEP", ["CTICK & CPH"]),
   comb("CROWADV", ["CSTEP & CEOR"]),
   /* ⭐ AND WHILE IDLE: the width counter is loaded at the end of every row
-   * and for as long as no copy runs, so the first row starts from CWIDTH too.
-   * The load wins over the count, and CBUSY is what lets the count go. */
-  comb("CWLOAD", ["CROWADV", "!CBUSY"]),
+   * and for as long as no engine runs, so the first row starts from CWIDTH
+   * too. The load wins over the count, and CBUSY is what lets the count go.
+   * ⭐ !SPANBUSY because the counter is the SPAN's length as well (v3ptr's
+   * CWN): a span loads it from SPANLEN on WSTART - which is only ever inside
+   * this load, the card being idle - and then counts it on RETIRE. */
+  comb("CWLOAD", ["CROWADV", "!CBUSY & !SPANBUSY"]),
   comb("CDONE", ["CROWADV & CHLAST"]),
   /* ⭐ THE COPY's REQUEST, AND IT WAITS FOR THE RELOAD WALK. A row's last
    * write starts the walk (CROWADV), and the walk's last two dots are the next
@@ -400,7 +406,7 @@ export const v3host: Merged = {
     ...(DECODE === "strobes"
       ? ALL_REGS
       : ["REGWR", "RA0", "RA1", "RA2", "RA3", "RA4"]),
-    "PALTURN", "PBUSY", "LUTWE", "PIDXCE",
+    "PALTURN", "PBUSY", "LUTWE",
     "WSTBV", "WSTB", "RDOE", "RDREQ", "WAITN", "VSTATOE", "RDBKOE",
     /* ⚠ VDSEL, VPORT, RDVALID and WRCYC used to leave here too, and the pin
      * map showed nothing on the board read any of them - four pins on the

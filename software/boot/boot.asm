@@ -556,16 +556,9 @@ novid   lda     #P_NOVID
 *    Entry i is $i i, which makes every index distinguishable in a screenshot
 *    without a lookup table.
 *
-* ⛔ AND THE INDEX IS WRITTEN FOR EVERY ENTRY rather than left to step itself,
-*    which is v3boot.asm's rule and the reason for it is a live defect:
-*    OUTSIDE VBLANK THE POSTED COMMIT FIRES ON EVERY DOT OF HLOAD.  v3host
-*    holds PPEND with `PPEND & ~PS0`, so PS0 is set again on HLOAD's second
-*    dot, the LUT is written twice one dot apart and PIDXCE steps the index
-*    TWICE.  A 256-entry load that leans on the auto-increment therefore writes
-*    479 entries at every other address, wraps, and comes back over the ones it
-*    got right.  v3boot.asm section 2a asks that question once, deliberately
-*    and in one place; this ROM writes four registers an entry so that the
-*    picture below does not depend on the answer.
+* ⛔ AND THE INDEX IS WRITTEN FOR EVERY ENTRY: PIDX is two '574s and does not
+*    count (plan 10, since 2026-10-05).  A PDATH write with no index write
+*    lands on the same entry again.
 *==============================================================================
 palette lda     #CT_OFF
         sta     VCTRL
@@ -574,7 +567,7 @@ palette lda     #CT_OFF
         sta     PIDXH           sub-palette 0 -- what bitmap and tile mode use
 * A is the index and B the poll mask: vwait0 preserves both, so the loop needs
 * no RAM and the index is never in the register the mask is passed in.
-pall    sta     PIDXL           ⛔ the index, every time - see above
+pall    sta     PIDXL           ⛔ the index, every time: PIDX does not count
         sta     PDATL           GGGBBBBB
         sta     PDATH           RRRRRGGG -- and this posts the commit
         ldb     #$02

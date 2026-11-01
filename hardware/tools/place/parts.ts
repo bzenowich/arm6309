@@ -57,9 +57,9 @@ export interface CardSpec {
   parts: Part[]
 }
 
-/** The four lengths a card may take. 100 mm high throughout. ⭐ 300 since
- *  2026-09-28, for video3's fifth CPLD (plan §6.4, §13.5) - and only because
- *  the packer says 240 no longer holds it. */
+/** The four lengths a card may take. 100 mm high throughout. ⚠ 300 was
+ *  added on 2026-09-28 for video3's fifth CPLD (plan §6.4, §13.5); since the
+ *  window shift took its second fetch rank (2026-10-05) no card takes it. */
 export const LENGTHS = [120, 180, 240, 300] as const
 export const BOARD_H = 100
 export const FINGER_W = 91.4
@@ -73,16 +73,18 @@ export const CARDS: Record<string, CardSpec> = {
    * hardware/video3/docs/plan.md §13, derived part by part from §0-§9 rather than by
    * diffing `video`. The programmable logic is the partition's, fitted:
    * four ATF1508AS (partition.md) and the v3lane GAL22V10. What check:place
-   * answers is whether all of it places. ⭐ At 46 ICs, since v3walk (plan
-   * §6.4) made the CPLDs five, it does NOT place on 24 cm - five packages
-   * fall off - and the card is 30 cm, the one length only it takes.
+   * answers is whether all of it places. ⭐ At 38 ICs, with the five CPLDs
+   * v3walk (plan §6.4) made, it places on 24 cm again (2026-10-05): the
+   * colour key moved into v3walk, PIDX became two '574s, and the window
+   * shift (plan §8.1) took the second fetch rank. At 42 one sprite '165
+   * fell off and the card was 30 cm.
    *
    * ⚠ NO BOARD FILE YET. There is no cards/video3.circuit.tsx, so the
    * icBudget tie below skips it and check:netlist has nothing to read
    * (plan §15 step 8). tools/gal/reach.check.ts's `checkInputs` is on for exactly
    * that reason. */
   video3: {
-    title: "Video3", length: 300, ics: 46, source: "hardware/video3/docs/plan.md 13.1",
+    title: "Video3", length: 240, ics: 38, source: "hardware/video3/docs/plan.md 13.1",
     note: "character + bitmap + tile, copyrect, one 16x16 sprite, a sprite walker - five ATF1508AS and a GAL22V10, all fitted, with a keyed copy",
     rear: [{ w: 53, h: 17, label: "DE-15 VGA", kind: "conn" },
            { w: 53, h: 20, label: "analogue drive + R-2R", kind: "analog" }],
@@ -99,30 +101,30 @@ export const CARDS: Record<string, CardSpec> = {
        * ATTR '574 went: v3scan's ATO drives the LUT itself (plan §3). */
       dip(24, 0.3, "GAL22V10 v3lane", "pld", 1),
       dip(20, 0.3, "74AHCT245 lane", "bus", 4),
-      /* ⭐ the copy's colour key (keyed-copy.md): an 8-input NOR on the card's
-       * internal bus says "the byte the copy is about to write is zero", and
-       * v3lane's byte enables drop for that write. ⛔ A DIP-14 and not a
-       * '688 against a key register: the 20-pin part pushes a sprite '165 off
-       * the board, so the key is FIXED at index 0 - measured here, not
-       * assumed, because keyed-copy.md §7.2 priced the '688 at "+1 package"
-       * without asking the packer. */
-      dip(14, 0.3, "74HC4078 key=0", "bus"),
+      /* ⭐ the copy's colour key (keyed-copy.md) is a cell in v3walk since
+       * 2026-10-05 - "the byte on IDB is zero", for v3lane's byte enables.
+       * It was a 74HC4078 here; v3walk watches IDB already, so the NOR cost
+       * one macrocell and one pin and the DIP-14 left the board. The key is
+       * still FIXED at index 0 (keyed-copy.md §7.2). */
       pkg(18.4, 11.8, "AS6C8016 512Kx16", "mem", 2, "8016"),
       pkg(18.4, 11.8, "IS61C6416 64Kx16 LUT", "mem", 1, "6416"),
       dip(28, 0.6, "32Kx8 regfile", "mem"),
-      /* plan 13.1: four hold one access's 32 bits, four more are graphics.md
-       * 8.2's second rank - byte-granular HSCROLL needs two fetch groups live
-       * at once. Trade 2 of plan 13.3 deletes the second rank. */
-      dip(20, 0.3, "74AHCT574 fetch", "bus", 8),
+      /* plan 13.1: four hold one access's 32 bits - ONE rank since
+       * 2026-10-05. Byte-granular HSCROLL moves the raster's window by
+       * HSCROLL[1:0] dots instead of shifting the bytes (plan 8.1), so the
+       * '153 selects on the bare dot phase and no second fetch group is
+       * ever live. */
+      dip(20, 0.3, "74AHCT574 fetch", "bus", 4),
       dip(16, 0.3, "74AHCT153 mux", "bus", 4),
       dip(20, 0.3, "74AHCT574 index", "bus"),
       dip(20, 0.3, "74AHCT273 out", "bus", 2),
-      /* ⭐ PIDX is 16 bits (plan 10) but its high byte NEVER COUNTS - software
-       * sets a sub-palette and walks within it - so it is a latch, and that is
-       * one package rather than two more '163. */
-      dip(16, 0.3, "74AHCT163A PIDXlo", "bus", 2),
+      /* ⭐ PIDX is 16 bits (plan 10) and NEITHER BYTE COUNTS, since
+       * 2026-10-05: software writes the index for every entry, so both bytes
+       * are '574s, and a '574 has its own /OE - it drives the LUT's address
+       * bus with PIDXOE and needs no '244. Two '163s, a '574 and two '244s
+       * became two '574s (-3). */
+      dip(20, 0.3, "74AHCT574 PIDXlo", "bus"),
       dip(20, 0.3, "74AHCT574 PIDXhi", "bus"),
-      dip(20, 0.3, "74AHCT244 pidx-oe", "bus", 2),
       dip(20, 0.3, "74HC573 PDAT", "bus", 2),
       dip(20, 0.3, "74HC574 pw-data", "bus"),
       /* ⛔ NO COPY-READ LATCH - plan 13.3 trade 1, SETTLED 2026-09-16. Four

@@ -131,26 +131,26 @@ start   orcc    #$50
 * --- sub-palette 0: entry i = i * $0101.  Sub-palettes 1 and 2 are the two
 *     cursor colours, ALL 256 entries each (plan 7): $F800 and $001F.
         clr     <PIDXH
-        clr     <PIDXL
         clrb
-p0      stb     <PDATL
+p0      stb     <PIDXL          PIDX does not count (plan 10)
+        stb     <PDATL
         stb     <PDATH
         incb
         bne     p0
         lda     #1
         sta     <PIDXH
-        clr     <PIDXL
         clrb
-p1      clr     <PDATL
+p1      stb     <PIDXL
+        clr     <PDATL
         lda     #$F8
         sta     <PDATH
         incb
         bne     p1
         lda     #2
         sta     <PIDXH
-        clr     <PIDXL
         clrb
-p2      lda     #$1F
+p2      stb     <PIDXL
+        lda     #$1F
         sta     <PDATL
         clr     <PDATH
         incb
